@@ -5,7 +5,8 @@ import { X, Loader2, Calendar } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { createTask, TaskData } from "@/services/task.service";
+import { createTask, TaskData, TaskStatus, TASK_STATUSES } from "@/services/task.service";
+import { getErrorMessage } from "@/lib/api";
 import { listTeamMembers, TeamMember } from "@/services/team.service";
 
 interface CreateTaskModalProps {
@@ -13,7 +14,7 @@ interface CreateTaskModalProps {
     onClose: () => void;
     projectId: string;
     onTaskCreated: () => void;
-    defaultStatus?: "todo" | "in-progress" | "done";
+    defaultStatus?: TaskStatus;
 }
 
 export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, defaultStatus = "todo" }: CreateTaskModalProps) {
@@ -21,6 +22,7 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
     const [error, setError] = useState("");
     const [members, setMembers] = useState<TeamMember[]>([]);
     
+    const [tagsText, setTagsText] = useState("");
     const [formData, setFormData] = useState<Partial<TaskData>>({
         title: "",
         description: "",
@@ -32,7 +34,6 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
 
     useEffect(() => {
         if (isOpen) {
-            setFormData(prev => ({ ...prev, status: defaultStatus }));
             // Fetch project members
             listTeamMembers(projectId)
                 .then(res => setMembers(res.data.data))
@@ -53,12 +54,18 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
 
         setLoading(true);
         try {
-            await createTask(projectId, formData as TaskData);
+            await createTask(projectId, {
+                ...formData,
+                dueDate: formData.dueDate || null,
+                assignedTo: formData.assignedTo || null,
+                tags: tagsText.split(",").map((t) => t.trim()).filter(Boolean),
+            });
             onTaskCreated();
-            setFormData({ title: "", description: "", status: "todo", priority: "medium" });
+            setFormData({ title: "", description: "", status: defaultStatus, priority: "medium", dueDate: "", assignedTo: "" });
+            setTagsText("");
             onClose();
-        } catch (err: any) {
-            setError(err?.response?.data?.message || "Failed to create task.");
+        } catch (err) {
+            setError(getErrorMessage(err, "Failed to create task."));
         } finally {
             setLoading(false);
         }
@@ -99,10 +106,32 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
+                                <Label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Status</Label>
+                                <select
+                                    value={formData.status}
+                                    onChange={(e) => setFormData({...formData, status: e.target.value as TaskStatus})}
+                                    className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm outline-none focus:border-slate-900"
+                                >
+                                    {TASK_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Tags</Label>
+                                <Input
+                                    placeholder="frontend, bug"
+                                    value={tagsText}
+                                    onChange={(e) => setTagsText(e.target.value)}
+                                    className="h-12 rounded-xl bg-slate-50 font-medium border-slate-200 focus:border-slate-900"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
                                 <Label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Priority</Label>
                                 <select 
                                     value={formData.priority}
-                                    onChange={(e) => setFormData({...formData, priority: e.target.value as any})}
+                                    onChange={(e) => setFormData({...formData, priority: e.target.value as TaskData["priority"]})}
                                     className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm outline-none focus:border-slate-900"
                                 >
                                     <option value="low">Low</option>
@@ -117,7 +146,7 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
                                 <div className="relative">
                                     <Input 
                                         type="date"
-                                        value={formData.dueDate}
+                                        value={formData.dueDate || ""}
                                         onChange={(e) => setFormData({...formData, dueDate: e.target.value})}
                                         className="h-12 pl-10 rounded-xl bg-slate-50 font-medium border-slate-200 focus:border-slate-900"
                                     />
@@ -129,13 +158,13 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
                         <div className="space-y-2">
                             <Label className="text-xs font-bold text-slate-700 uppercase tracking-widest">Assign To</Label>
                             <select 
-                                value={formData.assignedTo || ""}
+                                value={typeof formData.assignedTo === "string" ? formData.assignedTo : ""}
                                 onChange={(e) => setFormData({...formData, assignedTo: e.target.value})}
                                 className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm outline-none focus:border-slate-900"
                             >
                                 <option value="">Unassigned</option>
                                 {members.map((member) => {
-                                    const uid = typeof member.user === 'object' && member.user ? member.user._id : (member.user || member._id);
+                                    const uid = member.user?._id || member._id;
                                     const uName = typeof member.user === 'object' && member.user ? (member.user.fullName || member.user.username || member.user.email) : "Member";
                                     const uEmail = typeof member.user === 'object' && member.user?.email ? ` (${member.user.email})` : "";
                                     const roleTag = member.role ? ` • ${member.role}` : "";

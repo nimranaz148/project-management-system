@@ -25,7 +25,7 @@ const connectMongoDb = async (ConnectionURL) => {
     } catch (error) {
         console.error("❌ MongoDB connection error:", error.message);
         // Connection fail hone par application band kar dein
-        process.exit(1);
+        throw error;
     }
 }
 

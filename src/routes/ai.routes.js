@@ -1,27 +1,34 @@
-import express from "express"
-import { verifyJWT } from "../middlewares/auth.middleware.js"
-import { requireProjectMember } from "../middlewares/project.middleware.js"
-import {suggestTasks, analyzeRisks, predictTimeline, balanceWorkload, smartassignTask, prioritizeTask, summarizeMeeting, aiChat} from "../controllers/ai.controllers.js"
+import express from "express";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { requireProjectMember, requireTaskAccess } from "../middlewares/project.middleware.js";
+import { aiLimiter } from "../middlewares/security.middleware.js";
+import {
+    suggestTasks,
+    analyzeRisks,
+    predictTimeline,
+    balanceWorkload,
+    smartassignTask,
+    prioritizeTask,
+    summarizeMeeting,
+    aiChat,
+} from "../controllers/ai.controllers.js";
 
-const router = express.Router()
+const router = express.Router();
 
-router.use(verifyJWT)
+router.use(verifyJWT);
+router.use(aiLimiter); // AI calls cost money: throttle per user
 
-router.route("/chat").post(aiChat)
+router.post("/chat", aiChat);
 
-router.route("/suggest-tasks/:projectId").all(requireProjectMember).post(suggestTasks)
+router.post("/suggest-tasks/:projectId", requireProjectMember, suggestTasks);
+router.get("/analyze-risks/:projectId", requireProjectMember, analyzeRisks);
+router.get("/predict-timeline/:projectId", requireProjectMember, predictTimeline);
+router.get("/balance-workload/:projectId", requireProjectMember, balanceWorkload);
 
-router.route("/analyze-risks/:projectId").all(requireProjectMember).get(analyzeRisks)
+// Task-scoped AI endpoints: requireTaskAccess verifies project membership via the task
+router.post("/assign-task/:taskId", requireTaskAccess, smartassignTask);
+router.post("/prioritize/:taskId", requireTaskAccess, prioritizeTask);
 
-router.route("/predict-timeline/:projectId").all(requireProjectMember).get(predictTimeline)
+router.post("/summarize-meeting", summarizeMeeting);
 
-router.route("/balance-workload/:projectId").all(requireProjectMember).get(balanceWorkload)
-
-// localhost:8000/api/ai/xxxx-xx/:taskId
-router.route("/assign-task/:taskId").post(smartassignTask)
-router.route("/prioritize/:taskId").post(prioritizeTask)
-
-// general AI feature there are not project specific, just task specific
-router.route("/summarize-meeting").post(summarizeMeeting)
-
-export default router
+export default router;

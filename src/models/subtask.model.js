@@ -1,4 +1,4 @@
-import { compare } from "bcrypt";
+
 import mongoose , {Schema} from "mongoose";
 
 const subtaskSchema = new Schema({
@@ -32,7 +32,7 @@ const subtaskSchema = new Schema({
         default: false
     },
 
-    comparedAt: {
+    completedAt: {
         type: Date,
         default: null
     },

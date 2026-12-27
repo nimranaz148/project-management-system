@@ -1,74 +1,118 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import compression from "compression";
+import cookieParser from "cookie-parser";
+import multer from "multer";
+import mongoose from "mongoose";
+
 import healthCheckRoutes from "./routes/healthCheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/projects.routes.js";
-import cookieParser from "cookie-parser";   
 import ProjectMemberRouter from "./routes/projectMembers.routes.js";
 import TaskRouter from "./routes/task.routes.js";
 import subTaskRouter from "./routes/subtask.routes.js";
-import noteRouter from "./routes/note.routes.js"
-import aiRouter from "./routes/ai.routes.js"
-import notificationRouter from "./routes/notification.routes.js"
-import activityRouter from "./routes/activity.routes.js"
+import noteRouter from "./routes/note.routes.js";
+import aiRouter from "./routes/ai.routes.js";
+import notificationRouter from "./routes/notification.routes.js";
+import activityRouter from "./routes/activity.routes.js";
+import reportRouter from "./routes/report.routes.js";
+import { apiLimiter, sanitizeInput } from "./middlewares/security.middleware.js";
+import { getAllowedOrigins } from "./config/socket.js";
+import logger from "./utils/logger.js";
 
 const app = express();
 
+// Behind Render / Railway / Nginx: needed for correct client IPs (rate limiting) and secure cookies
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+//--------------------------security & parsing------------------------
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use(compression());
 app.use(cookieParser());
-//--------------------------middleware------------------------
-app.use(express.json({limit: "16kb"})); // to make readable clients json body
-app.use(express.urlencoded({extended: true, limit: "16kb"}));// this will encode your url for safety reason
-app.use(express.static("public")); // this tells express about   never changing files like images,css,js files
-
-
-
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+app.use(sanitizeInput);
 
 //-----------------------CORS------------------------
-const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(",").map(o => o.trim())
-    : ["http://localhost:3000"];
+const allowedOrigins = getAllowedOrigins();
 
-app.use(cors(
-    {
+app.use(
+    cors({
         origin: (origin, callback) => {
-            if (!origin) return callback(null, true);
-            if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-                return callback(null, true);
-            }
+            if (!origin) return callback(null, true); // curl, server-to-server, health checks
+            if (allowedOrigins.includes(origin)) return callback(null, true);
             return callback(new Error(`CORS blocked for origin: ${origin}`));
         },
         credentials: true,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization"],  
-    }
-))
+        allowedHeaders: ["Content-Type", "Authorization"],
+    })
+);
 
-
-//---------------------api---------------------------
+//---------------------root---------------------------
 app.get("/", (req, res) => {
-    res.end("Welcome to Project Management API!");
+    res.json({ name: "ProjectCamp API", version: "1.1.0", docs: "/api/v1/healthcheck" });
 });
 
-
 //---------------------API routes---------------------------
-app.use("/api/v1/healthcheck", healthCheckRoutes)
-app.use("/api/v1/auth", authRouter)
-app.use("/api/v1/project", projectRouter)
-app.use("/api/v1/projects", ProjectMemberRouter)
-app.use("/api/v1/tasks", TaskRouter) // 
-app.use("/api/v1/tasks", subTaskRouter) 
-app.use("/api/v1/notes", noteRouter) 
-app.use("/api/v1/ai", aiRouter)
-app.use("/api/v1/notifications", notificationRouter)
-app.use("/api/v1/activity", activityRouter)
+app.use("/api/v1", apiLimiter);
+app.use("/api/v1/healthcheck", healthCheckRoutes);
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/project", projectRouter);
+app.use("/api/v1/projects", ProjectMemberRouter);
+app.use("/api/v1/tasks", TaskRouter);
+app.use("/api/v1/tasks", subTaskRouter);
+app.use("/api/v1/notes", noteRouter);
+app.use("/api/v1/ai", aiRouter);
+app.use("/api/v1/notifications", notificationRouter);
+app.use("/api/v1/activity", activityRouter);
+app.use("/api/v1/reports", reportRouter);
 
-// Global error handler
+//---------------------404---------------------------
+app.use((req, res) => {
+    res.status(404).json({ success: false, statusCode: 404, message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+//---------------------global error handler---------------------------
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-    console.error("🔥 GLOBAL ERROR HANDLER:", err);
-    res.status(err.statusCode || 500).json({
+    let statusCode = err.statusCode || 500;
+    let message = err.message || "Internal Server Error";
+    let errors = err.error || err.errors;
+
+    if (err instanceof mongoose.Error.CastError) {
+        statusCode = 400;
+        message = `Invalid ${err.path}`;
+    } else if (err instanceof mongoose.Error.ValidationError) {
+        statusCode = 400;
+        errors = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+        message = errors[0]?.message || "Validation failed";
+    } else if (err?.code === 11000) {
+        statusCode = 409;
+        const field = Object.keys(err.keyValue || {})[0] || "field";
+        message = `A record with this ${field} already exists`;
+    } else if (err instanceof multer.MulterError) {
+        statusCode = 400;
+        message = err.code === "LIMIT_FILE_SIZE" ? "File is too large (max 25MB)" : err.message;
+    } else if (message.startsWith("CORS blocked")) {
+        statusCode = 403;
+    } else if (err.type === "entity.too.large") {
+        statusCode = 413;
+        message = "Request body is too large";
+    }
+
+    if (statusCode >= 500) {
+        logger.error(`${req.method} ${req.originalUrl} -> ${err.stack || message}`);
+    }
+
+    const isProd = process.env.NODE_ENV === "production";
+    res.status(statusCode).json({
         success: false,
-        message: err.message || "Internal Server Error",
-        error: process.env.NODE_ENV === "production" ? undefined : (err.errors || err.message || err)
+        statusCode,
+        message: statusCode >= 500 && isProd ? "Internal Server Error" : message,
+        errors: Array.isArray(errors) && errors.length ? errors : undefined,
     });
 });
 

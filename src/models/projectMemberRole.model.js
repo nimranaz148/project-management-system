@@ -23,4 +23,6 @@ const projectMemberRoleSchema = new Schema({
 
 
 
+projectMemberRoleSchema.index({ project: 1, user: 1 }, { unique: true });
+
 export const ProjectMember = mongoose.model("ProjectMember", projectMemberRoleSchema)

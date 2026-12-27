@@ -82,6 +82,25 @@ flowchart TD
 - **BullMQ + Redis:** Non-blocking async queue offloads resource-heavy operations (welcome emails, AI processing, bulk operations) from the HTTP event loop.
 - **AWS S3 File Pipeline:** Multi-file attachments uploaded directly via presigned buffers with automated S3 deletion hooks on task cleanup.
 
+### 🗂️ 5. Linear/Jira-style Work Management
+- **Issue keys:** every task gets a human-readable, per-project key (`WR-12`) generated with an atomic counter.
+- **4-stage workflow:** To Do → In Progress → In Review → Done, with `startedAt` / `completedAt` timestamps for cycle-time analytics.
+- **Persistent Kanban ordering:** drag & drop writes fractional `position` values in one `bulkWrite` and broadcasts the new order to every client.
+- **Task dependencies:** `blockedBy` links; a task cannot be completed while a blocker is still open (HTTP 409).
+- **Board, List, Calendar & Reports views** of the same data, all live-synced over WebSockets.
+- **Comments, @mentions, reactions & typing indicators** with mention notifications.
+- **Real-time presence:** see who else is viewing a project right now.
+- **Global search & command palette (Ctrl/Cmd + K):** search tasks, projects or jump straight to an issue key.
+- **Analytics:** burndown (open tasks per day), weekly velocity, cycle & lead time, overdue/due-soon counters and per-member workload.
+
+### 🔐 6. Hardened Security
+- Cross-project **IDOR protection**: every task, comment, note and AI route is scoped to a project the caller belongs to.
+- Socket.io rooms require **project membership** before a client can subscribe.
+- **Refresh-token rotation** with SHA-256 hashed storage and reuse detection; separate tokens for email verification and password reset.
+- **Zod** request validation, NoSQL-injection sanitising, **Helmet** headers, **rate limiting** (global, auth brute-force, AI cost).
+- Upload allow-list (no HTML/SVG/JS → no stored XSS), random S3 keys, short-lived **signed URLs** for downloads.
+- Generic login errors (no user enumeration) and audit logs that never expose teammates' IP addresses.
+
 ---
 
 ## 📸 Application Screenshots & UI Showcase
@@ -163,22 +182,68 @@ npm run dev
 
 ## 📡 API Endpoint Overview
 
-| Method | Endpoint | Description | Auth |
+All routes are prefixed with `/api/v1`. Auth uses httpOnly cookies (or a `Bearer` header for API clients).
+
+| Method | Endpoint | Description | Access |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Register a new user | Public |
-| `POST` | `/api/v1/auth/login` | Authenticate user & issue JWT cookie | Public |
-| `POST` | `/api/v1/auth/current-user` | Fetch current session profile | User |
-| `GET` | `/api/v1/project` | List user's active projects | User |
-| `POST` | `/api/v1/project` | Create a new project | User |
-| `GET` | `/api/v1/project/:projectId` | Get detailed project specs | Member |
-| `GET` | `/api/v1/tasks/:projectId` | List all tasks in a project | Member |
-| `POST` | `/api/v1/tasks/:projectId` | Create task with S3 attachments | Member (RBAC) |
-| `PUT` | `/api/v1/tasks/:projectId/:taskId` | Update task status, priority, or details | Member |
-| `DELETE`| `/api/v1/tasks/:projectId/:taskId` | Delete task & cascade S3 files | Admin |
-| `POST` | `/api/v1/ai/suggest-tasks/:projectId` | AI task suggestion engine | Member |
-| `GET` | `/api/v1/ai/analyze-risks/:projectId` | AI risk analysis & health report | Member |
-| `GET` | `/api/v1/ai/predict-timeline/:projectId` | AI project completion timeline forecast | Member |
-| `GET` | `/api/v1/notifications` | Fetch unread in-app notifications | User |
+| `POST` | `/auth/register` · `/auth/login` | Sign up / sign in (rate limited) | Public |
+| `POST` | `/auth/refresh-token` | Rotate the session tokens | Cookie |
+| `POST` | `/auth/forget-password` · `/auth/reset-password/:token` | Password reset flow | Public |
+| `GET` | `/auth/current-user` | Current session profile | User |
+| `GET` · `POST` | `/project` | List (with live stats) / create projects | User |
+| `GET` · `PUT` · `DELETE` | `/project/:projectId` | Read / update / archive a project | Member / Admin |
+| `PATCH` | `/project/:projectId/restore` | Restore an archived project | Admin |
+| `GET` · `POST` | `/projects/:projectId/members` | List / invite members | Member / `canManageMembers` |
+| `GET` · `POST` | `/tasks/:projectId` | Filter, search, sort & paginate / create tasks | Member / `canCreateTasks` |
+| `GET` | `/tasks/me/assigned` | My tasks across every project | User |
+| `PATCH` | `/tasks/:projectId/reorder` | Persist Kanban drag & drop | Assignee / Creator / Admin |
+| `GET` · `PUT` · `DELETE` | `/tasks/:projectId/:taskId` | Task details / update / delete | Member / `canDeleteTasks` |
+| `POST` · `DELETE` | `/tasks/:projectId/:taskId/attachments` | Upload / remove S3 files | Assignee / Creator / Admin |
+| `GET` · `POST` | `/tasks/:projectId/:taskId/comments` | Comments with @mentions | Member |
+| `GET` · `POST` | `/tasks/:projectId/t/:taskId/subtasks` | Subtasks checklist | Member |
+| `GET` | `/reports/:projectId?days=30` | Burndown, velocity, cycle time, workload | `canViewReports` |
+| `GET` | `/reports/search?q=WR-12` | Global search across my projects | User |
+| `GET` | `/activity/:projectId` | Project-scoped audit log | Member |
+| `GET` | `/notifications` | In-app notifications | User |
+| `POST` · `GET` | `/ai/*` | Gemini task suggestions, risks, timeline, workload | Member (rate limited) |
+| `GET` | `/healthcheck` | Liveness + database status | Public |
+
+### Real-time events (Socket.io)
+`task_created` · `task_updated` · `task_deleted` · `tasks_reordered` · `comment_created` · `comment_updated` · `comment_deleted` · `subtasks_changed` · `presence_update` · `user_typing` · `member_added` · `new_notification`
+
+---
+
+## 🧪 Testing
+
+Integration tests use Node's built-in test runner + Supertest against a real MongoDB. They cover auth (token rotation, enumeration), RBAC, cross-project IDOR, dependencies, Kanban ordering, comments/mentions, activity scoping and reports.
+
+```bash
+# Option A: point at any MongoDB (e.g. the docker-compose one)
+TEST_MONGODB_URL=mongodb://root:root123@localhost:27017/projectcamp_test?authSource=admin npm test
+
+# Option B: no URL -> an in-memory MongoDB is downloaded and started automatically
+npm test
+```
+
+GitHub Actions runs the backend tests (with a MongoDB service), the frontend type-check + production build, and a Docker build on every push and PR.
+
+---
+
+## ☁️ Deployment
+
+| Part | Where | Why |
+| :--- | :--- | :--- |
+| **API** (Express + Socket.io + BullMQ) | [Render](https://render.com) via `render.yaml` + `Dockerfile` | WebSockets and background workers need a long-running server (not serverless) |
+| **Frontend** (Next.js) | [Vercel](https://vercel.com), root directory `frontend` | Zero-config Next.js hosting |
+| **Database** | MongoDB Atlas (free M0) | Managed MongoDB |
+| **Redis** (optional) | Render Key Value / Upstash | Enables BullMQ queues; the API runs without it |
+
+1. **MongoDB Atlas:** create a free cluster, add a database user, allow `0.0.0.0/0` network access, copy the connection string.
+2. **Render:** *New → Blueprint →* select this repo. Fill in `MONGODB_URL`, `CORS_ORIGIN` and `FRONTEND_URL` (your Vercel URL) plus any optional keys (S3, Gemini, SMTP, Google OAuth). JWT secrets are generated for you.
+3. **Vercel:** import the repo, set **Root Directory = `frontend`**, and add `NEXT_PUBLIC_API_URL=https://<render-app>.onrender.com/api/v1` and `NEXT_PUBLIC_SOCKET_URL=https://<render-app>.onrender.com`.
+4. Update `CORS_ORIGIN` / `FRONTEND_URL` on Render to the final Vercel domain and redeploy.
+
+> Cookies are `SameSite=None; Secure` in production so the Vercel frontend and the Render API can live on different domains.
 
 ---
 

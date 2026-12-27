@@ -514,7 +514,8 @@ export const summarizeMeeting = asyncHandler(async (req, res) => {
 
 export const aiChat = asyncHandler(async (req, res) => {
     const { prompt } = req.body;
-    if (!prompt) throw new ApiError(400, "Prompt is required");
+    if (!prompt || typeof prompt !== "string") throw new ApiError(400, "Prompt is required");
+    if (prompt.length > 4000) throw new ApiError(400, "Prompt is too long (max 4000 characters)");
     
     try {
         const genAI = getGenAI();
