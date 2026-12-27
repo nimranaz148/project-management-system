@@ -9,6 +9,7 @@ import { subtaskTable } from "../models/subtask.model.js";
 import { Comment } from "../models/comment.model.js";
 import { deleteFromS3 } from "../utils/s3-delete.js";
 import { signAttachments } from "../utils/s3-sign.js";
+import { confirmUploads } from "../utils/direct-upload.js";
 import { emitToProject, emitToUser } from "../config/socket.js";
 import { logActivity } from "../utils/activity-logger.js";
 import { Notification } from "../models/notification.model.js";
@@ -78,7 +79,7 @@ const validateBlockedBy = async (projectId, blockedBy, selfId = null) => {
 };
 
 /** Admins can edit anything. Members need canEditTasks and must be the assignee or the creator. */
-const canEditTask = (membership, task, userId) => {
+export const canEditTask = (membership, task, userId) => {
     if (isAdminRole(membership.role)) return true;
     if (!membership.permissions?.canEditTasks) return false;
     const uid = String(userId);
@@ -485,14 +486,17 @@ export const addTaskAttachments = asyncHandler(async (req, res) => {
     if (!canEditTask(req.membership, task, req.user._id)) {
         throw new ApiError(403, "You cannot add attachments to this task");
     }
-    if (!req.files?.length) throw new ApiError(400, "No files uploaded");
+    const added = req.files?.length
+        ? mapUploadedFiles(req.files, req.user._id)
+        : await confirmUploads({ scope: "task", entityId: task._id, files: req.body?.files, userId: req.user._id });
+    if (!added.length) throw new ApiError(400, "No files uploaded");
 
-    task.attachments.push(...mapUploadedFiles(req.files, req.user._id));
+    task.attachments.push(...added);
     await task.save();
 
     const populated = await Task.findById(task._id).populate(TASK_POPULATE);
     emitToProject(req.params.projectId, "task_updated", { task: populated });
-    logActivity(req.user._id, "uploaded", "task", task._id, { files: req.files.length }, req, req.params.projectId);
+    logActivity(req.user._id, "uploaded", "task", task._id, { files: added.length }, req, req.params.projectId);
 
     return res.status(200).json(new ApiResponse(200, "Attachments uploaded successfully", populated));
 });

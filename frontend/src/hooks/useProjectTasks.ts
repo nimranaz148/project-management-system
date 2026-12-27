@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getProjectTasks, TaskData, TaskStatus } from "@/services/task.service";
 import { getSocket } from "@/services/socket.service";
+import { usePolling } from "./usePolling";
 
 export interface PresenceUser {
     userId: string;
@@ -11,7 +12,7 @@ export interface PresenceUser {
     avatar?: string;
 }
 
-/** Loads all tasks of a project and keeps them in sync with Socket.io events. */
+/** Loads all tasks of a project and keeps them in sync: Socket.io events when live, polling otherwise. */
 export function useProjectTasks(projectId?: string) {
     const [tasks, setTasks] = useState<TaskData[]>([]);
     const [projectKey, setProjectKey] = useState("");
@@ -84,6 +85,9 @@ export function useProjectTasks(projectId?: string) {
             socket.off("presence_update", onPresence);
         };
     }, [projectId, reload]);
+
+    // No live socket (e.g. serverless hosting): refresh every 8s while the tab is visible
+    usePolling(reload, 8000, Boolean(projectId));
 
     return { tasks, setTasks, projectKey, loading, reload, presence };
 }

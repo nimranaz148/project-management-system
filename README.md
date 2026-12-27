@@ -231,19 +231,43 @@ GitHub Actions runs the backend tests (with a MongoDB service), the frontend typ
 
 ## ☁️ Deployment
 
-| Part | Where | Why |
+Two supported setups. The code is the same; only environment variables differ.
+
+### Option A: everything on Vercel (free, no card) — real-time via polling
+
+| Part | Vercel project | Root directory |
 | :--- | :--- | :--- |
-| **API** (Express + Socket.io + BullMQ) | [Render](https://render.com) via `render.yaml` + `Dockerfile` | WebSockets and background workers need a long-running server (not serverless) |
-| **Frontend** (Next.js) | [Vercel](https://vercel.com), root directory `frontend` | Zero-config Next.js hosting |
-| **Database** | MongoDB Atlas (free M0) | Managed MongoDB |
-| **Redis** (optional) | Render Key Value / Upstash | Enables BullMQ queues; the API runs without it |
+| **API** (Express as a serverless function, `api/index.js`) | e.g. `projectcamp-api` | `/` (repo root, uses `vercel.json`) |
+| **Frontend** (Next.js) | e.g. `projectcamp` | `frontend` |
+| **Database** | MongoDB Atlas free M0 | — |
 
-1. **MongoDB Atlas:** create a free cluster, add a database user, allow `0.0.0.0/0` network access, copy the connection string.
-2. **Render:** *New → Blueprint →* select this repo. Fill in `MONGODB_URL`, `CORS_ORIGIN` and `FRONTEND_URL` (your Vercel URL) plus any optional keys (S3, Gemini, SMTP, Google OAuth). JWT secrets are generated for you.
-3. **Vercel:** import the repo, set **Root Directory = `frontend`**, and add `NEXT_PUBLIC_API_URL=https://<render-app>.onrender.com/api/v1` and `NEXT_PUBLIC_SOCKET_URL=https://<render-app>.onrender.com`.
-4. Update `CORS_ORIGIN` / `FRONTEND_URL` on Render to the final Vercel domain and redeploy.
+Serverless functions cannot hold WebSocket connections, so Socket.io is not started; the frontend
+polls instead (board/list every 8s, open task every 6s, notifications every 20s, only while the tab is
+visible). Presence and typing indicators need a live socket and are hidden in this mode. BullMQ is
+skipped (no `REDIS_URL`); emails are sent directly.
 
-> Cookies are `SameSite=None; Secure` in production so the Vercel frontend and the Render API can live on different domains.
+1. **MongoDB Atlas:** free cluster → database user → Network Access `0.0.0.0/0` → copy the connection string.
+2. **API project** (root `/`): env `MONGODB_URL`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `NODE_ENV=production`,
+   `FRONTEND_URL` and `CORS_ORIGIN` = your frontend URL, plus optional S3 / Gemini / SMTP / Google keys.
+3. **Frontend project** (root `frontend`): env `BACKEND_URL=https://<api-project>.vercel.app`,
+   `NEXT_PUBLIC_API_URL=/api/v1`, `NEXT_PUBLIC_REALTIME=off`.
+   Next.js proxies `/api/v1/*` to the API, so auth cookies are first-party (works in Safari too).
+4. **Google OAuth (optional):** set the callback to `https://<frontend>.vercel.app/api/v1/auth/google/callback`.
+5. **Run the migration once** against the production DB: `MONGODB_URL=... npm run migrate -- --apply`.
+
+**File uploads** go straight from the browser to S3 with presigned URLs (Vercel caps request bodies at
+4.5MB). Add a CORS rule to the bucket (S3 → Permissions → CORS):
+
+```json
+[{ "AllowedOrigins": ["https://<frontend>.vercel.app", "http://localhost:3000"],
+   "AllowedMethods": ["PUT"], "AllowedHeaders": ["Content-Type", "Content-Disposition"], "MaxAgeSeconds": 3000 }]
+```
+
+### Option B: long-running server (Render / Railway / Docker) — live WebSockets
+
+Use `render.yaml` + `Dockerfile` for the API. On the frontend leave `NEXT_PUBLIC_REALTIME` unset and set
+`NEXT_PUBLIC_API_URL=https://<api-host>/api/v1` and `NEXT_PUBLIC_SOCKET_URL=https://<api-host>`. Presence,
+typing and instant updates then run over Socket.io; polling switches itself off while the socket is connected.
 
 ---
 

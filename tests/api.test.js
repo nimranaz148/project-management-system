@@ -263,3 +263,43 @@ describe("Activity & reports", () => {
         assert.equal(res.body.data.flow.length, 30);
     });
 });
+
+describe("Direct uploads", () => {
+    test("presign rejects executable file types like HTML", async () => {
+        const u = await createUser();
+        const project = await createProject(u.agent);
+        const res = await u.agent
+            .post(`/api/v1/uploads/projects/${project._id}/notes/presign`)
+            .send({ filename: "evil.html", contentType: "text/html", size: 100 });
+        assert.equal(res.status, 400);
+    });
+
+    test("presign rejects files over the size limit", async () => {
+        const u = await createUser();
+        const res = await u.agent
+            .post("/api/v1/uploads/avatar/presign")
+            .send({ filename: "me.png", contentType: "image/png", size: 50 * 1024 * 1024 });
+        assert.equal(res.status, 400);
+    });
+
+    test("non-members cannot get an upload URL for a project", async () => {
+        const owner = await createUser();
+        const stranger = await createUser();
+        const project = await createProject(owner.agent);
+        const res = await stranger.agent
+            .post(`/api/v1/uploads/projects/${project._id}/notes/presign`)
+            .send({ filename: "a.pdf", contentType: "application/pdf", size: 100 });
+        assert.equal(res.status, 403);
+    });
+
+    test("cannot attach a file key that belongs to another task", async () => {
+        const u = await createUser();
+        const project = await createProject(u.agent);
+        const task = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "T" })).body.data;
+        const res = await u.agent
+            .post(`/api/v1/tasks/${project._id}/${task._id}/attachments`)
+            .send({ files: [{ key: "tasks/someone-else/1-abc.pdf", filename: "x.pdf" }] });
+        assert.equal(res.status, 400);
+        assert.match(res.body.message, /Invalid upload key/);
+    });
+});

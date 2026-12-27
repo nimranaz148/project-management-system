@@ -13,6 +13,7 @@ import {
 } from "@/services/task.service";
 import { TeamMember } from "@/services/team.service";
 import { getSocket } from "@/services/socket.service";
+import { usePolling } from "@/hooks/usePolling";
 
 interface Subtask {
     _id: string;
@@ -116,6 +117,25 @@ export function ViewTaskModal({
         if (!isOpen || !taskId) return;
         fetchAll();
     }, [isOpen, taskId, fetchAll]);
+
+    // Without a live socket: refresh comments, subtasks and task fields every 6s.
+    // Title/description are left alone so polling never overwrites what the user is typing.
+    const refreshLive = useCallback(
+        () =>
+            Promise.all([
+                getTask(projectId, taskId as string),
+                api.get(`/tasks/${projectId}/t/${taskId}/subtasks`),
+                listComments(projectId, taskId as string),
+            ])
+                .then(([taskRes, subRes, comRes]) => {
+                    setTask(taskRes.data.data as TaskData);
+                    setSubtasks(Array.isArray(subRes.data.data) ? subRes.data.data : []);
+                    setComments(comRes.data.data || []);
+                })
+                .catch(() => {}),
+        [projectId, taskId]
+    );
+    usePolling(refreshLive, 6000, isOpen && Boolean(taskId));
 
     // Live updates for this task
     useEffect(() => {

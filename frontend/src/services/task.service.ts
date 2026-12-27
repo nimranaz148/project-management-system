@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { presignPaths, uploadFilesDirect } from "@/lib/upload";
 
 export type TaskStatus = "todo" | "in-progress" | "review" | "done";
 export type TaskPriority = "low" | "medium" | "high" | "critical";
@@ -103,10 +104,10 @@ export const deleteTask = (projectId: string, taskId: string) => api.delete(`/ta
 export const reorderTasks = (projectId: string, body: { taskId: string; status: TaskStatus; orderedIds: string[] }) =>
     api.patch(`/tasks/${projectId}/reorder`, body);
 
-export const uploadAttachments = (projectId: string, taskId: string, files: FileList | File[]) => {
-    const form = new FormData();
-    Array.from(files).forEach((f) => form.append("attachments", f));
-    return api.post(`/tasks/${projectId}/${taskId}/attachments`, form);
+/** Files go straight to S3 (presigned URL); the API only records and verifies the keys. */
+export const uploadAttachments = async (projectId: string, taskId: string, files: FileList | File[]) => {
+    const uploaded = await uploadFilesDirect(presignPaths.task(projectId, taskId), files);
+    return api.post(`/tasks/${projectId}/${taskId}/attachments`, { files: uploaded });
 };
 
 export const deleteAttachment = (projectId: string, taskId: string, attachmentId: string) =>

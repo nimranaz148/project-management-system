@@ -106,9 +106,7 @@ export default function SettingsPage() {
         setAvatarSuccess("");
 
         try {
-            const formData = new FormData();
-            formData.append("avatar", avatarFile);
-            await updateAvatar(formData);
+            await updateAvatar(avatarFile);
             setAvatarSuccess("Avatar updated successfully!");
             fetchUser();
         } catch (err: any) {

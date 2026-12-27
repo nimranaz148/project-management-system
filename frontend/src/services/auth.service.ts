@@ -1,4 +1,5 @@
 import api, { API_BASE_URL } from "@/lib/api";
+import { presignPaths, uploadFileDirect } from "@/lib/upload";
 
 // ─── Auth API Calls ───────────────────────────────────────────────
 
@@ -38,8 +39,10 @@ export const changePassword = async (oldPassword: string, newPassword: string) =
     return response.data;
 };
 
-export const updateAvatar = async (formData: FormData) => {
-    const response = await api.patch("/auth/update-avatar", formData);
+/** The image goes straight to S3 (presigned URL); the API verifies the key and saves it. */
+export const updateAvatar = async (file: File) => {
+    const { key } = await uploadFileDirect(presignPaths.avatar(), file);
+    const response = await api.patch("/auth/update-avatar", { key });
     return response.data;
 };
 

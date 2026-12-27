@@ -8,6 +8,7 @@ import { deleteFromS3 } from "../utils/s3-delete.js";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import s3_Client from "../config/s3.js";
+import { confirmUploads } from "../utils/direct-upload.js";
 
 const attachSignedUrls = async (notes) => {
     return Promise.all(
@@ -54,14 +55,16 @@ export const createNote = asyncHandler(async (req, res) => {
     }
 
     // handle attachments for s3 bucket
-    const attachments = req.files?.map((file) => ({
-        url: file.location,
-        key: file.key,
-        filename: file.originalname,
-        mimetype: file.mimetype,
-        size: file.size,
-        uploadedBy: req.user._id
-    }))
+    const attachments = req.files?.length
+        ? req.files.map((file) => ({
+              url: file.location,
+              key: file.key,
+              filename: file.originalname,
+              mimetype: file.mimetype,
+              size: file.size,
+              uploadedBy: req.user._id,
+          }))
+        : await confirmUploads({ scope: "note", entityId: projectId, files: req.body?.files, userId: req.user._id });
 
     const note = await noteTable.create({
         title: title,

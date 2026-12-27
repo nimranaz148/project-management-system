@@ -5,10 +5,10 @@ const isTest = process.env.NODE_ENV === "test";
 const jsonLimitHandler = (message) => (req, res) =>
     res.status(429).json({ success: false, statusCode: 429, message });
 
-/** Global API limiter: 300 requests / 15 min per IP */
+/** Global API limiter: 1000 requests / 15 min per IP (the frontend polls when sockets are unavailable) */
 export const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 300,
+    limit: 1000,
     standardHeaders: "draft-7",
     legacyHeaders: false,
     skip: () => isTest,

@@ -10,6 +10,7 @@ import {
     forgetpasswordverificationmailgencontent,
 } from "../utils/mail.js";
 import logger from "../utils/logger.js";
+import { confirmUploads } from "../utils/direct-upload.js";
 
 const isProd = process.env.NODE_ENV === "production";
 const FRONTEND_URL = () => (process.env.FRONTEND_URL || process.env.CORS_ORIGIN?.split(",")[0] || "http://localhost:3000").replace(/\/$/, "");
@@ -260,10 +261,15 @@ export const cbfunction = async (req, res) => {
 
 //------------------------------- AVATAR ----------------------
 export const updateAvatar = asyncHandler(async (req, res) => {
-    if (!req.file) throw new ApiError(400, "Avatar image is required");
+    let avatarUrl = req.file?.location;
+    if (!avatarUrl && req.body?.key) {
+        const [file] = await confirmUploads({ scope: "avatar", entityId: req.user._id, files: [{ key: req.body.key }], userId: req.user._id });
+        avatarUrl = file.url;
+    }
+    if (!avatarUrl) throw new ApiError(400, "Avatar image is required");
 
     const user = await userTable
-        .findByIdAndUpdate(req.user._id, { avatar: req.file.location }, { new: true })
+        .findByIdAndUpdate(req.user._id, { avatar: avatarUrl }, { new: true })
         .select(SAFE_USER_FIELDS);
 
     return res.status(200).json(new ApiResponse(200, { avatar: user.avatar }, "Avatar updated successfully"));

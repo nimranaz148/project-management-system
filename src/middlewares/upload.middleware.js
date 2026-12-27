@@ -9,7 +9,7 @@ import { ApiError } from "../utils/api-error.js";
 dotenv.config();
 
 // Files that the browser could execute (HTML/SVG/JS) are rejected to prevent stored XSS.
-const DOCUMENT_MIME_TYPES = new Set([
+export const DOCUMENT_MIME_TYPES = new Set([
     "image/jpeg",
     "image/png",
     "image/gif",
@@ -30,15 +30,15 @@ const DOCUMENT_MIME_TYPES = new Set([
     "text/markdown",
 ]);
 
-const DOCUMENT_EXTENSIONS = new Set([
+export const DOCUMENT_EXTENSIONS = new Set([
     ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".pdf", ".doc", ".docx", ".xls", ".xlsx",
     ".ppt", ".pptx", ".zip", ".json", ".txt", ".csv", ".md",
 ]);
 
-const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
+export const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 
 /** Random, URL-safe key; never trust the original filename for the object key. */
-const safeKey = (folder, entityId, originalname) => {
+export const safeKey = (folder, entityId, originalname) => {
     const ext = path.extname(originalname || "").toLowerCase().slice(0, 10);
     return `${folder}/${entityId || "new"}/${Date.now()}-${crypto.randomBytes(8).toString("hex")}${ext}`;
 };

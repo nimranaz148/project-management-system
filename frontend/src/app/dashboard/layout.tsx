@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser, logoutUser } from "@/services/auth.service";
@@ -30,7 +30,8 @@ import {
     Menu,
 } from "lucide-react";
 import { CommandPalette } from "@/components/search/CommandPalette";
-import { getMyNotifications } from "@/services/notification.service";
+import { getMyNotifications, NotificationData } from "@/services/notification.service";
+import { usePolling } from "@/hooks/usePolling";
 import { AIAssistantPanel } from "@/components/ai/AIAssistantPanel";
 import { X } from "lucide-react";
 
@@ -127,6 +128,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             socket.off("new_notification", handleNewNotification);
         };
     }, [user?._id]);
+
+    // Without a live socket: check notifications every 20s and toast the newest unseen one
+    const lastNotifAt = useRef<string | null>(null);
+    const pollNotifications = useCallback(
+        () =>
+            getMyNotifications().then((res) => {
+                const data = res.data?.data ?? {};
+                const list: NotificationData[] = data.notifications ?? [];
+                setUnreadNotifications(data.unreadCount ?? 0);
+                const newest = list[0];
+                if (!newest) return;
+                const seen = lastNotifAt.current;
+                lastNotifAt.current = newest.createdAt;
+                if (seen && newest.createdAt > seen && !newest.isRead) {
+                    setLiveToast({ title: newest.title, message: newest.message });
+                    setTimeout(() => setLiveToast(null), 5000);
+                }
+            }),
+        []
+    );
+    usePolling(pollNotifications, 20000, Boolean(user?._id));
 
     const handleLogout = async () => {
         await logoutUser();
