@@ -132,7 +132,8 @@ export const generateJSON = async ({ system, prompt, temperature = 0.4, purpose 
             }
         }
     }
-    throw new ApiError(502, `AI providers failed: ${String(lastError?.message || "unknown error").slice(0, 160)}`);
+    // Details stay in AiCallLog; the user gets a clear, actionable message
+    throw new ApiError(503, "The AI is busy right now (free-tier models are overloaded). Please try again in a minute.");
 };
 
 /** Keep only non-empty strings, trimmed and length-capped. */

@@ -26,6 +26,7 @@ import { mountMcp } from "./mcp/server.js";
 import { apiLimiter, sanitizeInput } from "./middlewares/security.middleware.js";
 import { getAllowedOrigins } from "./config/socket.js";
 import logger from "./utils/logger.js";
+import { ApiError } from "./utils/api-error.js";
 
 const app = express();
 
@@ -125,7 +126,8 @@ app.use((err, req, res, next) => {
     res.status(statusCode).json({
         success: false,
         statusCode,
-        message: statusCode >= 500 && isProd ? "Internal Server Error" : message,
+        // Hide only unexpected crashes; deliberate ApiErrors (e.g. "AI is busy") carry a safe message
+        message: statusCode >= 500 && isProd && !(err instanceof ApiError) ? "Internal Server Error" : message,
         errors: Array.isArray(errors) && errors.length ? errors : undefined,
     });
 });
