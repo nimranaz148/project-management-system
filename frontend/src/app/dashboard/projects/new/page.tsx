@@ -35,7 +35,7 @@ export default function NewProjectPage() {
                 description: formData.description,
                 settings: {
                     visibility: formData.visibility as 'private' | 'team' | 'public',
-                    defaultTaskStatus: "to-do"
+                    defaultTaskStatus: "todo"
                 }
             });
             // Redirect to the newly created project board
