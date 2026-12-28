@@ -72,8 +72,8 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-[24px] w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden relative animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-white rounded-[24px] w-full max-w-lg my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between p-6 border-b border-slate-100">
                     <h2 className="text-xl font-bold text-slate-900 font-syne">Create Task</h2>
                     <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 text-slate-500 transition-colors">
@@ -100,7 +100,7 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
                                 placeholder="Add more details..." 
                                 value={formData.description}
                                 onChange={(e) => setFormData({...formData, description: e.target.value})}
-                                className="w-full min-h-[100px] p-3 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 font-medium resize-none outline-none"
+                                className="w-full min-h-[100px] p-3 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 font-medium text-slate-900 resize-none outline-none"
                             />
                         </div>
 
@@ -110,7 +110,7 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
                                 <select
                                     value={formData.status}
                                     onChange={(e) => setFormData({...formData, status: e.target.value as TaskStatus})}
-                                    className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm outline-none focus:border-slate-900"
+                                    className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm text-slate-900 outline-none focus:border-slate-900"
                                 >
                                     {TASK_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
                                 </select>
@@ -132,7 +132,7 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
                                 <select 
                                     value={formData.priority}
                                     onChange={(e) => setFormData({...formData, priority: e.target.value as TaskData["priority"]})}
-                                    className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm outline-none focus:border-slate-900"
+                                    className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm text-slate-900 outline-none focus:border-slate-900"
                                 >
                                     <option value="low">Low</option>
                                     <option value="medium">Medium</option>
@@ -160,7 +160,7 @@ export function CreateTaskModal({ isOpen, onClose, projectId, onTaskCreated, def
                             <select 
                                 value={typeof formData.assignedTo === "string" ? formData.assignedTo : ""}
                                 onChange={(e) => setFormData({...formData, assignedTo: e.target.value})}
-                                className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm outline-none focus:border-slate-900"
+                                className="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-200 font-medium text-sm text-slate-900 outline-none focus:border-slate-900"
                             >
                                 <option value="">Unassigned</option>
                                 {members.map((member) => {

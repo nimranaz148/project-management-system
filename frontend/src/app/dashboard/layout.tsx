@@ -169,7 +169,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const initials = user?.username?.slice(0, 2).toUpperCase() || "U";
 
     return (
-        <div className="min-h-screen bg-[#fafafa] flex selection:bg-slate-200 font-sans">
+        <div className="min-h-screen bg-[#fafafa] text-slate-900 flex selection:bg-slate-200 font-sans">
             {/* ── Sidebar ──────────────────────────────────────── */}
             {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
             <aside className={`w-64 bg-white border-r border-slate-200 fixed h-full flex flex-col z-40 transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
