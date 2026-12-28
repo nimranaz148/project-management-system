@@ -1,24 +1,28 @@
 import winston from "winston";
 
-const logger = winston.createLogger({
-    level: "info",
-    format: winston.format.combine(
-        winston.format.timestamp(),
-        winston.format.json()
-    ),
-    transports: [
-        // Save errors to error.log
-        new winston.transports.File({ filename: "logs/error.log", level: "error" }),
-        // Save all logs (info, error, etc.) to combined.log
-        new winston.transports.File({ filename: "logs/combined.log" }),
-    ],
-});
+const isProd = process.env.NODE_ENV === "production";
+const isTest = process.env.NODE_ENV === "test";
 
-// If we are not in production, also log to the console
-if (process.env.NODE_ENV !== "production") {
-    logger.add(new winston.transports.Console({
-        format: winston.format.simple(),
-    }));
+const transports = [
+    // Hosting platforms (Render, Railway, Docker) collect stdout, so always log to the console
+    new winston.transports.Console({
+        silent: isTest,
+        format: isProd ? winston.format.json() : winston.format.combine(winston.format.colorize(), winston.format.simple()),
+    }),
+];
+
+// Local development also keeps log files
+if (!isProd && !isTest) {
+    transports.push(
+        new winston.transports.File({ filename: "logs/error.log", level: "error" }),
+        new winston.transports.File({ filename: "logs/combined.log" })
+    );
 }
+
+const logger = winston.createLogger({
+    level: process.env.LOG_LEVEL || "info",
+    format: winston.format.combine(winston.format.timestamp(), winston.format.errors({ stack: true }), winston.format.json()),
+    transports,
+});
 
 export default logger;

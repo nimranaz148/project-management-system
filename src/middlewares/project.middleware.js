@@ -1,56 +1,115 @@
-// src\middlewares\project.middleware.js
+// src/middlewares/project.middleware.js
 
+import mongoose from "mongoose";
 import { ProjectMember } from "../models/projectMemberRole.model.js";
+import { ProjectTable } from "../models/project.models.js";
+import { Task } from "../models/task.model.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
+import { UserRolesEnum } from "../utils/constants.js";
 
-// you are a part of this project
-export const requireProjectMember = asyncHandler (async (req, res, next) => {
-    //get project ID from parameters
-    const {projectId} = req.params;
-    
-    // 
-    const membership = await ProjectMember.findOne({
-        project: projectId,
-         user: req.user._id
-    })
-    if(!membership) {
-        throw new ApiError(403, "Access denied. You are not a member of this project")
+const isAdminRole = (role) => role === UserRolesEnum.ADMIN || role === UserRolesEnum.PROJECT_ADMIN;
+
+/**
+ * Verifies the logged-in user is a member of :projectId and the project is not archived.
+ * Attaches req.membership and req.project.
+ */
+export const requireProjectMember = asyncHandler(async (req, res, next) => {
+    const { projectId } = req.params;
+
+    if (!mongoose.isValidObjectId(projectId)) {
+        throw new ApiError(400, "Invalid project ID");
     }
 
-    // attach membership to request object for further use
-    req.membership = membership
+    const [membership, project] = await Promise.all([
+        ProjectMember.findOne({ project: projectId, user: req.user._id }),
+        ProjectTable.findById(projectId),
+    ]);
 
-   
-    next(); // Proceed to the next middleware or route handler
-})
+    if (!project || project.isArchived) {
+        throw new ApiError(404, "Project not found or is archived");
+    }
+    if (!membership) {
+        throw new ApiError(403, "Access denied. You are not a member of this project");
+    }
 
+    req.membership = membership;
+    req.project = project;
+    next();
+});
 
+/**
+ * Loads :taskId and guarantees it belongs to :projectId (prevents cross-project IDOR).
+ * Must run after requireProjectMember. Attaches req.task.
+ */
+export const requireTaskInProject = asyncHandler(async (req, res, next) => {
+    const { projectId, taskId } = req.params;
 
-// you are an admin if you have admin role in the project, only admin can add new member to the project, remove member from the project and change member role in the project
+    if (!mongoose.isValidObjectId(taskId)) {
+        throw new ApiError(400, "Invalid task ID");
+    }
+
+    const task = await Task.findOne({ _id: taskId, project: projectId });
+    if (!task) {
+        throw new ApiError(404, "Task not found in this project");
+    }
+
+    req.task = task;
+    next();
+});
+
+/**
+ * For routes that only receive :taskId (e.g. AI endpoints): loads the task,
+ * then verifies the user is a member of the task's project.
+ */
+export const requireTaskAccess = asyncHandler(async (req, res, next) => {
+    const { taskId } = req.params;
+
+    if (!mongoose.isValidObjectId(taskId)) {
+        throw new ApiError(400, "Invalid task ID");
+    }
+
+    const task = await Task.findById(taskId);
+    if (!task) {
+        throw new ApiError(404, "Task not found");
+    }
+
+    const membership = await ProjectMember.findOne({ project: task.project, user: req.user._id });
+    if (!membership) {
+        throw new ApiError(403, "Access denied. You are not a member of this task's project");
+    }
+
+    req.task = task;
+    req.membership = membership;
+    next();
+});
+
+/** Only project admins may continue. */
 export const requireProjectAdmin = (req, res, next) => {
-    // is user also a member of the project
-    if(!req.membership) {
-        throw new ApiError(403, "Access denied. You are not a member of this project")
+    if (!req.membership) {
+        throw new ApiError(403, "Access denied. You are not a member of this project");
     }
-
-    // if user is not an admin, throw error
-    if(req.membership.role !== "admin") {
-        throw new ApiError(403, "Access denied. You are not an admin of this project")
+    if (!isAdminRole(req.membership.role)) {
+        throw new ApiError(403, "Access denied. You are not an admin of this project");
     }
+    next();
+};
 
-    next(); // Proceed to the next middleware or route handler
-}
-
-// verify member has permission to create tasks
-export const requireCanCreateTask = (req, res, next) => {
-    if(!req.membership) {
-        throw new ApiError(403, "Access denied. You are not a member of this project")
+/**
+ * Generic permission guard: admins always pass, members need the given permission flag.
+ * Usage: requirePermission("canDeleteTasks")
+ */
+export const requirePermission = (permission) => (req, res, next) => {
+    if (!req.membership) {
+        throw new ApiError(403, "Access denied. You are not a member of this project");
     }
-
-    if(req.membership.role === "admin" || req.membership.permissions?.canCreateTasks) {
+    if (isAdminRole(req.membership.role) || req.membership.permissions?.[permission]) {
         return next();
     }
+    throw new ApiError(403, `Access denied. Missing permission: ${permission}`);
+};
 
-    throw new ApiError(403, "Access denied. You do not have permission to create tasks in this project")
-}
+// Backwards-compatible alias
+export const requireCanCreateTask = requirePermission("canCreateTasks");
+
+export { isAdminRole };

@@ -1,12 +1,4 @@
-import axios from 'axios';
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1').replace(/\/$/, '');
-
-// We use axios with withCredentials to send the JWT cookie automatically
-const api = axios.create({
-    baseURL: API_URL,
-    withCredentials: true,
-});
+import api from "@/lib/api";
 
 export interface TeamMember {
     _id: string;
@@ -16,8 +8,9 @@ export interface TeamMember {
         username?: string;
         fullName?: string;
         email: string;
+        avatar?: string;
     };
-    role: "admin" | "member";
+    role: "admin" | "project_admin" | "member";
     permissions: {
         canCreateTasks: boolean;
         canEditTasks: boolean;
@@ -36,8 +29,8 @@ export const addTeamMember = async (projectId: string, email: string, role: stri
     return await api.post(`/projects/${projectId}/members`, { email, role });
 };
 
-export const updateTeamMember = async (projectId: string, userId: string, role: string) => {
-    return await api.put(`/projects/${projectId}/members/${userId}`, { role });
+export const updateTeamMember = async (projectId: string, userId: string, role?: string, permissions?: Partial<TeamMember["permissions"]>) => {
+    return await api.put(`/projects/${projectId}/members/${userId}`, { role, permissions });
 };
 
 export const removeTeamMember = async (projectId: string, userId: string) => {

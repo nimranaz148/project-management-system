@@ -1,0 +1,12 @@
+node_modules
+frontend
+tests
+logs
+screenshots
+.git
+.github
+.env
+.env.*
+!.env.example
+*.md
+.agents

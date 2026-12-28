@@ -1,12 +1,15 @@
 {
   "name": "projectmanagement",
-  "version": "1.0.0",
-  "description": "a project management application",
-  "main": "index.js",
+  "version": "1.1.0",
+  "description": "ProjectCamp - real-time project management API (Express, MongoDB, Socket.io)",
+  "main": "src/index.js",
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
+    "migrate": "node scripts/migrate.js"
   },
   "keywords": [
     "backend",
@@ -21,19 +24,27 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^25.0.3",
-    "prettier": "3.7.4"
+    "mongodb-memory-server-core": "^12.1.0",
+    "prettier": "3.7.4",
+    "supertest": "^7.3.2"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1025.0",
     "@aws-sdk/s3-request-presigner": "^3.1119.0",
     "@google/generative-ai": "^0.24.1",
+    "@modelcontextprotocol/express": "^2.0.3",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
     "bcrypt": "^6.0.0",
     "bullmq": "^6.1.2",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "express-async-handler": "^1.2.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
     "mailgen": "^2.0.32",
@@ -45,6 +56,10 @@
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "socket.io": "^4.8.3",
-    "winston": "^3.19.0"
+    "winston": "^3.19.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

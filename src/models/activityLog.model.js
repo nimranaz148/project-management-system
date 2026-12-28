@@ -7,6 +7,12 @@ const activityLogSchema = new Schema({
         required: true,
         index: true
     },
+    project: {
+        type: Schema.Types.ObjectId,
+        ref: "Project",
+        default: null,
+        index: true
+    },
     action: {
         type: String, // e.g., 'created', 'updated', 'deleted'
         required: true

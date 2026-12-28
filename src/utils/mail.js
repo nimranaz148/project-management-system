@@ -2,12 +2,17 @@ import Mailgen from "mailgen";
 import nodemailer from "nodemailer";
 
 const sendEmail = async (options) => {
+    // No SMTP configured (local dev without Mailtrap, tests): skip quietly instead of hanging
+    if (process.env.NODE_ENV === 'test' || !process.env.MAILTRAP_SMTP_HOST) {
+        console.warn('[mail] SMTP not configured, skipping email to ' + options.email);
+        return;
+    }
     const  mailGenerator = new Mailgen({
     theme: 'default',
     product: {
         // Appears in header & footer of e-mails
-        name: 'Project Manager',
-        link: 'https://taskmanagelink.com'
+        name: 'ProjectCamp',
+        link: process.env.FRONTEND_URL || 'http://localhost:3000'
         
     }
  });
@@ -24,7 +29,9 @@ const sendEmail = async (options) => {
    const transporter = nodemailer.createTransport({
      host: process.env.MAILTRAP_SMTP_HOST,
      port: process.env.MAILTRAP_SMTP_PORT,
-     secure: false, // Use true for port 465, false for port 587
+     secure: Number(process.env.MAILTRAP_SMTP_PORT) === 465,
+     connectionTimeout: 10000,
+     greetingTimeout: 10000,
      auth: {
        user: process.env.MAILTRAP_SMTP_USER,
        pass: process.env.MAILTRAP_SMTP_PASS,
@@ -33,7 +40,7 @@ const sendEmail = async (options) => {
 
    // defining email options
     const mail = {
-        from:'mail.taskmanager@example.com',
+        from: process.env.MAIL_FROM || 'ProjectCamp <no-reply@projectcamp.dev>',
         to: options.email,
         subject: options.subject,
         text: emailText,

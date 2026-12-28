@@ -5,7 +5,11 @@ import { ProjectMember } from "../models/projectMemberRole.model.js";
 import { ProjectTable } from "../models/project.models.js";
 import { userTable } from "../models/user.models.js";
 import { Notification } from "../models/notification.model.js";
-import { getIO } from "../config/socket.js";
+import { emitToUser, emitToProject } from "../config/socket.js";
+import { Task } from "../models/task.model.js";
+import { logActivity } from "../utils/activity-logger.js";
+import { AvailableUserRole } from "../utils/constants.js";
+import { isAdminRole } from "../middlewares/project.middleware.js";
 
 
 
@@ -19,7 +23,7 @@ export const listProjectMember = asyncHandler (async (req, res) => {
     }
 
     // find project members in DB using project ID and populate user details
-    const members = await ProjectMember.find({project: projectId}).populate("user", "username fullName email")
+    const members = await ProjectMember.find({project: projectId}).populate("user", "username fullName email avatar")
     .sort({createdAt: -1})
     
 
@@ -43,6 +47,17 @@ export const addProjectMember = asyncHandler (async (req, res) => {
 
     // get email , role and permission from req.body
     const {email, role = "member", permissions} = req.body;
+
+    if (!email || typeof email !== "string") {
+        throw new ApiError(400, "Email is required")
+    }
+    if (!AvailableUserRole.includes(role)) {
+        throw new ApiError(400, `Invalid role. Valid roles: ${AvailableUserRole.join(", ")}`)
+    }
+    // Members with canManageMembers may invite, but only admins can create other admins
+    if (isAdminRole(role) && !isAdminRole(req.membership.role)) {
+        throw new ApiError(403, "Only project admins can add another admin")
+    }
 
 
     // verify project exist 
@@ -85,7 +100,7 @@ export const addProjectMember = asyncHandler (async (req, res) => {
     })
     
     // populate user details in the new member object
-    const populatedNewMember = await ProjectMember.findById(newMember._id).populate("user", "username fullName email")
+    const populatedNewMember = await ProjectMember.findById(newMember._id).populate("user", "username fullName email avatar")
     
     // Create and emit notification for the invited user
     if (user._id.toString() !== req.user._id.toString()) {
@@ -100,10 +115,13 @@ export const addProjectMember = asyncHandler (async (req, res) => {
             entityModel: "Project"
         });
         
-        getIO().to(user._id.toString()).emit("new_notification", notif);
+        emitToUser(user._id, "new_notification", notif);
     }
 
     // send response to client
+    emitToProject(projectId, "member_added", { member: populatedNewMember })
+    logActivity(req.user._id, "added", "member", user._id, { email: user.email, role }, req, projectId)
+
     res.status(201).json(new ApiResponse(201, "Project member added successfully", populatedNewMember))
 
 
@@ -142,8 +160,11 @@ export const updateProjectMember = asyncHandler (async (req, res) => {
     }
 
     // only allow admin to update member role and permissions
-    if(req.membership.role !== "admin") {
+    if(!isAdminRole(req.membership.role)) {
         throw new ApiError(403, "You are not an admin of this project. Only project admin can update member role and permissions")
+    }
+    if (role !== undefined && !AvailableUserRole.includes(role)) {
+        throw new ApiError(400, `Invalid role. Valid roles: ${AvailableUserRole.join(", ")}`)
     }
 
     // prevent removing last admin from the project(basic safety)
@@ -166,7 +187,7 @@ export const updateProjectMember = asyncHandler (async (req, res) => {
     await projectMember.save()
 
     // populate user details in the updated member object
-    await projectMember.populate("user", "username fullName email")
+    await projectMember.populate("user", "username fullName email avatar")
 
     // send response to client
     res.status(200).json(new ApiResponse(200, "Project member updated successfully", projectMember))
@@ -212,7 +233,21 @@ export const deleteProjectMember = asyncHandler (async (req, res) => {
     } 
 
     // delete member from project
+    // Non-admins (with canManageMembers) cannot remove admins
+    if (isAdminRole(projectMember.role) && !isAdminRole(req.membership.role)) {
+        throw new ApiError(403, "Only project admins can remove another admin")
+    }
+
     await projectMember.deleteOne()
+
+    // Their open tasks go back to the unassigned pool
+    await Task.updateMany(
+        { project: projectId, assignedTo: projectMember.user, status: { $ne: "done" } },
+        { $set: { assignedTo: null } }
+    )
+
+    emitToProject(projectId, "member_removed", { userId: projectMember.user })
+    logActivity(req.user._id, "removed", "member", projectMember.user, {}, req, projectId)
 
     // update project metadata totalmember --
     await ProjectTable.findByIdAndUpdate(projectId, {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser, logoutUser } from "@/services/auth.service";
@@ -26,8 +26,12 @@ import {
     User,
     Zap,
     ChevronDown,
+    Search,
+    Menu,
 } from "lucide-react";
-import { getMyNotifications } from "@/services/notification.service";
+import { CommandPalette } from "@/components/search/CommandPalette";
+import { getMyNotifications, NotificationData } from "@/services/notification.service";
+import { usePolling } from "@/hooks/usePolling";
 import { AIAssistantPanel } from "@/components/ai/AIAssistantPanel";
 import { X } from "lucide-react";
 
@@ -63,12 +67,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const [loading, setLoading] = useState(true);
     const [unreadNotifications, setUnreadNotifications] = useState(0);
     const [liveToast, setLiveToast] = useState<{title: string, message: string} | null>(null);
+    const [paletteOpen, setPaletteOpen] = useState(false);
+    const [drawerPath, setDrawerPath] = useState<string | null>(null);
+    const sidebarOpen = drawerPath === pathname;
+    const setSidebarOpen = (open: boolean) => setDrawerPath(open ? pathname : null);
+
+    // Ctrl/Cmd+K opens global search
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                setPaletteOpen((o) => !o);
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
 
     useEffect(() => {
         const fetchUserAndNotifications = async () => {
             try {
                 const res = await getCurrentUser();
-                const userData = res.data?.data?.user || res.data?.user || res.data?.data;
+                const userData = res.data?.user || res.data?.data?.user;
                 setUser(userData);
 
                 // Fetch initial notifications count
@@ -92,7 +112,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         if (!user?._id) return;
         const socket = initSocket();
         
-        const handleNewNotification = (notif: any) => {
+        const handleNewNotification = (notif: { title: string; message: string }) => {
             setUnreadNotifications(prev => prev + 1);
             setLiveToast({ title: notif.title, message: notif.message });
             
@@ -108,6 +128,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             socket.off("new_notification", handleNewNotification);
         };
     }, [user?._id]);
+
+    // Without a live socket: check notifications every 20s and toast the newest unseen one
+    const lastNotifAt = useRef<string | null>(null);
+    const pollNotifications = useCallback(
+        () =>
+            getMyNotifications().then((res) => {
+                const data = res.data?.data ?? {};
+                const list: NotificationData[] = data.notifications ?? [];
+                setUnreadNotifications(data.unreadCount ?? 0);
+                const newest = list[0];
+                if (!newest) return;
+                const seen = lastNotifAt.current;
+                lastNotifAt.current = newest.createdAt;
+                if (seen && newest.createdAt > seen && !newest.isRead) {
+                    setLiveToast({ title: newest.title, message: newest.message });
+                    setTimeout(() => setLiveToast(null), 5000);
+                }
+            }),
+        []
+    );
+    usePolling(pollNotifications, 20000, Boolean(user?._id));
 
     const handleLogout = async () => {
         await logoutUser();
@@ -130,7 +171,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
         <div className="min-h-screen bg-[#fafafa] flex selection:bg-slate-200 font-sans">
             {/* ── Sidebar ──────────────────────────────────────── */}
-            <aside className="w-64 bg-white border-r border-slate-200 fixed h-full flex flex-col z-20">
+            {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
+            <aside className={`w-64 bg-white border-r border-slate-200 fixed h-full flex flex-col z-40 transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
                 {/* Header / Logo */}
                 <div className="bg-[#113248] py-6 px-5 flex flex-col justify-center shadow-md z-10 relative">
                     <Link href="/" className="flex flex-col gap-1.5 hover:opacity-90 transition-opacity">
@@ -140,6 +182,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </div>
                         <span className="text-[10px] text-slate-300 font-bold tracking-[0.2em] uppercase">Admin Console</span>
                     </Link>
+                </div>
+
+                <div className="px-4 pt-5">
+                    <button onClick={() => setPaletteOpen(true)} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:border-slate-300 hover:text-slate-600">
+                        <Search className="h-4 w-4" />
+                        <span className="flex-1 text-left">Search…</span>
+                        <kbd className="rounded border border-slate-200 bg-white px-1.5 text-[10px] font-bold">Ctrl K</kbd>
+                    </button>
                 </div>
 
                 {/* Nav Items */}
@@ -189,7 +239,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </aside>
 
             {/* ── Main Content ──────────────────────────────────── */}
-            <main className="ml-64 flex-1 p-10 relative">
+            <main className="flex-1 min-w-0 p-4 pt-20 sm:p-6 sm:pt-20 lg:ml-64 lg:p-10 relative">
+                <div className="fixed inset-x-0 top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden">
+                    <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="rounded-lg p-2 hover:bg-slate-100"><Menu className="h-5 w-5" /></button>
+                    <span className="font-syne text-lg font-bold text-[#113248]">Project Camp</span>
+                    <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-lg p-2 hover:bg-slate-100"><Search className="h-5 w-5" /></button>
+                </div>
                 {/* Subtle background glow for premium feel */}
                 <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-indigo-100/40 to-purple-100/40 rounded-full blur-[100px] -z-10 pointer-events-none" />
                 {children}
@@ -210,6 +265,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
             )}
 
+            {paletteOpen && <CommandPalette open onClose={() => setPaletteOpen(false)} />}
             <AIAssistantPanel />
         </div>
     );

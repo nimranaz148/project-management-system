@@ -2,16 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { listProjects } from "@/services/project.service";
-import { getProjectTasks } from "@/services/task.service";
+import { getMyTasks, TaskData, userId } from "@/services/task.service";
 import { getCurrentUser } from "@/services/auth.service";
 import { CheckSquare, Clock, ArrowRight, LayoutList, UserCheck, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+type MyTask = TaskData & { projectName?: string; projectId?: string };
+
 export default function MyTasksPage() {
     const router = useRouter();
-    const [tasks, setTasks] = useState<any[]>([]);
-    const [currentUser, setCurrentUser] = useState<any>(null);
+    const [tasks, setTasks] = useState<MyTask[]>([]);
+    const [currentUser, setCurrentUser] = useState<{ _id: string } | null>(null);
     const [activeTab, setActiveTab] = useState<"assigned" | "all">("assigned");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -19,45 +20,26 @@ export default function MyTasksPage() {
     useEffect(() => {
         const fetchAllTasks = async () => {
             try {
-                // 1. Get user & projects
-                const [userRes, projRes] = await Promise.all([
-                    getCurrentUser(),
-                    listProjects()
-                ]);
-
-                const user = userRes.data?.data?.user || userRes.data?.user || userRes.data?.data;
-                setCurrentUser(user);
-
-                const projects = projRes.data.data;
-
-                // 2. Fetch tasks for each project
-                let allTasks: any[] = [];
-                
-                await Promise.all(
-                    projects.map(async (item: any) => {
-                        const projectId = item.project._id;
-                        try {
-                            const tasksRes = await getProjectTasks(projectId);
-                            const projTasks = tasksRes.data.data?.tasks || [];
-                            // attach project name to each task so we know where it came from
-                            projTasks.forEach((t: any) => {
-                                t.projectName = item.project.name;
-                            });
-                            allTasks = [...allTasks, ...projTasks];
-                        } catch (e) {
-                            console.error(`Failed to fetch tasks for project ${projectId}`);
-                        }
-                    })
-                );
-
-                // Sort by due date (newest first) or fallback to createdAt
-                allTasks.sort((a, b) => {
-                    const dateA = new Date(a.dueDate || a.createdAt).getTime();
-                    const dateB = new Date(b.dueDate || b.createdAt).getTime();
-                    return dateB - dateA;
+                // One request: every task in every project I belong to (server-side, no N+1 calls)
+                const [userRes, tasksRes] = await Promise.all([getCurrentUser(), getMyTasks("all")]);
+                setCurrentUser(userRes.data?.user || userRes.data?.data?.user);
+                const all = (tasksRes.data.data?.tasks || []).map((t: TaskData) => {
+                    const project = typeof t.project === "object" ? t.project : undefined;
+                    return {
+                    ...t,
+                    projectName: project?.name,
+                    projectId: project?._id,
+                    issueKey: project?.key ? `${project.key}-${t.number}` : "",
+                    };
                 });
-
-                setTasks(allTasks);
+                // Open tasks first, then by nearest due date
+                all.sort((a: MyTask, b: MyTask) => {
+                    if ((a.status === "done") !== (b.status === "done")) return a.status === "done" ? 1 : -1;
+                    const da = a.dueDate ? new Date(a.dueDate).getTime() : Infinity;
+                    const db = b.dueDate ? new Date(b.dueDate).getTime() : Infinity;
+                    return da - db;
+                });
+                setTasks(all);
             } catch (err) {
                 setError("Failed to load your tasks.");
             } finally {
@@ -72,6 +54,7 @@ export default function MyTasksPage() {
         switch (status) {
             case "done": return "bg-green-100 text-green-700 border-green-200";
             case "in-progress": return "bg-blue-100 text-blue-700 border-blue-200";
+            case "review": return "bg-amber-100 text-amber-700 border-amber-200";
             default: return "bg-slate-100 text-slate-700 border-slate-200";
         }
     };
@@ -94,7 +77,7 @@ export default function MyTasksPage() {
     }
 
     const filteredTasks = activeTab === "assigned"
-        ? tasks.filter(t => (t.assignedTo?._id === currentUser?._id || t.assignedTo === currentUser?._id))
+        ? tasks.filter(t => userId(t.assignedTo) === currentUser?._id)
         : tasks;
 
     return (
@@ -121,7 +104,7 @@ export default function MyTasksPage() {
                         }`}
                     >
                         <UserCheck className="w-3.5 h-3.5" />
-                        Assigned to Me ({tasks.filter(t => t.assignedTo?._id === currentUser?._id || t.assignedTo === currentUser?._id).length})
+                        Assigned to Me ({tasks.filter(t => userId(t.assignedTo) === currentUser?._id).length})
                     </button>
                     <button
                         onClick={() => setActiveTab("all")}
@@ -179,9 +162,9 @@ export default function MyTasksPage() {
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {filteredTasks.map((task) => (
-                                    <tr key={task._id} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => router.push(`/dashboard/projects/${task.project}/board`)}>
+                                    <tr key={task._id} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => router.push(`/dashboard/projects/${task.projectId}/board`)}>
                                         <td className="px-6 py-4">
-                                            <div className="font-bold text-slate-900 mb-1">{task.title}</div>
+                                            <div className="font-bold text-slate-900 mb-1"><span className="mr-2 font-mono text-xs text-slate-400">{task.issueKey}</span>{task.title}</div>
                                             <div className="flex items-center gap-2">
                                                 <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-md ${getPriorityColor(task.priority)}`}>
                                                     {task.priority}
@@ -202,7 +185,7 @@ export default function MyTasksPage() {
                                             {task.dueDate ? (
                                                 <div className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
                                                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                                    {new Date(task.dueDate).toLocaleDateString()}
+                                                    <span className={task.status !== "done" && new Date(task.dueDate) < new Date(new Date().toDateString()) ? "font-bold text-red-500" : ""}>{new Date(task.dueDate).toLocaleDateString()}</span>
                                                 </div>
                                             ) : (
                                                 <span className="text-slate-400 text-sm font-medium">-</span>

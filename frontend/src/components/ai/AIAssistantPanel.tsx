@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/lib/api";
 import { useState, useRef, useEffect } from "react";
 import { Zap, X, Send, Bot, User, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ export function AIAssistantPanel() {
             
             setMessages(prev => [...prev, { role: 'ai', content: res.data.data?.reply || res.data.data }]);
         } catch (error) {
-            setMessages(prev => [...prev, { role: 'ai', content: "Sorry, I'm having trouble connecting to my neural network right now." }]);
+            setMessages(prev => [...prev, { role: 'ai', content: getErrorMessage(error, "Sorry, the AI is unavailable right now.") }]);
         } finally {
             setLoading(false);
         }

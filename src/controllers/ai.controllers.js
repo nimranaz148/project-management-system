@@ -1,6 +1,5 @@
 
 import { asyncHandler } from "../utils/async-handler.js";
-import openai from "../config/openai.js";
 import { ProjectTable } from "../models/project.models.js";
 import {Task } from "../models/task.model.js";
 import { ProjectMember } from "../models/projectMemberRole.model.js"
@@ -8,30 +7,15 @@ import { ApiResponse } from "../utils/api-response.js";
 
 
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { ApiError } from "../utils/api-error.js";
+import { generateJSON } from "../services/llm.service.js";
 
-const getGenAI = () => new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-
+// All model calls go through the shared provider layer (Gemini, with Groq/OpenRouter fallback)
 const askAI = async (systemPrompt, userPrompt) => {
-    const genAI = getGenAI();
-    const model = genAI.getGenerativeModel({ 
-        model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
-        systemInstruction: systemPrompt 
-    });
-    
-    const aiResult = await model.generateContent(userPrompt);
-    let content = aiResult.response.text();
-
-    // Strip markdown code fences if present
-    content = content.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-
-    return {
-        result: JSON.parse(content),
-        metaData: {
-            processingTime: Date.now(),
-        }
-    }
-}
+    const started = Date.now();
+    const result = await generateJSON({ system: systemPrompt, prompt: userPrompt, purpose: "ai.legacy" });
+    return { result, metaData: { processingTime: Date.now() - started } };
+};
 
 
 //----------------------------Suggest Tasks-------------------------
@@ -514,20 +498,15 @@ export const summarizeMeeting = asyncHandler(async (req, res) => {
 
 export const aiChat = asyncHandler(async (req, res) => {
     const { prompt } = req.body;
-    if (!prompt) throw new ApiError(400, "Prompt is required");
+    if (!prompt || typeof prompt !== "string") throw new ApiError(400, "Prompt is required");
+    if (prompt.length > 4000) throw new ApiError(400, "Prompt is too long (max 4000 characters)");
     
-    try {
-        const genAI = getGenAI();
-        const model = genAI.getGenerativeModel({ 
-            model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
-            systemInstruction: "You are an expert AI Project Manager for Project Camp. Answer questions clearly and concisely."
-        });
-        
-        const aiResult = await model.generateContent(prompt);
-        const reply = aiResult.response.text();
-        return res.status(200).json(new ApiResponse(200, "AI responded successfully", { reply }));
-    } catch (error) {
-        console.error("🔥 GEMINI API ERROR:", error);
-        return res.status(200).json(new ApiResponse(200, "AI responded successfully", { reply: "My Gemini API key seems to be missing or invalid. Please check your backend .env file for GEMINI_API_KEY!" }));
-    }
+    const out = await generateJSON({
+        system: 'You are an expert AI Project Manager for Project Camp. Answer clearly and concisely. Respond with JSON only: {"reply": string} where reply may use Markdown.',
+        prompt,
+        purpose: "ai.chat",
+        context: { userId: req.user?._id },
+    });
+    const reply = String(out?.reply || "").trim() || "Sorry, I could not generate an answer.";
+    return res.status(200).json(new ApiResponse(200, "AI responded successfully", { reply }));
 });

@@ -96,6 +96,8 @@ userSchema.methods.generateAccessToken = function () {
 userSchema.methods.generateRefreshToken = function () {
     const payload = {
         _id: this._id,
+        // unique id so two tokens issued in the same second are never identical (rotation relies on it)
+        jti: crypto.randomUUID(),
         
     }
     return jwt.sign(

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, BookOpen, Plus, Trash2, Paperclip, FileText, Check } from "lucide-react";
 import api from "@/lib/api";
+import { presignPaths, uploadFilesDirect } from "@/lib/upload";
 
 interface Note {
     _id: string;
@@ -47,17 +48,15 @@ export default function NotesPage() {
         
         setSaving(true);
         try {
-            const formData = new FormData();
-            formData.append("title", newNoteTitle.trim());
-            formData.append("content", newNoteContent.trim());
-
-            if (selectedFiles && selectedFiles.length > 0) {
-                for (let i = 0; i < selectedFiles.length; i++) {
-                    formData.append("attachments", selectedFiles[i]);
-                }
-            }
-
-            await api.post(`/notes/${projectId}`, formData);
+            // Files go straight to S3; the note only stores the verified keys
+            const files = selectedFiles?.length
+                ? await uploadFilesDirect(presignPaths.note(projectId as string), selectedFiles)
+                : [];
+            await api.post(`/notes/${projectId}`, {
+                title: newNoteTitle.trim(),
+                content: newNoteContent.trim(),
+                files,
+            });
             setNewNoteTitle("");
             setNewNoteContent("");
             setSelectedFiles(null);

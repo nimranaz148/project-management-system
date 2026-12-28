@@ -3,6 +3,7 @@ import { ApiError } from "../utils/api-error.js";
 import {ApiResponse} from "../utils/api-response.js"
 import { Task } from "../models/task.model.js";
 import { subtaskTable } from "../models/subtask.model.js";
+import { emitToProject } from "../config/socket.js";
 
 
 
@@ -51,6 +52,7 @@ export const createSubTasks = asyncHandler(async (req, res) => {
         createdBy: req.user._id
     });
 
+    emitToProject(projectId, "subtasks_changed", { taskId });
     return res.status(201).json(new ApiResponse(201, subtask, "Subtask created successfully"));
 });
 
@@ -81,11 +83,12 @@ export const updateSubTasks = asyncHandler(async (req, res) => {
     if (title !== undefined) subtask.title = title;
     if (isCompleted !== undefined) {
         subtask.isCompleted = isCompleted;
-        subtask.comparedAt = isCompleted ? new Date() : null;
+        subtask.completedAt = isCompleted ? new Date() : null;
         subtask.completedBy = isCompleted ? req.user._id : null;
     }
 
     await subtask.save();
+    emitToProject(projectId, "subtasks_changed", { taskId });
 
     return res.status(200).json(new ApiResponse(200, subtask, "Subtask updated successfully"));
 });
@@ -110,5 +113,6 @@ export const deleteSubTasks = asyncHandler(async (req, res) => {
 
     await subtaskTable.deleteOne({ _id: subtaskId, task: taskId });
 
+    emitToProject(projectId, "subtasks_changed", { taskId });
     return res.status(200).json(new ApiResponse(200, null, "Subtask deleted successfully"));
 });

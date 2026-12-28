@@ -2,11 +2,13 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";  
 import { ProjectTable } from "../models/project.models.js"
 import { noteTable } from "../models/note.model.js";
+import { ProjectMember } from "../models/projectMemberRole.model.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { deleteFromS3 } from "../utils/s3-delete.js";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import s3_Client from "../config/s3.js";
+import { confirmUploads } from "../utils/direct-upload.js";
 
 const attachSignedUrls = async (notes) => {
     return Promise.all(
@@ -53,14 +55,16 @@ export const createNote = asyncHandler(async (req, res) => {
     }
 
     // handle attachments for s3 bucket
-    const attachments = req.files?.map((file) => ({
-        url: file.location,
-        key: file.key,
-        filename: file.originalname,
-        mimetype: file.mimetype,
-        size: file.size,
-        uploadedBy: req.user._id
-    }))
+    const attachments = req.files?.length
+        ? req.files.map((file) => ({
+              url: file.location,
+              key: file.key,
+              filename: file.originalname,
+              mimetype: file.mimetype,
+              size: file.size,
+              uploadedBy: req.user._id,
+          }))
+        : await confirmUploads({ scope: "note", entityId: projectId, files: req.body?.files, userId: req.user._id });
 
     const note = await noteTable.create({
         title: title,
@@ -119,9 +123,9 @@ export const updateNote = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Project not found");
     }
 
-    const note = await noteTable.findById(noteId)
+    const note = await noteTable.findOne({ _id: noteId, projectId })
     if(!note){
-        throw new ApiError(400, "Note not found"); 
+        throw new ApiError(404, "Note not found"); 
     }
 
 
@@ -176,9 +180,9 @@ export const deleteNote = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Project not found");
     }
 
-    const note = await noteTable.findById(noteId)
+    const note = await noteTable.findOne({ _id: noteId, projectId })
     if(!note){
-        throw new ApiError(400, "Note not found"); 
+        throw new ApiError(404, "Note not found"); 
     }
 
     if (note.projectId.toString() !== projectId) {
@@ -197,7 +201,7 @@ export const deleteNote = asyncHandler(async (req, res) => {
     if(note.attachments.length > 0) {
             await Promise.all(
                 note.attachments.map(file => 
-                deleteFromS3(file.url))
+                deleteFromS3(file.key || file.url))
             )
         }
 

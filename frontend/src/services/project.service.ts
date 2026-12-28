@@ -1,39 +1,25 @@
-import axios from 'axios';
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-const API_URL = `${BASE_URL.replace(/\/$/, '')}/project`;
-
-// Setup axios instance with credentials (cookies)
-const api = axios.create({
-    baseURL: API_URL,
-    withCredentials: true,
-});
+import api from "@/lib/api";
 
 export interface ProjectData {
     name: string;
     description?: string;
+    key?: string;
     settings?: {
-        visibility: 'private' | 'team' | 'public';
+        visibility: "private" | "team" | "public";
         defaultTaskStatus: string;
     };
 }
 
-export const createProject = async (data: ProjectData) => {
-    return await api.post('/', data);
-};
+export const createProject = (data: ProjectData) => api.post("/project", data);
 
-export const listProjects = async () => {
-    return await api.get('/');
-};
+export const listProjects = () => api.get("/project");
 
-export const getProjectDetails = async (projectId: string) => {
-    return await api.get(`/${projectId}`);
-};
+export const listArchivedProjects = () => api.get("/project/archived/list");
 
-export const updateProject = async (projectId: string, data: Partial<ProjectData>) => {
-    return await api.put(`/${projectId}`, data);
-};
+export const restoreProject = (projectId: string) => api.patch(`/project/${projectId}/restore`);
 
-export const deleteProject = async (projectId: string) => {
-    return await api.delete(`/${projectId}`);
-};
+export const getProjectDetails = (projectId: string) => api.get(`/project/${projectId}`);
+
+export const updateProject = (projectId: string, data: Partial<ProjectData>) => api.put(`/project/${projectId}`, data);
+
+export const deleteProject = (projectId: string) => api.delete(`/project/${projectId}`);

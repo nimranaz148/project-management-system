@@ -5,13 +5,14 @@ import { getCurrentUser, changePassword, updateAvatar } from "@/services/auth.se
 import { Badge } from "@/components/ui/badge";
 import { 
     User, Lock, Shield, Bell, Cloud, CheckCircle2, AlertCircle, 
-    Upload, Camera, RefreshCw, Sparkles, Key, Check
+    Upload, Camera, RefreshCw, Sparkles, Key, Check, Plug
 } from "lucide-react";
+import { McpConnect } from "@/components/settings/McpConnect";
 
 export default function SettingsPage() {
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<"profile" | "security" | "notifications" | "cloud">("profile");
+    const [activeTab, setActiveTab] = useState<"profile" | "security" | "notifications" | "mcp" | "cloud">("profile");
 
     // Password State
     const [oldPassword, setOldPassword] = useState("");
@@ -106,9 +107,7 @@ export default function SettingsPage() {
         setAvatarSuccess("");
 
         try {
-            const formData = new FormData();
-            formData.append("avatar", avatarFile);
-            await updateAvatar(formData);
+            await updateAvatar(avatarFile);
             setAvatarSuccess("Avatar updated successfully!");
             fetchUser();
         } catch (err: any) {
@@ -172,6 +171,15 @@ export default function SettingsPage() {
                     >
                         <Bell className="w-4 h-4" />
                         Notifications
+                    </button>
+                    <button
+                        onClick={() => setActiveTab("mcp")}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors text-left ${
+                            activeTab === "mcp" ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
+                        }`}
+                    >
+                        <Plug className="w-4 h-4" />
+                        AI tools (MCP)
                     </button>
                     <button
                         onClick={() => setActiveTab("cloud")}
@@ -452,6 +460,9 @@ export default function SettingsPage() {
                             </div>
                         </div>
                     )}
+
+                    {/* ── MCP TAB ──────────────────────── */}
+                    {activeTab === "mcp" && <McpConnect />}
 
                     {/* ── CLOUD INFRASTRUCTURE TAB ──────────────────────── */}
                     {activeTab === "cloud" && (
