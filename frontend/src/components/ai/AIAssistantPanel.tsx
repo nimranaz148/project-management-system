@@ -1,10 +1,9 @@
 "use client";
 
-import { getErrorMessage } from "@/lib/api";
+import api, { getErrorMessage } from "@/lib/api";
 import { useState, useRef, useEffect } from "react";
-import { Zap, X, Send, Bot, User, Loader2 } from "lucide-react";
+import { Zap, X, Send, Bot, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import axios from "axios";
 
 export function AIAssistantPanel() {
     const [isOpen, setIsOpen] = useState(false);
@@ -35,11 +34,8 @@ export function AIAssistantPanel() {
         setLoading(true);
 
         try {
-            // Wait, we don't have the exact AI chat route configured in axios yet, let's just make a direct call
-            const res = await axios.post('http://localhost:8000/api/v1/ai/chat', 
-                { prompt: userMsg },
-                { withCredentials: true }
-            );
+            // Shared API client: correct base URL in every environment, cookies and token refresh included
+            const res = await api.post("/ai/chat", { prompt: userMsg });
             
             setMessages(prev => [...prev, { role: 'ai', content: res.data.data?.reply || res.data.data }]);
         } catch (error) {

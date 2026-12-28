@@ -481,12 +481,39 @@ describe("AI Teammate + self-improving loop", () => {
 });
 
 describe("AI provider layer", () => {
+    test("tries the next model of the same provider when one is overloaded", async () => {
+        const { generateJSON, setLLMStub } = await import("../src/services/llm.service.js");
+        setLLMStub(null);
+        const saved = { fetch: globalThis.fetch, providers: process.env.LLM_PROVIDERS, g: process.env.GEMINI_API_KEY, gm: process.env.GEMINI_MODEL };
+        process.env.LLM_PROVIDERS = "gemini";
+        process.env.GEMINI_API_KEY = "fake-gemini";
+        process.env.GEMINI_MODEL = "busy-model, good-model";
+        const models = [];
+        globalThis.fetch = async (url, init) => {
+            const { model } = JSON.parse(init.body);
+            models.push(model);
+            if (model === "busy-model") return new Response("high demand", { status: 503 });
+            return new Response(JSON.stringify({ model, choices: [{ message: { content: '{"ok":1}' } }] }), { status: 200 });
+        };
+        try {
+            assert.deepEqual(await generateJSON({ system: "s", prompt: "p", purpose: "test.models" }), { ok: 1 });
+            assert.deepEqual(models, ["busy-model", "good-model"]);
+        } finally {
+            globalThis.fetch = saved.fetch;
+            for (const [k, v] of [["LLM_PROVIDERS", saved.providers], ["GEMINI_API_KEY", saved.g], ["GEMINI_MODEL", saved.gm]]) {
+                if (v === undefined) delete process.env[k];
+                else process.env[k] = v;
+            }
+        }
+    });
+
     test("falls back to the next provider and logs both attempts", async () => {
         const { generateJSON, setLLMStub } = await import("../src/services/llm.service.js");
         const { AiCallLog } = await import("../src/models/aiCallLog.model.js");
         setLLMStub(null);
-        const saved = { fetch: globalThis.fetch, providers: process.env.LLM_PROVIDERS, g: process.env.GEMINI_API_KEY, q: process.env.GROQ_API_KEY };
+        const saved = { fetch: globalThis.fetch, providers: process.env.LLM_PROVIDERS, g: process.env.GEMINI_API_KEY, q: process.env.GROQ_API_KEY, gm: process.env.GEMINI_MODEL };
         process.env.LLM_PROVIDERS = "gemini,groq";
+        process.env.GEMINI_MODEL = "test-gemini-model";
         process.env.GEMINI_API_KEY = "fake-gemini";
         process.env.GROQ_API_KEY = "fake-groq";
         const calls = [];
@@ -509,7 +536,7 @@ describe("AI provider layer", () => {
             assert.equal(byProvider.groq.fallbackFrom, "gemini");
         } finally {
             globalThis.fetch = saved.fetch;
-            for (const [k, v] of [["LLM_PROVIDERS", saved.providers], ["GEMINI_API_KEY", saved.g], ["GROQ_API_KEY", saved.q]]) {
+            for (const [k, v] of [["LLM_PROVIDERS", saved.providers], ["GEMINI_API_KEY", saved.g], ["GROQ_API_KEY", saved.q], ["GEMINI_MODEL", saved.gm]]) {
                 if (v === undefined) delete process.env[k];
                 else process.env[k] = v;
             }
