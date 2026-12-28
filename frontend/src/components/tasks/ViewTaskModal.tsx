@@ -14,6 +14,8 @@ import {
 import { TeamMember } from "@/services/team.service";
 import { getSocket } from "@/services/socket.service";
 import { usePolling } from "@/hooks/usePolling";
+import { EstimateCard } from "@/components/ai/EstimateCard";
+import { AITeammatePanel } from "@/components/ai/AITeammatePanel";
 
 interface Subtask {
     _id: string;
@@ -430,6 +432,21 @@ export function ViewTaskModal({
                                 )}
                             </div>
                         </section>
+
+                        {/* AI: self-learning estimate + AI Teammate breakdown */}
+                        {task && (
+                            <EstimateCard
+                                projectId={projectId}
+                                taskId={taskId as string}
+                                estimate={task.aiEstimate}
+                                isDone={task.status === "done"}
+                                canEdit={canEdit}
+                                onChange={refreshLive}
+                            />
+                        )}
+                        {task && canEdit && task.status !== "done" && (
+                            <AITeammatePanel key={taskId} projectId={projectId} taskId={taskId as string} onApplied={fetchAll} />
+                        )}
 
                         {/* Subtasks */}
                         <section>

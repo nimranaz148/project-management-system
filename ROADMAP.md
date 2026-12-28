@@ -1,0 +1,30 @@
+# ProjectCamp AI Roadmap
+
+Goal: an AI-native PM tool that is unique for recruiters. The AI **learns behind a gate**, works **proactively but asks before acting**, and is reachable from Claude/Cursor over **MCP**.
+
+Ideas come from (all MIT): [learn-mcp](https://github.com/panaversity/learn-mcp), [learn-self-improving-workers](https://github.com/panaversity/learn-self-improving-workers), [learn-ambient-ai-workers](https://github.com/panaversity/learn-ambient-ai-workers).
+
+## Fixed decisions
+- **Hosting:** Vercel (API + frontend), MongoDB Atlas. No Render/Railway (they ask for a card).
+- **Scheduler: every 10 min, not daily.** GitHub Actions `schedule` calls `POST /api/v1/cron/tick` with a `CRON_SECRET`. If the repo is private (Actions minutes run out), use cron-job.org (free, any interval) instead.
+- **AI:** one provider layer. Gemini free tier is the main provider, with Groq/OpenRouter as backup, switched by env. Every call is logged. Tests use a stub, never a paid API.
+- **Rules that never change:** the AI never approves its own lesson; a lesson can never grant a permission; every action needs approval (or a standing grant) and runs exactly once.
+- **MCP:** `/mcp` endpoint inside the Express API (stateless spec, works on Vercel), Zod schemas, personal access token auth.
+
+## Phases
+
+| # | Phase | What it delivers | Status |
+|---|---|---|---|
+| 1 | AI foundation | Provider layer (Gemini + backup) with call log; self-learning estimates; Monte Carlo forecast; AI Teammate proposals; tests passing | ✅ Done: 34/34 backend tests pass; UI in task modal + Reports |
+| 2 | Self-improving loop | Edits/rejects saved as signals → "dream" job (every 10 min, only when there are new signals) makes candidate lessons with evidence → gate (≥2 proposals as evidence, policy check, regression test against past approved proposals, admin approval) → versioned memory with rollback → **AI Learning** page | ⬜ |
+| 3 | Ambient worker | Standing duties (stale tasks, deadline risk, unassigned urgent work, daily brief), plain-words read-back before activation, 10-min tick + task events, dedupe before any AI call, quiet hours, **AI Inbox** (approve / edit / dismiss), approvals bound to the task revision, 👍/👎 alert feedback | ⬜ |
+| 4 | MCP server | `/mcp` tools: my_tasks, search_tasks, create_task, update_task, project_forecast, ai_inbox, approve_item; personal access tokens; README setup for Claude Desktop/Cursor | ⬜ |
+
+## Already done (branch `feat/production-ready`)
+- Production hardening, Linear-style features, reports, command palette (commit `890ef51`)
+- Vercel serverless + polling fallback + direct S3 uploads (commit `b87820b`)
+
+## Before deploy
+- Run `npm run migrate -- --apply` once against the production DB
+- Add the S3 bucket CORS rule (see README → Deployment)
+- Set `CRON_SECRET` on Vercel and in the scheduler

@@ -303,3 +303,278 @@ describe("Direct uploads", () => {
         assert.match(res.body.message, /Invalid upload key/);
     });
 });
+
+describe("Self-learning estimates & forecast", () => {
+    test("new tasks get an estimate, and completed tasks teach the estimator", async () => {
+        const { Task } = await import("../src/models/task.model.js");
+        const u = await createUser();
+        const project = await createProject(u.agent);
+
+        const finishInDays = async (title, days) => {
+            const t = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title, assignedTo: u.id })).body.data;
+            assert.equal(t.aiEstimate.days, 3); // medium-priority starting default
+            await Task.updateOne({ _id: t._id }, { $set: { startedAt: new Date(Date.now() - days * 864e5) } });
+            const done = await u.agent.put(`/api/v1/tasks/${project._id}/${t._id}`).send({ status: "done" });
+            assert.equal(done.status, 200);
+        };
+        // This person really takes twice as long as the default suggests
+        await finishInDays("A", 6);
+        await finishInDays("B", 6);
+
+        const next = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "C", assignedTo: u.id })).body.data;
+        assert.equal(next.aiEstimate.factor, 2);
+        assert.equal(next.aiEstimate.days, 6);
+        assert.match(next.aiEstimate.basis, /adjusted/);
+
+        const insights = await u.agent.get(`/api/v1/insights/${project._id}/estimates`);
+        assert.equal(insights.status, 200);
+        assert.equal(insights.body.data.scoredCount, 2);
+        assert.equal(insights.body.data.people.length, 1);
+        assert.equal(insights.body.data.people[0].factor, 2);
+
+        const forecast = await u.agent.get(`/api/v1/insights/${project._id}/forecast?target=2099-01-01`);
+        assert.equal(forecast.status, 200);
+        assert.equal(forecast.body.data.status, "ok");
+        assert.equal(forecast.body.data.remaining, 1);
+        assert.ok(forecast.body.data.p50.date);
+        assert.equal(forecast.body.data.target.probability, 100);
+    });
+
+    test("forecast asks for history when nothing is finished yet", async () => {
+        const u = await createUser();
+        const project = await createProject(u.agent);
+        await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Open" });
+        const res = await u.agent.get(`/api/v1/insights/${project._id}/forecast`);
+        assert.equal(res.body.data.status, "insufficient_history");
+    });
+});
+
+describe("AI Teammate (human-in-the-loop + memory)", () => {
+    test("proposes, applies an edited plan, learns a lesson and uses it next time", async () => {
+        const { setLLMStub } = await import("../src/services/llm.service.js");
+        const prompts = [];
+        setLLMStub(({ system, prompt }) => {
+            prompts.push(prompt);
+            if (/learn a team's preferences/.test(system)) return { lessons: ["Never add a separate deployment step; CI deploys automatically."] };
+            return { subtasks: ["Design API", "Write code", "Deploy to production"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." };
+        });
+        try {
+            const admin = await createUser();
+            const member = await createUser();
+            const project = await createProject(admin.agent);
+            await addMember(admin.agent, project._id, member.email);
+            const task = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Build login API" })).body.data;
+            const base = `/api/v1/ai-teammate/${project._id}`;
+
+            const proposed = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
+            assert.equal(proposed.status, 201);
+            assert.equal(proposed.body.data.status, "pending");
+
+            // Nothing changed yet: proposals are only suggestions
+            const before = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
+            assert.equal(before.body.data.length, 0);
+
+            const applied = await admin.agent
+                .post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`)
+                .send({ subtasks: ["Design API", "Write code"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." });
+            assert.equal(applied.status, 200);
+            assert.deepEqual(applied.body.data.changes.removed, ["Deploy to production"]);
+            assert.equal(applied.body.data.lessonsLearned.length, 1);
+
+            const after = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
+            assert.equal(after.body.data.length, 2);
+
+            const again = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`).send({});
+            assert.equal(again.status, 409);
+
+            // The lesson is visible, and it is fed into the next proposal
+            const memory = await member.agent.get(`${base}/memory`);
+            assert.equal(memory.body.data.memories.length, 1);
+            assert.equal(memory.body.data.stats.applied, 1);
+
+            const second = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
+            assert.equal(second.body.data.lessonsUsed.length, 1);
+            assert.match(prompts.at(-1), /Never add a separate deployment step/);
+
+            // Rejecting needs a reason, and members cannot curate the memory
+            const noReason = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`).send({});
+            assert.equal(noReason.status, 400);
+            const rejected = await admin.agent
+                .post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`)
+                .send({ reason: "Too granular for us" });
+            assert.equal(rejected.status, 200);
+            assert.equal(rejected.body.data.proposal.status, "rejected");
+
+            const memberAdd = await member.agent.post(`${base}/memory`).send({ text: "Use Urdu" });
+            assert.equal(memberAdd.status, 403);
+            const memoryId = memory.body.data.memories[0]._id;
+            const off = await admin.agent.patch(`${base}/memory/${memoryId}`).send({ active: false });
+            assert.equal(off.body.data.active, false);
+        } finally {
+            setLLMStub(null);
+        }
+    });
+
+    test("strangers cannot ask the AI about another project's task", async () => {
+        const owner = await createUser();
+        const stranger = await createUser();
+        const project = await createProject(owner.agent);
+        const task = (await owner.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Secret" })).body.data;
+        const res = await stranger.agent.post(`/api/v1/ai-teammate/${project._id}/tasks/${task._id}/propose`);
+        assert.equal(res.status, 403);
+    });
+});
+
+describe("Self-learning estimates & forecast", () => {
+    test("new tasks get an estimate, and completed tasks teach the estimator", async () => {
+        const { Task } = await import("../src/models/task.model.js");
+        const u = await createUser();
+        const project = await createProject(u.agent);
+
+        const finishInDays = async (title, days) => {
+            const t = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title, assignedTo: u.id })).body.data;
+            assert.equal(t.aiEstimate.days, 3); // medium-priority starting default
+            await Task.updateOne({ _id: t._id }, { $set: { startedAt: new Date(Date.now() - days * 864e5) } });
+            const done = await u.agent.put(`/api/v1/tasks/${project._id}/${t._id}`).send({ status: "done" });
+            assert.equal(done.status, 200);
+        };
+        // This person really takes twice as long as the default suggests
+        await finishInDays("A", 6);
+        await finishInDays("B", 6);
+
+        const next = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "C", assignedTo: u.id })).body.data;
+        assert.equal(next.aiEstimate.factor, 2);
+        assert.equal(next.aiEstimate.days, 6);
+        assert.match(next.aiEstimate.basis, /adjusted/);
+
+        const insights = await u.agent.get(`/api/v1/insights/${project._id}/estimates`);
+        assert.equal(insights.status, 200);
+        assert.equal(insights.body.data.scoredCount, 2);
+        assert.equal(insights.body.data.people.length, 1);
+        assert.equal(insights.body.data.people[0].factor, 2);
+
+        const forecast = await u.agent.get(`/api/v1/insights/${project._id}/forecast?target=2099-01-01`);
+        assert.equal(forecast.status, 200);
+        assert.equal(forecast.body.data.status, "ok");
+        assert.equal(forecast.body.data.remaining, 1);
+        assert.ok(forecast.body.data.p50.date);
+        assert.equal(forecast.body.data.target.probability, 100);
+    });
+
+    test("forecast asks for history when nothing is finished yet", async () => {
+        const u = await createUser();
+        const project = await createProject(u.agent);
+        await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Open" });
+        const res = await u.agent.get(`/api/v1/insights/${project._id}/forecast`);
+        assert.equal(res.body.data.status, "insufficient_history");
+    });
+});
+
+describe("AI provider layer", () => {
+    test("falls back to the next provider and logs both attempts", async () => {
+        const { generateJSON, setLLMStub } = await import("../src/services/llm.service.js");
+        const { AiCallLog } = await import("../src/models/aiCallLog.model.js");
+        setLLMStub(null);
+        const saved = { fetch: globalThis.fetch, providers: process.env.LLM_PROVIDERS, g: process.env.GEMINI_API_KEY, q: process.env.GROQ_API_KEY };
+        process.env.LLM_PROVIDERS = "gemini,groq";
+        process.env.GEMINI_API_KEY = "fake-gemini";
+        process.env.GROQ_API_KEY = "fake-groq";
+        const calls = [];
+        globalThis.fetch = async (url) => {
+            calls.push(String(url));
+            if (String(url).includes("googleapis")) return new Response("rate limited", { status: 429 });
+            return new Response(JSON.stringify({ model: "llama", choices: [{ message: { content: '{"ok":true}' } }], usage: { prompt_tokens: 5, completion_tokens: 2 } }), { status: 200 });
+        };
+        try {
+            const out = await generateJSON({ system: "s", prompt: "p", purpose: "test.fallback" });
+            assert.deepEqual(out, { ok: true });
+            assert.equal(calls.length, 2);
+            await new Promise((r) => setTimeout(r, 300)); // logs are written without blocking the call
+            const logs = await AiCallLog.find({ purpose: "test.fallback" }).sort({ createdAt: 1 });
+            assert.deepEqual(logs.map((l) => [l.provider, l.ok]), [["gemini", false], ["groq", true]]);
+            assert.equal(logs[1].fallbackFrom, "gemini");
+        } finally {
+            globalThis.fetch = saved.fetch;
+            for (const [k, v] of [["LLM_PROVIDERS", saved.providers], ["GEMINI_API_KEY", saved.g], ["GROQ_API_KEY", saved.q]]) {
+                if (v === undefined) delete process.env[k];
+                else process.env[k] = v;
+            }
+        }
+    });
+});
+
+describe("AI Teammate (human-in-the-loop + memory)", () => {
+    test("proposes, applies an edited plan, learns a lesson and uses it next time", async () => {
+        const { setLLMStub } = await import("../src/services/llm.service.js");
+        const prompts = [];
+        setLLMStub(({ system, prompt }) => {
+            prompts.push(prompt);
+            if (/learn a team's preferences/.test(system)) return { lessons: ["Never add a separate deployment step; CI deploys automatically."] };
+            return { subtasks: ["Design API", "Write code", "Deploy to production"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." };
+        });
+        try {
+            const admin = await createUser();
+            const member = await createUser();
+            const project = await createProject(admin.agent);
+            await addMember(admin.agent, project._id, member.email);
+            const task = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Build login API" })).body.data;
+            const base = `/api/v1/ai-teammate/${project._id}`;
+
+            const proposed = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
+            assert.equal(proposed.status, 201);
+            assert.equal(proposed.body.data.status, "pending");
+
+            // Nothing changed yet: proposals are only suggestions
+            const before = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
+            assert.equal(before.body.data.length, 0);
+
+            const applied = await admin.agent
+                .post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`)
+                .send({ subtasks: ["Design API", "Write code"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." });
+            assert.equal(applied.status, 200);
+            assert.deepEqual(applied.body.data.changes.removed, ["Deploy to production"]);
+            assert.equal(applied.body.data.lessonsLearned.length, 1);
+
+            const after = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
+            assert.equal(after.body.data.length, 2);
+
+            const again = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`).send({});
+            assert.equal(again.status, 409);
+
+            // The lesson is visible, and it is fed into the next proposal
+            const memory = await member.agent.get(`${base}/memory`);
+            assert.equal(memory.body.data.memories.length, 1);
+            assert.equal(memory.body.data.stats.applied, 1);
+
+            const second = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
+            assert.equal(second.body.data.lessonsUsed.length, 1);
+            assert.match(prompts.at(-1), /Never add a separate deployment step/);
+
+            // Rejecting needs a reason, and members cannot curate the memory
+            const noReason = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`).send({});
+            assert.equal(noReason.status, 400);
+            const rejected = await admin.agent
+                .post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`)
+                .send({ reason: "Too granular for us" });
+            assert.equal(rejected.status, 200);
+            assert.equal(rejected.body.data.proposal.status, "rejected");
+
+            const memberAdd = await member.agent.post(`${base}/memory`).send({ text: "Use Urdu" });
+            assert.equal(memberAdd.status, 403);
+            const memoryId = memory.body.data.memories[0]._id;
+            const off = await admin.agent.patch(`${base}/memory/${memoryId}`).send({ active: false });
+            assert.equal(off.body.data.active, false);
+        } finally {
+            setLLMStub(null);
+        }
+    });
+
+    test("strangers cannot ask the AI about another project's task", async () => {
+        const owner = await createUser();
+        const stranger = await createUser();
+        const project = await createProject(owner.agent);
+        const task = (await owner.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Secret" })).body.data;
+        const res = await stranger.agent.post(`/api/v1/ai-teammate/${project._id}/tasks/${task._id}/propose`);
+        assert.equal(res.status, 403);
+    });
+});

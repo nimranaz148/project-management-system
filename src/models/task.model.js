@@ -13,6 +13,24 @@ const attachmentSchema = new Schema(
     { _id: true, timestamps: { createdAt: true, updatedAt: false } }
 );
 
+const aiEstimateSchema = new Schema(
+    {
+        days: Number,
+        rawDays: Number,
+        factor: Number,
+        basis: { type: String, maxlength: 300 },
+        sampleSize: Number,
+        estimatedAt: Date,
+        // Filled in when the task is completed
+        actualDays: { type: Number, default: null },
+        errorPct: { type: Number, default: null },
+        accurate: { type: Boolean, default: null },
+        rawAccurate: { type: Boolean, default: null },
+        evaluatedAt: { type: Date, default: null },
+    },
+    { _id: false }
+);
+
 const taskSchema = new Schema(
     {
         // Human-readable, per-project sequence number. Combined with project.key => "PRJ-12"
@@ -51,6 +69,10 @@ const taskSchema = new Schema(
         blockedBy: [{ type: Schema.Types.ObjectId, ref: "Task" }],
 
         attachments: [attachmentSchema],
+
+        // Self-learning estimate (see services/estimation.service.js). rawDays is the estimate
+        // from project history alone; days applies the learned per-person/project correction.
+        aiEstimate: { type: aiEstimateSchema, default: null },
     },
     { timestamps: true }
 );

@@ -10,6 +10,7 @@ import { Comment } from "../models/comment.model.js";
 import { deleteFromS3 } from "../utils/s3-delete.js";
 import { signAttachments } from "../utils/s3-sign.js";
 import { confirmUploads } from "../utils/direct-upload.js";
+import { recordOutcome, safeEstimate } from "../services/estimation.service.js";
 import { emitToProject, emitToUser } from "../config/socket.js";
 import { logActivity } from "../utils/activity-logger.js";
 import { Notification } from "../models/notification.model.js";
@@ -140,7 +141,7 @@ export const createTask = asyncHandler(async (req, res) => {
     // New tasks go to the bottom of their column
     const last = await Task.findOne({ project: projectId, status }).sort({ position: -1 }).select("position");
 
-    const newTask = await Task.create({
+    const newTask = new Task({
         number: counter.taskCounter,
         title: String(title).trim(),
         description,
@@ -158,6 +159,9 @@ export const createTask = asyncHandler(async (req, res) => {
         blockedBy: blockedBy || [],
         attachments: mapUploadedFiles(req.files, req.user._id),
     });
+    // Self-learning estimate from project history (skipped for tasks created as already done)
+    if (status !== TaskStatusEnum.DONE) await safeEstimate(newTask);
+    await newTask.save();
 
     if (status === TaskStatusEnum.DONE) {
         await ProjectTable.updateOne({ _id: projectId }, { $inc: { "metadata.completedTasks": 1 } });
@@ -367,7 +371,11 @@ export const updateTask = asyncHandler(async (req, res) => {
         task.position = (last?.position ?? 0) + 1000;
     }
 
+    const estimateInputsChanged = ['assignedTo', 'tags', 'priority'].some((f) => task.isModified(f));
+    if (task.status !== TaskStatusEnum.DONE && (estimateInputsChanged || !task.aiEstimate?.days)) await safeEstimate(task);
+
     await task.save();
+    if (statusChanged && status === TaskStatusEnum.DONE) await recordOutcome(task);
 
     const completedDelta =
         statusChanged && status === TaskStatusEnum.DONE ? 1 : statusChanged && previousStatus === TaskStatusEnum.DONE ? -1 : 0;
@@ -464,6 +472,7 @@ export const reorderTasks = asyncHandler(async (req, res) => {
         if (previousStatus === TaskStatusEnum.DONE) task.completedAt = null;
         task.position = (ids.indexOf(String(taskId)) + 1) * 1000;
         await task.save();
+        if (status === TaskStatusEnum.DONE) await recordOutcome(task);
 
         const delta = status === TaskStatusEnum.DONE ? 1 : previousStatus === TaskStatusEnum.DONE ? -1 : 0;
         if (delta) await ProjectTable.updateOne({ _id: projectId }, { $inc: { "metadata.completedTasks": delta } });

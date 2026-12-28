@@ -63,6 +63,21 @@ export interface TaskData {
     completedAt?: string | null;
     createdAt?: string;
     updatedAt?: string;
+    aiEstimate?: AiEstimate | null;
+}
+
+/** Self-learning estimate stored on each task (see backend estimation.service). */
+export interface AiEstimate {
+    days: number;
+    rawDays: number;
+    factor: number;
+    basis: string;
+    sampleSize: number;
+    estimatedAt: string;
+    actualDays: number | null;
+    errorPct: number | null;
+    accurate: boolean | null;
+    evaluatedAt: string | null;
 }
 
 export interface CommentData {
