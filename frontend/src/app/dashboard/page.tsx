@@ -33,10 +33,15 @@ function StatCard({ title, value, icon: Icon, color, loading }: {
     );
 }
 
+const greeting = () => {
+    const h = new Date().getHours();
+    return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
+
 // ── Main Dashboard ─────────────────────────────────────────────────
 export default function DashboardPage() {
     const router = useRouter();
-    const [user, setUser] = useState<{ username: string } | null>(null);
+    const [user, setUser] = useState<{ username: string; fullName?: string } | null>(null);
     const [projects, setProjects] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState({
@@ -51,7 +56,7 @@ export default function DashboardPage() {
         const fetchDashboardData = async () => {
             try {
                 // 1. Fetch current user
-                getCurrentUser().then(res => setUser(res.data)).catch(() => {});
+                getCurrentUser().then(res => setUser(res.data?.user ?? res.data)).catch(() => {});
 
                 // 2. Fetch all user projects
                 const projRes = await listProjects();
@@ -104,8 +109,8 @@ export default function DashboardPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne">
-                        Good evening, {user?.username || 'User'}
+                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne" suppressHydrationWarning>
+                        {greeting()}, {user?.fullName || user?.username || 'there'}
                     </h1>
                     <p className="text-slate-500 font-medium mt-1">
                         Here's what's happening in your workspace today.
