@@ -1,7 +1,7 @@
 import path from "path";
 import { PutObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import s3_Client from "../config/s3.js";
+import s3_Client, { objectUrl } from "../config/s3.js";
 import { ApiError } from "./api-error.js";
 import { deleteFromS3 } from "./s3-delete.js";
 import {
@@ -40,8 +40,7 @@ const isAllowedType = (rule, filename, contentType) => {
     return DOCUMENT_MIME_TYPES.has(mime) && DOCUMENT_EXTENSIONS.has(ext);
 };
 
-export const publicUrlFor = (key) =>
-    `https://${bucket()}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
+export const publicUrlFor = (key) => objectUrl(bucket(), key);
 
 /** Prefix every key of this scope/entity must start with. */
 export const keyPrefix = (scope, entityId) => `${UPLOAD_RULES[scope].folder}/${entityId}/`;
