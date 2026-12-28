@@ -323,7 +323,7 @@ export function ViewTaskModal({
             aria-modal="true"
             aria-labelledby="task-title"
         >
-            <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl">
+            <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
                     <div className="min-w-0 flex-1">

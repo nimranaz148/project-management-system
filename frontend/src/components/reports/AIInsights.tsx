@@ -40,7 +40,7 @@ export function AIInsights({ projectId }: { projectId: string }) {
             </div>
 
             {/* ── Monte Carlo forecast ── */}
-            <section className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-sm">
+            <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h3 className="font-bold text-slate-900">When will this project be done?</h3>
@@ -153,7 +153,7 @@ export function AIInsights({ projectId }: { projectId: string }) {
                             )}
                         </Panel>
 
-                        <section className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-sm">
+                        <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
                             <h3 className="font-bold text-slate-900">What the AI learned about pace</h3>
                             <p className="mb-4 text-xs font-medium text-slate-400">
                                 ×1.0 = matches project history · above 1 = takes longer · learned from finished tasks

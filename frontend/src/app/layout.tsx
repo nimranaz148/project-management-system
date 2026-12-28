@@ -1,32 +1,27 @@
 import type { Metadata } from "next";
-import { DM_Sans, Syne } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+// One typeface everywhere (as Linear, Vercel and most top SaaS do); headings use tighter tracking
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-});
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Project Camp | AI-Powered Project Management",
-  description: "Manage projects at the speed of thought. AI builds your roadmap, assigns tasks, and predicts blockers.",
+  title: "ProjectCamp: AI-native project management",
+  description: "Plan, track and ship work with an AI teammate that learns how your team works. Boards, sprints, forecasts and an AI inbox in one calm workspace.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${syne.variable} h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-[#07080b] text-slate-100">
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-white text-slate-900">
         {children}
       </body>
     </html>

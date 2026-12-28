@@ -46,7 +46,7 @@ export default function ActivityLogsPage() {
                 Back to Project
             </button>
 
-            <div className="bg-white border border-slate-200/80 rounded-[24px] p-8 shadow-sm">
+            <div className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-sm">
                 <h1 className="text-2xl font-extrabold text-slate-900 font-syne mb-8 flex items-center gap-3">
                     <Clock className="w-6 h-6 text-indigo-500" />
                     Activity Logs

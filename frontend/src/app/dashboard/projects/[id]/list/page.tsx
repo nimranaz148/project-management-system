@@ -122,7 +122,7 @@ export default function TaskListPage() {
 
             {error && <div className="mb-3 rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600" role="alert">{error}</div>}
 
-            <div className="overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[820px] text-sm">
                         <thead className="border-b border-slate-100 bg-slate-50/80">

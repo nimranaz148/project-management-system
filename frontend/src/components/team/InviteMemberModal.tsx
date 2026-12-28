@@ -47,7 +47,7 @@ export function InviteMemberModal({ isOpen, onClose, projectId, onMemberAdded }:
 
     return (
         <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-[24px] w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200">
+            <div className="bg-white rounded-xl w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200">
                 <div className="flex items-center justify-between p-6 border-b border-slate-100">
                     <h2 className="text-xl font-bold text-slate-900 font-syne">Invite Member</h2>
                     <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 text-slate-500 transition-colors">

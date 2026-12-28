@@ -59,7 +59,7 @@ export function AIAssistantPanel() {
             )}
 
             {/* Chat Panel */}
-            <div className={`fixed bottom-8 right-8 w-96 bg-white border border-slate-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] rounded-[24px] z-50 overflow-hidden transition-all duration-300 transform origin-bottom-right ${isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'}`}>
+            <div className={`fixed bottom-8 right-8 w-96 bg-white border border-slate-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] rounded-xl z-50 overflow-hidden transition-all duration-300 transform origin-bottom-right ${isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'}`}>
                 {/* Header */}
                 <div className="bg-slate-900 p-4 flex items-center justify-between relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/30 rounded-full blur-[30px]" />

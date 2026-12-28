@@ -125,7 +125,7 @@ export default function ReportsPage() {
                 </Panel>
             </div>
 
-            <section className="overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-sm">
+            <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="border-b border-slate-100 p-5">
                     <h3 className="font-bold text-slate-900">Team workload</h3>
                     <p className="text-xs font-medium text-slate-400">Open work per member - spot who is overloaded</p>

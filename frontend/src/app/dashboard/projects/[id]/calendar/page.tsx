@@ -119,7 +119,7 @@ export default function CalendarPage() {
             {error && <div className="mb-3 rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600" role="alert">{error}</div>}
 
             <div className="flex flex-col gap-5 xl:flex-row">
-                <div className="flex-1 overflow-x-auto rounded-[20px] border border-slate-200/80 bg-white shadow-sm">
+                <div className="flex-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-sm">
                     <div className="grid min-w-[700px] grid-cols-7 border-b border-slate-100 bg-slate-50/80">
                         {WEEKDAYS.map((d) => <div key={d} className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">{d}</div>)}
                     </div>
@@ -150,7 +150,7 @@ export default function CalendarPage() {
                     </div>
                 </div>
 
-                <aside className="w-full shrink-0 rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-sm xl:w-64">
+                <aside className="w-full shrink-0 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm xl:w-64">
                     <h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-slate-900"><CalendarX2 className="h-4 w-4" /> Unscheduled</h3>
                     <p className="mb-3 text-xs text-slate-400">Drag onto a day to set a due date.</p>
                     <div className="space-y-1.5">

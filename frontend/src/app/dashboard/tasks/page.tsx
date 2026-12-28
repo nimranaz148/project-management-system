@@ -127,7 +127,7 @@ export default function MyTasksPage() {
             )}
 
             {filteredTasks.length === 0 && !error ? (
-                <div className="bg-white rounded-[24px] border border-slate-200/80 p-16 text-center shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200/80 p-16 text-center shadow-sm">
                     <div className="w-20 h-20 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
                         <CheckSquare className="w-10 h-10 text-slate-300" strokeWidth={1.5} />
                     </div>
@@ -148,7 +148,7 @@ export default function MyTasksPage() {
                     </button>
                 </div>
             ) : (
-                <div className="bg-white border border-slate-200/80 rounded-[24px] overflow-hidden shadow-sm">
+                <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>

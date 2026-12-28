@@ -200,7 +200,7 @@ export default function SettingsPage() {
                     {activeTab === "profile" && (
                         <div className="space-y-6">
                             {/* Profile Card */}
-                            <div className="bg-white rounded-[24px] border border-slate-200/80 p-8 shadow-sm">
+                            <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm">
                                 <h3 className="text-xl font-bold text-slate-900 font-syne mb-6">Profile Information</h3>
 
                                 {/* Avatar Upload Section */}
@@ -335,7 +335,7 @@ export default function SettingsPage() {
 
                     {/* ── SECURITY TAB ─────────────────────────────────── */}
                     {activeTab === "security" && (
-                        <div className="bg-white rounded-[24px] border border-slate-200/80 p-8 shadow-sm">
+                        <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm">
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
                                     <Key className="w-5 h-5" />
@@ -414,7 +414,7 @@ export default function SettingsPage() {
 
                     {/* ── NOTIFICATIONS TAB ────────────────────────────── */}
                     {activeTab === "notifications" && (
-                        <div className="bg-white rounded-[24px] border border-slate-200/80 p-8 shadow-sm">
+                        <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm">
                             <h3 className="text-xl font-bold text-slate-900 font-syne mb-2">Notification Preferences</h3>
                             <p className="text-slate-500 text-sm mb-6">Choose how and when you receive workspace updates.</p>
 
@@ -466,7 +466,7 @@ export default function SettingsPage() {
 
                     {/* ── CLOUD INFRASTRUCTURE TAB ──────────────────────── */}
                     {activeTab === "cloud" && (
-                        <div className="bg-white rounded-[24px] border border-slate-200/80 p-8 shadow-sm space-y-6">
+                        <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm space-y-6">
                             <div>
                                 <h3 className="text-xl font-bold text-slate-900 font-syne mb-1">Cloud & Storage Architecture</h3>
                                 <p className="text-slate-500 text-sm">Active AWS and cloud configuration powering Project Camp.</p>

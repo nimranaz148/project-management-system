@@ -66,7 +66,7 @@ export default function NewProjectPage() {
                     <p className="text-slate-500 font-medium text-lg">Define your goal and let AI help you structure the tasks.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="bg-white border border-slate-200/80 rounded-[24px] p-8 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden">
+                <form onSubmit={handleSubmit} className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden">
                     {/* Decorative glow */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-50 to-white rounded-full blur-[40px] pointer-events-none translate-x-1/2 -translate-y-1/2" />
                     

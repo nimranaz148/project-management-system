@@ -55,7 +55,7 @@ export default function ProjectOverviewPage() {
             </button>
 
             {/* Header */}
-            <div className="bg-white border border-slate-200/80 rounded-[24px] p-8 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center font-bold text-xl uppercase font-syne shadow-md">
@@ -125,7 +125,7 @@ export default function ProjectOverviewPage() {
                         </div>
                     </div>
 
-                    <div className="bg-white border border-slate-200/80 rounded-[24px] p-8 shadow-sm">
+                    <div className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-sm">
                         <h3 className="font-bold tracking-tight text-slate-900 text-lg mb-4">Recent Activity</h3>
                         <div className="text-center py-10">
                             <p className="text-slate-500 font-medium text-sm">No recent activity found in this project.</p>
@@ -135,7 +135,7 @@ export default function ProjectOverviewPage() {
 
                 {/* AI Insights Panel */}
                 <div className="space-y-6">
-                    <div className="bg-slate-900 rounded-[24px] p-8 shadow-lg relative overflow-hidden">
+                    <div className="bg-slate-900 rounded-xl p-8 shadow-lg relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-[30px]" />
                         <div className="relative z-10">
                             <div className="flex items-center gap-2 mb-6">

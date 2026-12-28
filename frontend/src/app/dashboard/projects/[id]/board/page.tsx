@@ -154,7 +154,7 @@ export default function KanbanBoardPage() {
                                             <div
                                                 ref={provided.innerRef}
                                                 {...provided.droppableProps}
-                                                className={`flex-1 overflow-y-auto rounded-[20px] p-3 transition-colors ${column.bg} ${snapshot.isDraggingOver ? "ring-2 ring-slate-900/10" : ""}`}
+                                                className={`flex-1 overflow-y-auto rounded-xl p-3 transition-colors ${column.bg} ${snapshot.isDraggingOver ? "ring-2 ring-slate-900/10" : ""}`}
                                             >
                                                 {columnTasks.map((task, index) => {
                                                     const draggable = canMove(task) && !filtering;

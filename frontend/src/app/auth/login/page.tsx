@@ -11,7 +11,7 @@ export default function LoginPage() {
     }, [router]);
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#f8f7f3]">
+        <div className="min-h-screen flex items-center justify-center bg-white">
             <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
         </div>
     );

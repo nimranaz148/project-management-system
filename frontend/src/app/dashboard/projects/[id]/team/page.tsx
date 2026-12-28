@@ -144,7 +144,7 @@ export default function ProjectTeamPage() {
             </div>
 
             {/* Team Table */}
-            <div className="bg-white border border-slate-200/80 rounded-[24px] overflow-hidden shadow-sm">
+            <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -234,7 +234,7 @@ export default function ProjectTeamPage() {
             {/* Custom Confirmation Modal */}
             {memberToRemove && (
                 <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[24px] w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200 p-6">
+                    <div className="bg-white rounded-xl w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200 p-6">
                         <div className="flex items-start gap-4">
                             <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100">
                                 <AlertTriangle className="w-6 h-6" />

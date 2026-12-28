@@ -57,7 +57,7 @@ export default function GlobalTeamPage() {
                     <div 
                         key={item.project._id}
                         onClick={() => router.push(`/dashboard/projects/${item.project._id}/team`)}
-                        className="bg-white border border-slate-200/80 rounded-[20px] p-6 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 transition-all cursor-pointer group flex flex-col"
+                        className="bg-white border border-slate-200/80 rounded-xl p-6 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 transition-all cursor-pointer group flex flex-col"
                     >
                         <div className="flex justify-between items-start mb-4">
                             <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-xl uppercase font-syne">
@@ -82,7 +82,7 @@ export default function GlobalTeamPage() {
             </div>
 
             {projects.length === 0 && !error && (
-                <div className="bg-white rounded-[24px] border border-slate-200/80 p-16 text-center shadow-sm">
+                <div className="bg-white rounded-xl border border-slate-200/80 p-16 text-center shadow-sm">
                     <div className="w-20 h-20 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
                         <Users className="w-10 h-10 text-slate-300" strokeWidth={1.5} />
                     </div>

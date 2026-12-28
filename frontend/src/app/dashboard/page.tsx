@@ -17,7 +17,7 @@ function StatCard({ title, value, icon: Icon, color, loading }: {
     loading?: boolean;
 }) {
     return (
-        <div className="bg-white rounded-[24px] p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200/80 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between mb-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-inner ${color}`}>
                     <Icon className="w-6 h-6" />
@@ -158,7 +158,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Create Project CTA / Banner */}
-            <div className="relative overflow-hidden rounded-[24px] bg-white border border-slate-200/80 p-8 sm:p-10 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] mb-10 group">
+            <div className="relative overflow-hidden rounded-xl bg-white border border-slate-200/80 p-8 sm:p-10 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] mb-10 group">
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-br from-indigo-50/50 to-purple-50/40 rounded-full blur-[60px] translate-x-1/3 -translate-y-1/4 group-hover:scale-110 transition-transform duration-700 pointer-events-none" />
                 
                 <div className="relative z-10 max-w-xl">
@@ -178,7 +178,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Recent Projects */}
-            <div className="bg-white rounded-[24px] border border-slate-200/80 shadow-sm overflow-hidden mb-8">
+            <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden mb-8">
                 <div className="p-6 flex items-center justify-between border-b border-slate-100 bg-slate-50/50">
                     <div>
                         <h3 className="font-bold tracking-tight text-slate-900 text-lg font-syne">Recent Projects</h3>
