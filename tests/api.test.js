@@ -500,9 +500,13 @@ describe("AI provider layer", () => {
             assert.deepEqual(out, { ok: true });
             assert.equal(calls.length, 2);
             await new Promise((r) => setTimeout(r, 300)); // logs are written without blocking the call
-            const logs = await AiCallLog.find({ purpose: "test.fallback" }).sort({ createdAt: 1 });
-            assert.deepEqual(logs.map((l) => [l.provider, l.ok]), [["gemini", false], ["groq", true]]);
-            assert.equal(logs[1].fallbackFrom, "gemini");
+            // Logs are written in the background, so compare by provider, not by insertion order
+            const logs = await AiCallLog.find({ purpose: "test.fallback" }).lean();
+            const byProvider = Object.fromEntries(logs.map((l) => [l.provider, l]));
+            assert.equal(logs.length, 2);
+            assert.equal(byProvider.gemini.ok, false);
+            assert.equal(byProvider.groq.ok, true);
+            assert.equal(byProvider.groq.fallbackFrom, "gemini");
         } finally {
             globalThis.fetch = saved.fetch;
             for (const [k, v] of [["LLM_PROVIDERS", saved.providers], ["GEMINI_API_KEY", saved.g], ["GROQ_API_KEY", saved.q]]) {
@@ -653,5 +657,114 @@ describe("Ambient worker (duties, inbox, approvals)", () => {
         } finally {
             setLLMStub(null);
         }
+    });
+});
+
+describe("MCP server", () => {
+    // Responses may come back as JSON or as one SSE "message" event
+    const rpc = async (token, method, params = {}) => {
+        const res = await request(getApp())
+            .post("/mcp")
+            .set("Authorization", `Bearer ${token}`)
+            .set("Accept", "application/json, text/event-stream")
+            .set("Content-Type", "application/json")
+            .buffer(true)
+            .parse((r, cb) => {
+                let data = "";
+                r.on("data", (c) => (data += c));
+                r.on("end", () => cb(null, data));
+            })
+            .send({ jsonrpc: "2.0", id: 1, method, params });
+        const raw = String(res.body || "");
+        const json = raw.trim().startsWith("{") ? raw : raw.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5)).join("");
+        return { status: res.status, headers: res.headers, msg: json ? JSON.parse(json) : null };
+    };
+    const call = async (token, name, args = {}) => {
+        const { msg } = await rpc(token, "tools/call", { name, arguments: args });
+        const result = msg.result;
+        const body = result?.content?.[0]?.text;
+        let parsed = body;
+        try {
+            parsed = JSON.parse(body);
+        } catch {
+            /* plain text */
+        }
+        return { isError: !!result?.isError, data: parsed, raw: msg };
+    };
+    const newToken = async (agent, name = "Claude Desktop") => {
+        const res = await agent.post("/api/v1/auth/tokens").send({ name });
+        assert.equal(res.status, 201);
+        return res.body.data;
+    };
+
+    test("tokens are shown once, and /mcp needs a valid one", async () => {
+        const u = await createUser();
+        const t = await newToken(u.agent);
+        assert.match(t.token, /^pcp_/);
+        const list = await u.agent.get("/api/v1/auth/tokens");
+        assert.equal(list.body.data.length, 1);
+        assert.equal(list.body.data[0].token, undefined);
+
+        const none = await request(getApp()).post("/mcp").send({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+        assert.equal(none.status, 401);
+        assert.match(none.headers["www-authenticate"] || "", /Bearer/);
+        const bad = await rpc("pcp_not-a-real-token", "tools/list");
+        assert.equal(bad.status, 401);
+
+        const tools = await rpc(t.token, "tools/list");
+        assert.equal(tools.status, 200);
+        const names = tools.msg.result.tools.map((x) => x.name);
+        for (const n of ["whoami", "list_projects", "my_tasks", "create_task", "update_task", "project_forecast", "ai_inbox", "approve_inbox_item"]) {
+            assert.ok(names.includes(n), `missing tool ${n}`);
+        }
+
+        // Revoked tokens stop working immediately
+        await u.agent.delete(`/api/v1/auth/tokens/${t._id}`);
+        assert.equal((await rpc(t.token, "tools/list")).status, 401);
+    });
+
+    test("tools act as the token's user with the web app's permissions", async () => {
+        const owner = await createUser();
+        const stranger = await createUser();
+        const project = await createProject(owner.agent, "Website Redesign");
+        const ownerToken = (await newToken(owner.agent)).token;
+        const strangerToken = (await newToken(stranger.agent)).token;
+
+        const me = await call(ownerToken, "whoami");
+        assert.equal(me.data.username, owner.username);
+
+        const projects = await call(ownerToken, "list_projects");
+        assert.equal(projects.data[0].key, "WR");
+
+        const created = await call(ownerToken, "create_task", { project: "WR", title: "Ship MCP", priority: "high", assignee: owner.username });
+        assert.equal(created.isError, false, JSON.stringify(created.raw));
+        const key = created.data.created.key;
+        assert.match(key, /^WR-\d+$/);
+
+        const updated = await call(ownerToken, "update_task", { issueKey: key, status: "in-progress" });
+        assert.equal(updated.data.updated.status, "in-progress");
+
+        const mine = await call(ownerToken, "my_tasks", { status: ["in-progress"] });
+        assert.equal(mine.data.length, 1);
+
+        const detail = await call(ownerToken, "get_task", { issueKey: key });
+        assert.equal(detail.data.title, "Ship MCP");
+        assert.ok(detail.data.aiEstimate.days > 0);
+
+        const comment = await call(ownerToken, "add_comment", { issueKey: key, content: "Posted from Claude" });
+        assert.equal(comment.isError, false);
+
+        // Schema validation happens before the handler runs
+        const invalid = await call(ownerToken, "update_task", { issueKey: key, status: "finished" });
+        assert.equal(invalid.isError, true);
+
+        // A stranger sees nothing of the owner's project
+        const denied = await call(strangerToken, "get_task", { issueKey: key, project: String(project._id) });
+        assert.equal(denied.isError, true);
+        assert.equal((await call(strangerToken, "list_projects")).data.length, 0);
+        assert.equal((await call(strangerToken, "create_task", { project: String(project._id), title: "Sneaky" })).isError, true);
+
+        const forecast = await call(ownerToken, "project_forecast", { project: "WR" });
+        assert.equal(forecast.data.status, "insufficient_history");
     });
 });

@@ -229,6 +229,29 @@ GitHub Actions runs the backend tests (with a MongoDB service), the frontend typ
 
 ---
 
+## 🤖 AI-native features
+
+| Feature | What it does | Where |
+| :--- | :--- | :--- |
+| **Self-learning estimates** | Every task gets an estimate from similar finished work, corrected by a learned pace factor per person; accuracy is tracked with and without learning | Task modal, Reports |
+| **Monte Carlo forecast** | Replays the team's real weekly throughput thousands of times: 50% / 85% / 95% finish dates and the chance of hitting a target date | Reports |
+| **AI Teammate** | Breaks a task into subtasks and acceptance criteria as a *proposal*; nothing changes until a person applies (edited) or rejects it | Task modal |
+| **Self-improving loop** | Feedback → dreaming (patterns, evidence) → promotion gate (2+ independent tasks, policy check, regression run on past approved plans) → admin approval → versioned memory with rollback. The AI never approves its own lesson | AI Learning tab |
+| **Ambient worker** | Standing duties (stale work, deadline risk, unowned critical work, daily brief) read back in plain words and switched on only by their owner; finds work every 10 min, dedupes events before any model call, respects quiet hours, and acts only on approvals bound to the task revision the approver saw | AI Inbox tab |
+| **MCP server** | `/mcp` (spec 2026-07-28, stateless) so Claude Code, Claude Desktop and Cursor can work with your projects using a personal access token | Settings → AI tools |
+
+AI calls go through one provider layer (Gemini free tier, with Groq / OpenRouter fallback) and are logged in `AiCallLog`. Detection, estimates and forecasts need no model at all. Ideas adapted from Panaversity's MIT-licensed [learn-mcp](https://github.com/panaversity/learn-mcp), [learn-self-improving-workers](https://github.com/panaversity/learn-self-improving-workers) and [learn-ambient-ai-workers](https://github.com/panaversity/learn-ambient-ai-workers).
+
+### Connect Claude or Cursor (MCP)
+1. Settings → **AI tools (MCP)** → *Create token* (shown once).
+2. Claude Code: `claude mcp add --transport http projectcamp https://<your-domain>/mcp --header "Authorization: Bearer pcp_…"`
+3. Ask: *“What are my open tasks?”* · *“Create a task in WR to fix the login bug”* · *“When will WR be done?”*
+
+Tools: `whoami`, `list_projects`, `my_tasks`, `search`, `get_task`, `create_task`, `update_task`, `add_comment`, `project_forecast`, `ai_inbox`, `approve_inbox_item`. Each tool runs the app's own route chain as the token's user, so permissions are identical to the web app.
+
+### The 10-minute AI tick
+`.github/workflows/ai-tick.yml` calls `POST /api/v1/ai-learning/cron/tick` every 10 minutes (repo secrets `API_URL`, `CRON_SECRET`). For a private repo without Actions minutes, point [cron-job.org](https://cron-job.org) at the same URL with header `Authorization: Bearer <CRON_SECRET>`.
+
 ## ☁️ Deployment
 
 Two supported setups. The code is the same; only environment variables differ.

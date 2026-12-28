@@ -16,6 +16,7 @@ import {
 } from "../controllers/auth.controllers.js";
 import { verifyJWT, passAuth } from "../middlewares/auth.middleware.js";
 import { uploadAvatar } from "../middlewares/upload.middleware.js";
+import { createToken, listTokens, revokeToken } from "../controllers/token.controllers.js";
 import { authLimiter } from "../middlewares/security.middleware.js";
 import { validate, schemas } from "../middlewares/validate.middleware.js";
 import passport, { isGoogleEnabled } from "../config/passport.js";
@@ -39,6 +40,11 @@ router.post("/change-password", verifyJWT, changeCurrentPassword);
 router.route("/current-user").get(verifyJWT, getCurrentUser).post(verifyJWT, getCurrentUser);
 router.patch("/profile", verifyJWT, updateProfile);
 router.patch("/update-avatar", verifyJWT, uploadAvatar.single("avatar"), updateAvatar);
+
+// Personal access tokens for MCP clients
+router.get("/tokens", verifyJWT, listTokens);
+router.post("/tokens", verifyJWT, createToken);
+router.delete("/tokens/:tokenId", verifyJWT, revokeToken);
 
 //------------------- Google OAuth (only when configured) -----------------------------
 router.get("/google", (req, res, next) => {

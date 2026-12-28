@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     if (!BACKEND_URL) return [];
-    return [{ source: "/api/v1/:path*", destination: `${BACKEND_URL}/api/v1/:path*` }];
+    return [
+      { source: "/api/v1/:path*", destination: `${BACKEND_URL}/api/v1/:path*` },
+      // MCP clients can use the frontend domain too
+      { source: "/mcp", destination: `${BACKEND_URL}/mcp` },
+    ];
   },
 };
 
