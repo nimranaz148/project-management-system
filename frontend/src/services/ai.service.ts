@@ -47,11 +47,6 @@ export interface Plan {
     comment: string;
 }
 
-export interface Lesson {
-    _id: string;
-    text: string;
-}
-
 export interface Proposal {
     _id: string;
     task: string;
@@ -60,7 +55,8 @@ export interface Proposal {
     applied?: Plan | null;
     rejectReason?: string | null;
     createdAt: string;
-    lessonsUsed?: Lesson[];
+    memoryVersion?: number;
+    lessonsUsed?: number;
 }
 
 const base = (projectId: string) => `/ai-teammate/${projectId}`;
@@ -71,11 +67,76 @@ export const proposeBreakdown = (projectId: string, taskId: string) =>
 export const listProposals = (projectId: string, params: { taskId?: string; status?: string } = {}) =>
     api.get<{ data: Proposal[] }>(`${base(projectId)}/proposals`, { params });
 
+export interface Feedback {
+    kind: "accepted" | "edited" | "rejected";
+    removed?: string[];
+    added?: string[];
+}
+
 export const applyProposal = (projectId: string, taskId: string, proposalId: string, plan: Plan) =>
-    api.post<{ data: { lessonsLearned: Lesson[]; changes: { removed: string[]; added: string[] } } }>(
-        `${base(projectId)}/tasks/${taskId}/proposals/${proposalId}/apply`,
-        plan
-    );
+    api.post<{ data: { feedback: Feedback } }>(`${base(projectId)}/tasks/${taskId}/proposals/${proposalId}/apply`, plan);
 
 export const rejectProposal = (projectId: string, taskId: string, proposalId: string, reason: string) =>
-    api.post<{ data: { lessonsLearned: Lesson[] } }>(`${base(projectId)}/tasks/${taskId}/proposals/${proposalId}/reject`, { reason });
+    api.post<{ data: { feedback: Feedback } }>(`${base(projectId)}/tasks/${taskId}/proposals/${proposalId}/reject`, { reason });
+
+// ─── AI Learning: dreaming, promotion gate, versioned memory ────────────────
+
+export interface MemoryLesson {
+    _id?: string;
+    text: string;
+    source: "learned" | "manual";
+}
+
+export interface MemoryVersion {
+    _id: string;
+    version: number;
+    lessons: MemoryLesson[];
+    note?: string;
+    isCurrent: boolean;
+    createdAt: string;
+    createdBy?: UserLite;
+}
+
+interface Check {
+    ok: boolean;
+    detail: string;
+}
+
+export interface LessonCandidate {
+    _id: string;
+    text: string;
+    observation?: string;
+    cause?: string;
+    evidence: string[];
+    evidenceTasks: number;
+    status: "collecting" | "failed_gate" | "awaiting_approval" | "published" | "rejected";
+    gate: {
+        evidence?: Check | null;
+        policy?: Check | null;
+        regression?: (Check & { before?: number; after?: number; cases?: number }) | null;
+    };
+    publishedVersion?: number | null;
+    updatedAt: string;
+}
+
+export interface LearningOverview {
+    aiEnabled: boolean;
+    rules: { minEvidenceTasks: number; regressionCases: number; minRegressionCases: number; maxRegressionDrop: number };
+    memory: { version: number; lessons: MemoryLesson[] };
+    versions: MemoryVersion[];
+    candidates: LessonCandidate[];
+    pendingSignals: number;
+    signals: Partial<Record<"accepted" | "edited" | "rejected", number>>;
+    proposals: Partial<Record<"pending" | "applied" | "rejected", number>>;
+}
+
+const learn = (projectId: string) => `/ai-learning/${projectId}`;
+
+export const getLearningOverview = (projectId: string) => api.get<{ data: LearningOverview }>(learn(projectId));
+export const runLearningNow = (projectId: string) => api.post(`${learn(projectId)}/dream`);
+export const rerunGate = (projectId: string, id: string) => api.post(`${learn(projectId)}/candidates/${id}/gate`);
+export const approveCandidate = (projectId: string, id: string) => api.post(`${learn(projectId)}/candidates/${id}/approve`);
+export const rejectCandidate = (projectId: string, id: string) => api.post(`${learn(projectId)}/candidates/${id}/reject`);
+export const editMemory = (projectId: string, body: { action: "add" | "update" | "remove"; text?: string; index?: number }) =>
+    api.post(`${learn(projectId)}/memory`, body);
+export const rollbackMemory = (projectId: string, version: number) => api.post(`${learn(projectId)}/memory/rollback/${version}`);

@@ -16,7 +16,7 @@ Ideas come from (all MIT): [learn-mcp](https://github.com/panaversity/learn-mcp)
 | # | Phase | What it delivers | Status |
 |---|---|---|---|
 | 1 | AI foundation | Provider layer (Gemini + backup) with call log; self-learning estimates; Monte Carlo forecast; AI Teammate proposals; tests passing | ✅ Done: 34/34 backend tests pass; UI in task modal + Reports |
-| 2 | Self-improving loop | Edits/rejects saved as signals → "dream" job (every 10 min, only when there are new signals) makes candidate lessons with evidence → gate (≥2 proposals as evidence, policy check, regression test against past approved proposals, admin approval) → versioned memory with rollback → **AI Learning** page | ⬜ |
+| 2 | Self-improving loop | Edits/rejects saved as signals → "dream" job (every 10 min, only when there are new signals) makes candidate lessons with evidence → gate (≥2 proposals as evidence, policy check, regression test against past approved proposals, admin approval) → versioned memory with rollback → **AI Learning** page | ✅ Done: signals → dream → gate (evidence/policy/regression) → admin approval → versioned memory; AI Learning tab; 10-min GitHub Actions tick; 32/32 tests |
 | 3 | Ambient worker | Standing duties (stale tasks, deadline risk, unassigned urgent work, daily brief), plain-words read-back before activation, 10-min tick + task events, dedupe before any AI call, quiet hours, **AI Inbox** (approve / edit / dismiss), approvals bound to the task revision, 👍/👎 alert feedback | ⬜ |
 | 4 | MCP server | `/mcp` tools: my_tasks, search_tasks, create_task, update_task, project_forecast, ai_inbox, approve_item; personal access tokens; README setup for Claude Desktop/Cursor | ⬜ |
 
@@ -27,4 +27,4 @@ Ideas come from (all MIT): [learn-mcp](https://github.com/panaversity/learn-mcp)
 ## Before deploy
 - Run `npm run migrate -- --apply` once against the production DB
 - Add the S3 bucket CORS rule (see README → Deployment)
-- Set `CRON_SECRET` on Vercel and in the scheduler
+- Set `CRON_SECRET` on Vercel, and add repo secrets `API_URL` + `CRON_SECRET` for the AI tick workflow

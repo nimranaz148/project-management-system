@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bot, Check, Plus, Sparkles, Trash2, X, Lightbulb } from "lucide-react";
+import Link from "next/link";
 import {
     proposeBreakdown,
     listProposals,
@@ -9,13 +10,14 @@ import {
     rejectProposal,
     Proposal,
     Plan,
-    Lesson,
+    Feedback,
 } from "@/services/ai.service";
 import { getErrorMessage } from "@/lib/api";
 
 /**
  * AI Teammate inside a task: it proposes a breakdown, the person edits and applies (or rejects
- * with a reason). Nothing changes until "Apply". What the person changed is what the AI learns.
+ * with a reason). Nothing changes until "Apply". What the person changed is saved as feedback;
+ * the learning loop turns repeated feedback into lessons that an admin approves (AI Learning tab).
  */
 export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: string; taskId: string; onApplied: () => void }) {
     const [proposal, setProposal] = useState<Proposal | null>(null);
@@ -23,7 +25,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
     const [busy, setBusy] = useState<"" | "propose" | "apply" | "reject">("");
     const [rejecting, setRejecting] = useState(false);
     const [reason, setReason] = useState("");
-    const [learned, setLearned] = useState<Lesson[] | null>(null);
+    const [learned, setLearned] = useState<Feedback | null>(null);
     const [error, setError] = useState("");
 
     // Resume a pending proposal if one exists for this task
@@ -69,7 +71,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
             comment: draft.comment,
         })
             .then((res) => {
-                setLearned(res.data.data.lessonsLearned);
+                setLearned(res.data.data.feedback);
                 reset();
                 onApplied();
             })
@@ -83,7 +85,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
         setError("");
         rejectProposal(projectId, taskId, proposal._id, reason)
             .then((res) => {
-                setLearned(res.data.data.lessonsLearned);
+                setLearned(res.data.data.feedback);
                 reset();
             })
             .catch((err) => setError(getErrorMessage(err, "Could not reject")))
@@ -122,32 +124,36 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
 
             {!draft && !learned && (
                 <p className="mt-2 text-xs text-slate-500">
-                    Suggests subtasks and acceptance criteria. Nothing changes until you apply, and it learns from your edits.
+                    Suggests subtasks and acceptance criteria. Nothing changes until you apply; your edits help it learn.
                 </p>
             )}
 
             {learned && (
                 <div className="mt-3 rounded-xl bg-white p-3 text-xs text-slate-600 ring-1 ring-violet-100">
-                    {learned.length ? (
-                        <>
-                            <p className="mb-1 flex items-center gap-1.5 font-bold text-violet-700">
-                                <Lightbulb className="h-3.5 w-3.5" /> Learned for next time
-                            </p>
-                            <ul className="list-disc space-y-0.5 pl-5">
-                                {learned.map((l) => <li key={l._id}>{l.text}</li>)}
-                            </ul>
-                        </>
+                    <p className="mb-1 flex items-center gap-1.5 font-bold text-violet-700">
+                        <Lightbulb className="h-3.5 w-3.5" />
+                        {learned.kind === "accepted" ? "Applied as suggested" : "Feedback saved"}
+                    </p>
+                    {learned.kind === "accepted" ? (
+                        <p>Thanks! Plans you accept unchanged tell the AI it is on track.</p>
                     ) : (
-                        <p>Done. Nothing new to learn from this one.</p>
+                        <p>
+                            The AI will look for patterns in feedback like this. A lesson reaches its memory only after it repeats,
+                            passes the safety and regression checks, and an admin approves it in{" "}
+                            <Link href={`/dashboard/projects/${projectId}/ai-learning`} className="font-bold text-violet-700 hover:underline">
+                                AI Learning
+                            </Link>
+                            .
+                        </p>
                     )}
                 </div>
             )}
 
             {draft && (
                 <div className="mt-3 space-y-4">
-                    {proposal?.lessonsUsed && proposal.lessonsUsed.length > 0 && (
+                    {!!proposal?.lessonsUsed && (
                         <p className="text-[11px] font-semibold text-violet-600">
-                            Followed {proposal.lessonsUsed.length} lesson{proposal.lessonsUsed.length > 1 ? "s" : ""} from your team&apos;s past feedback
+                            Followed {proposal.lessonsUsed} approved lesson{proposal.lessonsUsed > 1 ? "s" : ""} (memory v{proposal.memoryVersion})
                         </p>
                     )}
 

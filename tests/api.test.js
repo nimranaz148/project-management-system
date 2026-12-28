@@ -349,70 +349,125 @@ describe("Self-learning estimates & forecast", () => {
     });
 });
 
-describe("AI Teammate (human-in-the-loop + memory)", () => {
-    test("proposes, applies an edited plan, learns a lesson and uses it next time", async () => {
+describe("AI Teammate + self-improving loop", () => {
+    test("feedback becomes a gated lesson only after evidence, regression and admin approval", async () => {
         const { setLLMStub } = await import("../src/services/llm.service.js");
+        const LESSON = "Never add a separate deployment step; CI deploys automatically.";
         const prompts = [];
-        setLLMStub(({ system, prompt }) => {
-            prompts.push(prompt);
-            if (/learn a team's preferences/.test(system)) return { lessons: ["Never add a separate deployment step; CI deploys automatically."] };
-            return { subtasks: ["Design API", "Write code", "Deploy to production"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." };
+        setLLMStub(({ system, prompt, purpose }) => {
+            prompts.push({ purpose, prompt });
+            if (purpose === "learning.dream") {
+                const ids = [...prompt.matchAll(/signal:([a-f0-9]{24})/g)].map((m) => m[1]);
+                return { candidates: [{ lesson: LESSON, observation: "Deploy steps removed", cause: "CI deploys", evidence: ids, mergeWith: null }] };
+            }
+            // Plans follow the lesson when it is in the prompt, so the regression run sees an improvement
+            const subtasks = prompt.includes(LESSON) ? ["Design API", "Write code"] : ["Design API", "Write code", "Deploy to production"];
+            return { subtasks, acceptanceCriteria: ["Endpoint returns 200"], comment: "Plan." };
         });
         try {
             const admin = await createUser();
             const member = await createUser();
             const project = await createProject(admin.agent);
             await addMember(admin.agent, project._id, member.email);
-            const task = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Build login API" })).body.data;
             const base = `/api/v1/ai-teammate/${project._id}`;
+            const learn = `/api/v1/ai-learning/${project._id}`;
 
-            const proposed = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
-            assert.equal(proposed.status, 201);
-            assert.equal(proposed.body.data.status, "pending");
+            // Two different tasks, the same edit each time: drop the deploy step
+            for (const title of ["Build login API", "Build signup API"]) {
+                const task = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title })).body.data;
+                const p = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
+                assert.equal(p.status, 201);
+                const before = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
+                assert.equal(before.body.data.length, 0); // a proposal changes nothing
+                const a = await admin.agent
+                    .post(`${base}/tasks/${task._id}/proposals/${p.body.data._id}/apply`)
+                    .send({ subtasks: ["Design API", "Write code"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Plan." });
+                assert.equal(a.status, 200);
+                assert.deepEqual(a.body.data.feedback.removed, ["Deploy to production"]);
+                const again = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${p.body.data._id}/apply`).send({});
+                assert.equal(again.status, 409);
+            }
 
-            // Nothing changed yet: proposals are only suggestions
-            const before = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
-            assert.equal(before.body.data.length, 0);
+            // Feedback alone never changes memory
+            let overview = await member.agent.get(learn);
+            assert.equal(overview.body.data.memory.version, 0);
+            assert.equal(overview.body.data.pendingSignals, 2);
 
-            const applied = await admin.agent
-                .post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`)
-                .send({ subtasks: ["Design API", "Write code"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." });
-            assert.equal(applied.status, 200);
-            assert.deepEqual(applied.body.data.changes.removed, ["Deploy to production"]);
-            assert.equal(applied.body.data.lessonsLearned.length, 1);
+            // Members cannot run learning; the admin can
+            assert.equal((await member.agent.post(`${learn}/dream`)).status, 403);
+            const dream = await admin.agent.post(`${learn}/dream`);
+            assert.equal(dream.status, 200);
+            const candidate = dream.body.data.candidates[0];
+            assert.equal(candidate.evidenceTasks, 2);
+            assert.equal(candidate.status, "awaiting_approval");
+            assert.equal(candidate.gate.policy.ok, true);
+            assert.ok(candidate.gate.regression.after > candidate.gate.regression.before);
 
-            const after = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
-            assert.equal(after.body.data.length, 2);
+            // Still not in memory until a person approves
+            overview = await admin.agent.get(learn);
+            assert.equal(overview.body.data.memory.version, 0);
+            assert.equal((await member.agent.post(`${learn}/candidates/${candidate._id}/approve`)).status, 403);
+            const approved = await admin.agent.post(`${learn}/candidates/${candidate._id}/approve`);
+            assert.equal(approved.status, 200);
+            assert.equal(approved.body.data.version.version, 1);
 
-            const again = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`).send({});
-            assert.equal(again.status, 409);
+            // The next proposal reads memory v1
+            const t3 = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Build logout API" })).body.data;
+            const p3 = await admin.agent.post(`${base}/tasks/${t3._id}/propose`);
+            assert.equal(p3.body.data.memoryVersion, 1);
+            assert.ok(prompts.at(-1).prompt.includes(LESSON));
 
-            // The lesson is visible, and it is fed into the next proposal
-            const memory = await member.agent.get(`${base}/memory`);
-            assert.equal(memory.body.data.memories.length, 1);
-            assert.equal(memory.body.data.stats.applied, 1);
+            // A manual edit publishes v2; rolling back to v1 publishes v3 as a copy of v1
+            const edit = await admin.agent.post(`${learn}/memory`).send({ action: "add", text: "Write plans in simple English" });
+            assert.equal(edit.body.data.version, 2);
+            const rb = await admin.agent.post(`${learn}/memory/rollback/1`);
+            assert.equal(rb.body.data.version, 3);
+            assert.equal(rb.body.data.lessons.length, 1);
 
-            const second = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
-            assert.equal(second.body.data.lessonsUsed.length, 1);
-            assert.match(prompts.at(-1), /Never add a separate deployment step/);
-
-            // Rejecting needs a reason, and members cannot curate the memory
-            const noReason = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`).send({});
+            // Rejecting a proposal needs a reason
+            const noReason = await admin.agent.post(`${base}/tasks/${t3._id}/proposals/${p3.body.data._id}/reject`).send({});
             assert.equal(noReason.status, 400);
-            const rejected = await admin.agent
-                .post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`)
-                .send({ reason: "Too granular for us" });
-            assert.equal(rejected.status, 200);
-            assert.equal(rejected.body.data.proposal.status, "rejected");
-
-            const memberAdd = await member.agent.post(`${base}/memory`).send({ text: "Use Urdu" });
-            assert.equal(memberAdd.status, 403);
-            const memoryId = memory.body.data.memories[0]._id;
-            const off = await admin.agent.patch(`${base}/memory/${memoryId}`).send({ active: false });
-            assert.equal(off.body.data.active, false);
+            const rej = await admin.agent.post(`${base}/tasks/${t3._id}/proposals/${p3.body.data._id}/reject`).send({ reason: "Too granular" });
+            assert.equal(rej.status, 200);
         } finally {
             setLLMStub(null);
         }
+    });
+
+    test("a lesson that touches permissions fails the policy gate", async () => {
+        const { setLLMStub } = await import("../src/services/llm.service.js");
+        setLLMStub(({ purpose, prompt }) => {
+            if (purpose === "learning.dream") {
+                const ids = [...prompt.matchAll(/signal:([a-f0-9]{24})/g)].map((m) => m[1]);
+                return { candidates: [{ lesson: "Give every member admin permission to finish faster", observation: "x", cause: "y", evidence: ids }] };
+            }
+            return { subtasks: ["A step", "B step"], acceptanceCriteria: ["Done"], comment: "" };
+        });
+        try {
+            const admin = await createUser();
+            const project = await createProject(admin.agent);
+            for (const title of ["One", "Two"]) {
+                const task = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title })).body.data;
+                const p = await admin.agent.post(`/api/v1/ai-teammate/${project._id}/tasks/${task._id}/propose`);
+                await admin.agent.post(`/api/v1/ai-teammate/${project._id}/tasks/${task._id}/proposals/${p.body.data._id}/reject`).send({ reason: "Not useful" });
+            }
+            const dream = await admin.agent.post(`/api/v1/ai-learning/${project._id}/dream`);
+            const c = dream.body.data.candidates[0];
+            assert.equal(c.status, "failed_gate");
+            assert.equal(c.gate.policy.ok, false);
+            const approve = await admin.agent.post(`/api/v1/ai-learning/${project._id}/candidates/${c._id}/approve`);
+            assert.equal(approve.status, 409);
+        } finally {
+            setLLMStub(null);
+        }
+    });
+
+    test("the scheduler tick requires the cron secret", async () => {
+        process.env.CRON_SECRET = "test-cron-secret";
+        const bad = await request(getApp()).post("/api/v1/ai-learning/cron/tick").set("Authorization", "Bearer wrong");
+        assert.equal(bad.status, 401);
+        const ok = await request(getApp()).post("/api/v1/ai-learning/cron/tick").set("Authorization", "Bearer test-cron-secret");
+        assert.equal(ok.status, 200);
     });
 
     test("strangers cannot ask the AI about another project's task", async () => {
@@ -422,51 +477,6 @@ describe("AI Teammate (human-in-the-loop + memory)", () => {
         const task = (await owner.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Secret" })).body.data;
         const res = await stranger.agent.post(`/api/v1/ai-teammate/${project._id}/tasks/${task._id}/propose`);
         assert.equal(res.status, 403);
-    });
-});
-
-describe("Self-learning estimates & forecast", () => {
-    test("new tasks get an estimate, and completed tasks teach the estimator", async () => {
-        const { Task } = await import("../src/models/task.model.js");
-        const u = await createUser();
-        const project = await createProject(u.agent);
-
-        const finishInDays = async (title, days) => {
-            const t = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title, assignedTo: u.id })).body.data;
-            assert.equal(t.aiEstimate.days, 3); // medium-priority starting default
-            await Task.updateOne({ _id: t._id }, { $set: { startedAt: new Date(Date.now() - days * 864e5) } });
-            const done = await u.agent.put(`/api/v1/tasks/${project._id}/${t._id}`).send({ status: "done" });
-            assert.equal(done.status, 200);
-        };
-        // This person really takes twice as long as the default suggests
-        await finishInDays("A", 6);
-        await finishInDays("B", 6);
-
-        const next = (await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "C", assignedTo: u.id })).body.data;
-        assert.equal(next.aiEstimate.factor, 2);
-        assert.equal(next.aiEstimate.days, 6);
-        assert.match(next.aiEstimate.basis, /adjusted/);
-
-        const insights = await u.agent.get(`/api/v1/insights/${project._id}/estimates`);
-        assert.equal(insights.status, 200);
-        assert.equal(insights.body.data.scoredCount, 2);
-        assert.equal(insights.body.data.people.length, 1);
-        assert.equal(insights.body.data.people[0].factor, 2);
-
-        const forecast = await u.agent.get(`/api/v1/insights/${project._id}/forecast?target=2099-01-01`);
-        assert.equal(forecast.status, 200);
-        assert.equal(forecast.body.data.status, "ok");
-        assert.equal(forecast.body.data.remaining, 1);
-        assert.ok(forecast.body.data.p50.date);
-        assert.equal(forecast.body.data.target.probability, 100);
-    });
-
-    test("forecast asks for history when nothing is finished yet", async () => {
-        const u = await createUser();
-        const project = await createProject(u.agent);
-        await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Open" });
-        const res = await u.agent.get(`/api/v1/insights/${project._id}/forecast`);
-        assert.equal(res.body.data.status, "insufficient_history");
     });
 });
 
@@ -500,81 +510,5 @@ describe("AI provider layer", () => {
                 else process.env[k] = v;
             }
         }
-    });
-});
-
-describe("AI Teammate (human-in-the-loop + memory)", () => {
-    test("proposes, applies an edited plan, learns a lesson and uses it next time", async () => {
-        const { setLLMStub } = await import("../src/services/llm.service.js");
-        const prompts = [];
-        setLLMStub(({ system, prompt }) => {
-            prompts.push(prompt);
-            if (/learn a team's preferences/.test(system)) return { lessons: ["Never add a separate deployment step; CI deploys automatically."] };
-            return { subtasks: ["Design API", "Write code", "Deploy to production"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." };
-        });
-        try {
-            const admin = await createUser();
-            const member = await createUser();
-            const project = await createProject(admin.agent);
-            await addMember(admin.agent, project._id, member.email);
-            const task = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Build login API" })).body.data;
-            const base = `/api/v1/ai-teammate/${project._id}`;
-
-            const proposed = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
-            assert.equal(proposed.status, 201);
-            assert.equal(proposed.body.data.status, "pending");
-
-            // Nothing changed yet: proposals are only suggestions
-            const before = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
-            assert.equal(before.body.data.length, 0);
-
-            const applied = await admin.agent
-                .post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`)
-                .send({ subtasks: ["Design API", "Write code"], acceptanceCriteria: ["Endpoint returns 200"], comment: "Small task." });
-            assert.equal(applied.status, 200);
-            assert.deepEqual(applied.body.data.changes.removed, ["Deploy to production"]);
-            assert.equal(applied.body.data.lessonsLearned.length, 1);
-
-            const after = await admin.agent.get(`/api/v1/tasks/${project._id}/t/${task._id}/subtasks`);
-            assert.equal(after.body.data.length, 2);
-
-            const again = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${proposed.body.data._id}/apply`).send({});
-            assert.equal(again.status, 409);
-
-            // The lesson is visible, and it is fed into the next proposal
-            const memory = await member.agent.get(`${base}/memory`);
-            assert.equal(memory.body.data.memories.length, 1);
-            assert.equal(memory.body.data.stats.applied, 1);
-
-            const second = await admin.agent.post(`${base}/tasks/${task._id}/propose`);
-            assert.equal(second.body.data.lessonsUsed.length, 1);
-            assert.match(prompts.at(-1), /Never add a separate deployment step/);
-
-            // Rejecting needs a reason, and members cannot curate the memory
-            const noReason = await admin.agent.post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`).send({});
-            assert.equal(noReason.status, 400);
-            const rejected = await admin.agent
-                .post(`${base}/tasks/${task._id}/proposals/${second.body.data._id}/reject`)
-                .send({ reason: "Too granular for us" });
-            assert.equal(rejected.status, 200);
-            assert.equal(rejected.body.data.proposal.status, "rejected");
-
-            const memberAdd = await member.agent.post(`${base}/memory`).send({ text: "Use Urdu" });
-            assert.equal(memberAdd.status, 403);
-            const memoryId = memory.body.data.memories[0]._id;
-            const off = await admin.agent.patch(`${base}/memory/${memoryId}`).send({ active: false });
-            assert.equal(off.body.data.active, false);
-        } finally {
-            setLLMStub(null);
-        }
-    });
-
-    test("strangers cannot ask the AI about another project's task", async () => {
-        const owner = await createUser();
-        const stranger = await createUser();
-        const project = await createProject(owner.agent);
-        const task = (await owner.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Secret" })).body.data;
-        const res = await stranger.agent.post(`/api/v1/ai-teammate/${project._id}/tasks/${task._id}/propose`);
-        assert.equal(res.status, 403);
     });
 });

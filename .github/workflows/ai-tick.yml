@@ -1,0 +1,25 @@
+# Wakes the AI worker every 10 minutes (learning runs only for projects with new feedback).
+# Repo secrets: API_URL (e.g. https://projectcamp-api.vercel.app) and CRON_SECRET (same value as on Vercel).
+# Private repo with no Actions minutes left? Point cron-job.org at the same URL and header instead.
+name: AI tick
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Call the tick endpoint
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "API_URL / CRON_SECRET not set; skipping"; exit 0
+          fi
+          curl -fsS -X POST "$API_URL/api/v1/ai-learning/cron/tick" \
+            -H "Authorization: Bearer $CRON_SECRET" --max-time 60

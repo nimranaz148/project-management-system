@@ -20,6 +20,7 @@ import reportRouter from "./routes/report.routes.js";
 import uploadRouter from "./routes/upload.routes.js";
 import aiTeammateRouter from "./routes/aiTeammate.routes.js";
 import insightsRouter from "./routes/insights.routes.js";
+import aiLearningRouter from "./routes/aiLearning.routes.js";
 import { apiLimiter, sanitizeInput } from "./middlewares/security.middleware.js";
 import { getAllowedOrigins } from "./config/socket.js";
 import logger from "./utils/logger.js";
@@ -75,6 +76,7 @@ app.use("/api/v1/reports", reportRouter);
 app.use("/api/v1/uploads", uploadRouter);
 app.use("/api/v1/ai-teammate", aiTeammateRouter);
 app.use("/api/v1/insights", insightsRouter);
+app.use("/api/v1/ai-learning", aiLearningRouter);
 
 //---------------------404---------------------------
 app.use((req, res) => {

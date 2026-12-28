@@ -25,8 +25,8 @@ const aiProposalSchema = new Schema(
         requestedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
         decidedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
         decidedAt: { type: Date, default: null },
-        memoriesUsed: [{ type: Schema.Types.ObjectId, ref: "AiMemory" }],
-        lessonsCreated: [{ type: Schema.Types.ObjectId, ref: "AiMemory" }],
+        // Which published memory version this proposal was generated with
+        memoryVersion: { type: Number, default: 0 },
     },
     { timestamps: true }
 );
