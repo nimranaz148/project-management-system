@@ -18,7 +18,7 @@ const DAY_MS = 864e5;
 const LEARNING_RATE = 0.3; // weight of the newest outcome in the moving average
 const MIN_SAMPLES_FOR_FACTOR = 2;
 const MIN_SIMILAR = 3;
-const DEFAULT_DAYS = { low: 2, medium: 3, high: 4, urgent: 1.5 };
+const DEFAULT_DAYS = { low: 2, medium: 3, high: 4, critical: 1.5 };
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

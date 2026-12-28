@@ -512,3 +512,146 @@ describe("AI provider layer", () => {
         }
     });
 });
+
+describe("Ambient worker (duties, inbox, approvals)", () => {
+    const backdate = async (taskId, days) => {
+        const { Task } = await import("../src/models/task.model.js");
+        await Task.collection.updateOne({ _id: new (await import("mongoose")).default.Types.ObjectId(taskId) }, { $set: { updatedAt: new Date(Date.now() - days * 864e5) } });
+    };
+
+    test("a duty is read back and only its owner can switch it on", async () => {
+        const admin = await createUser();
+        const member = await createUser();
+        const project = await createProject(admin.agent);
+        await addMember(admin.agent, project._id, member.email);
+        const base = `/api/v1/ambient/${project._id}`;
+
+        assert.equal((await member.agent.post(`${base}/duties`).send({ type: "stale_tasks" })).status, 403);
+        const duty = await admin.agent.post(`${base}/duties`).send({ type: "stale_tasks", staleDays: 3 });
+        assert.equal(duty.status, 200);
+        assert.equal(duty.body.data.enabled, false);
+        assert.match(duty.body.data.readBack, /3 day/);
+
+        assert.equal((await member.agent.post(`${base}/duties/${duty.body.data._id}/activate`)).status, 403);
+        const on = await admin.agent.post(`${base}/duties/${duty.body.data._id}/activate`);
+        assert.equal(on.body.data.enabled, true);
+
+        // Changing a duty switches it off until the owner confirms again
+        const changed = await admin.agent.post(`${base}/duties`).send({ type: "stale_tasks", staleDays: 5 });
+        assert.equal(changed.body.data.enabled, false);
+        assert.equal(changed.body.data.version, 2);
+    });
+
+    test("finds stale work once, acts only on approval, once, and refuses a stale approval", async () => {
+        const admin = await createUser();
+        const project = await createProject(admin.agent);
+        const base = `/api/v1/ambient/${project._id}`;
+        const duty = (await admin.agent.post(`${base}/duties`).send({ type: "stale_tasks", staleDays: 3, quietStart: 0, quietEnd: 0 })).body.data;
+        await admin.agent.post(`${base}/duties/${duty._id}/activate`);
+
+        const mk = async (title) => {
+            const t = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title, assignedTo: admin.id })).body.data;
+            await admin.agent.put(`/api/v1/tasks/${project._id}/${t._id}`).send({ status: "in-progress" });
+            await backdate(t._id, 4);
+            return t;
+        };
+        const a = await mk("Stale A");
+        const b = await mk("Stale B");
+
+        await admin.agent.post(`${base}/run`);
+        await admin.agent.post(`${base}/run`); // same events again: deduplicated
+        let inbox = (await admin.agent.get(`${base}/inbox?status=open`)).body.data.items;
+        assert.equal(inbox.length, 2);
+        const itemA = inbox.find((i) => String(i.task._id) === String(a._id));
+        const itemB = inbox.find((i) => String(i.task._id) === String(b._id));
+        assert.equal(itemA.action.kind, "nudge_comment");
+
+        // Nothing happened yet
+        let comments = (await admin.agent.get(`/api/v1/tasks/${project._id}/${a._id}/comments`)).body.data;
+        assert.equal(comments.length, 0);
+
+        const ok = await admin.agent.post(`${base}/inbox/${itemA._id}/approve`);
+        assert.equal(ok.status, 200);
+        assert.equal(ok.body.data.status, "executed");
+        comments = (await admin.agent.get(`/api/v1/tasks/${project._id}/${a._id}/comments`)).body.data;
+        assert.equal(comments.length, 1);
+        assert.equal((await admin.agent.post(`${base}/inbox/${itemA._id}/approve`)).status, 409); // only once
+
+        // Task B changes after the item was prepared: the approval is stale
+        await admin.agent.put(`/api/v1/tasks/${project._id}/${b._id}`).send({ priority: "high" });
+        const stale = await admin.agent.post(`${base}/inbox/${itemB._id}/approve`);
+        assert.equal(stale.status, 409);
+        assert.match(stale.body.message, /changed/);
+        inbox = (await admin.agent.get(`${base}/inbox`)).body.data.items;
+        assert.equal(inbox.find((i) => i._id === itemB._id).status, "stale");
+    });
+
+    test("reassigning needs an admin; the execute level only auto-posts reminders", async () => {
+        const admin = await createUser();
+        const member = await createUser();
+        const project = await createProject(admin.agent);
+        await addMember(admin.agent, project._id, member.email);
+        const base = `/api/v1/ambient/${project._id}`;
+
+        // The member owns a duty but still cannot approve a reassignment
+        const { AiDuty } = await import("../src/models/aiDuty.model.js");
+        const duty = (await admin.agent.post(`${base}/duties`).send({ type: "unassigned_urgent", quietStart: 0, quietEnd: 0 })).body.data;
+        await AiDuty.updateOne({ _id: duty._id }, { $set: { owner: member.id } });
+        await member.agent.post(`${base}/duties/${duty._id}/activate`);
+        await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Hot fix", priority: "critical" });
+        await admin.agent.post(`${base}/run`);
+        const item = (await admin.agent.get(`${base}/inbox?status=open`)).body.data.items[0];
+        assert.equal(item.action.kind, "reassign");
+        assert.equal((await member.agent.post(`${base}/inbox/${item._id}/approve`)).status, 403);
+        const done = await admin.agent.post(`${base}/inbox/${item._id}/approve`);
+        assert.equal(done.status, 200);
+
+        // Execute level: reminder comments go out under the standing grant
+        const stale = (await admin.agent.post(`${base}/duties`).send({ type: "stale_tasks", level: "execute", quietStart: 0, quietEnd: 0 })).body.data;
+        await admin.agent.post(`${base}/duties/${stale._id}/activate`);
+        const t = (await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Slow" })).body.data;
+        await admin.agent.put(`/api/v1/tasks/${project._id}/${t._id}`).send({ status: "review" });
+        await backdate(t._id, 5);
+        await admin.agent.post(`${base}/run`);
+        const auto = (await admin.agent.get(`${base}/inbox`)).body.data.items.find((i) => i.dutyType === "stale_tasks");
+        assert.equal(auto.status, "executed");
+        assert.equal(auto.autoExecuted, true);
+    });
+
+    test("urgent alerts wait for quiet hours to end; the daily brief is written once", async () => {
+        const { setLLMStub } = await import("../src/services/llm.service.js");
+        setLLMStub(() => ({ brief: "Quiet day. Two tasks need a decision." }));
+        try {
+            const admin = await createUser();
+            const project = await createProject(admin.agent);
+            const base = `/api/v1/ambient/${project._id}`;
+            const h = new Date().getUTCHours();
+
+            // Quiet hours cover "now" (UTC offset 0): an overdue task is urgent but nobody is pinged
+            const risk = (await admin.agent.post(`${base}/duties`).send({ type: "deadline_risk", utcOffsetMinutes: 0, quietStart: h, quietEnd: (h + 2) % 24 })).body.data;
+            await admin.agent.post(`${base}/duties/${risk._id}/activate`);
+            await admin.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Late", dueDate: new Date(Date.now() - 2 * 864e5).toISOString() });
+            await admin.agent.post(`${base}/run`);
+            const urgent = (await admin.agent.get(`${base}/inbox`)).body.data.items.find((i) => i.dutyType === "deadline_risk");
+            assert.equal(urgent.severity, "urgent");
+            assert.equal(urgent.notifiedAt, null);
+            assert.equal(urgent.action.kind, "set_due_date");
+
+            const brief = (await admin.agent.post(`${base}/duties`).send({ type: "daily_brief", quietStart: 0, quietEnd: 0 })).body.data;
+            await admin.agent.post(`${base}/duties/${brief._id}/activate`);
+            await admin.agent.post(`${base}/run`);
+            await admin.agent.post(`${base}/run`);
+            const items = (await admin.agent.get(`${base}/inbox`)).body.data.items.filter((i) => i.dutyType === "daily_brief");
+            assert.equal(items.length, 1);
+            assert.match(items[0].summary, /Quiet day/);
+            assert.ok(items[0].notifiedAt);
+
+            const rated = await admin.agent.post(`${base}/inbox/${items[0]._id}/feedback`).send({ value: "useful" });
+            assert.equal(rated.status, 200);
+            const inbox = (await admin.agent.get(`${base}/inbox`)).body.data;
+            assert.equal(inbox.alertPrecision, 100);
+        } finally {
+            setLLMStub(null);
+        }
+    });
+});

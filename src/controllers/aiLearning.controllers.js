@@ -10,6 +10,8 @@ import { runDream, runGate, approveCandidate, GATE_RULES } from "../services/lea
 import { isLLMEnabled } from "../services/llm.service.js";
 import { logActivity } from "../utils/activity-logger.js";
 import logger from "../utils/logger.js";
+import { AiDuty } from "../models/aiDuty.model.js";
+import { runProjectDuties } from "../services/ambient.service.js";
 
 const loadCandidate = async (req) => {
     const c = await AiLessonCandidate.findOne({ _id: req.params.candidateId, project: req.params.projectId });
@@ -136,5 +138,19 @@ export const cronTick = asyncHandler(async (req, res) => {
             results.push({ projectId, error: err.message.slice(0, 120) });
         }
     }
-    return res.status(200).json(new ApiResponse(200, "Tick finished", { projectsWithFeedback: projects.length, results, ms: Date.now() - started }));
+    // Ambient duties: only projects with a duty switched on
+    const ambient = [];
+    const dutyProjects = await AiDuty.distinct("project", { enabled: true });
+    for (const projectId of dutyProjects) {
+        if (Date.now() - started > BUDGET_MS) break;
+        try {
+            ambient.push({ projectId, duties: await runProjectDuties(projectId) });
+        } catch (err) {
+            logger.error(`Duties failed for ${projectId}: ${err.message}`);
+            ambient.push({ projectId, error: err.message.slice(0, 120) });
+        }
+    }
+    return res.status(200).json(
+        new ApiResponse(200, "Tick finished", { projectsWithFeedback: projects.length, results, ambient, ms: Date.now() - started })
+    );
 });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { LayoutGrid, KanbanSquare, List, CalendarDays, BarChart3, Users, StickyNote, Activity, Brain } from "lucide-react";
+import { LayoutGrid, KanbanSquare, List, CalendarDays, BarChart3, Users, StickyNote, Activity, Brain, Inbox } from "lucide-react";
 
 const TABS = [
     { href: "", label: "Overview", icon: LayoutGrid },
@@ -10,6 +10,7 @@ const TABS = [
     { href: "/list", label: "List", icon: List },
     { href: "/calendar", label: "Calendar", icon: CalendarDays },
     { href: "/reports", label: "Reports", icon: BarChart3 },
+    { href: "/ai-inbox", label: "AI Inbox", icon: Inbox },
     { href: "/ai-learning", label: "AI Learning", icon: Brain },
     { href: "/team", label: "Team", icon: Users },
     { href: "/notes", label: "Notes", icon: StickyNote },

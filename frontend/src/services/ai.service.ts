@@ -140,3 +140,57 @@ export const rejectCandidate = (projectId: string, id: string) => api.post(`${le
 export const editMemory = (projectId: string, body: { action: "add" | "update" | "remove"; text?: string; index?: number }) =>
     api.post(`${learn(projectId)}/memory`, body);
 export const rollbackMemory = (projectId: string, version: number) => api.post(`${learn(projectId)}/memory/rollback/${version}`);
+
+// ─── Ambient worker: standing duties & AI Inbox ─────────────────────────────
+
+export type DutyType = "stale_tasks" | "deadline_risk" | "unassigned_urgent" | "daily_brief";
+export type DutyLevel = "observe" | "prepare" | "execute";
+
+export interface Duty {
+    _id: string;
+    type: DutyType;
+    owner: UserLite;
+    level: DutyLevel;
+    config: { staleDays: number; riskDays: number; quietStart: number; quietEnd: number; utcOffsetMinutes: number };
+    version: number;
+    readBack: string;
+    enabled: boolean;
+    pausedUntil: string | null;
+    lastRunAt: string | null;
+}
+
+export interface InboxItem {
+    _id: string;
+    dutyType: DutyType;
+    task?: { _id: string; title: string; number?: number; status: string } | null;
+    severity: "urgent" | "routine";
+    title: string;
+    summary?: string;
+    action: { kind: "none" | "nudge_comment" | "reassign" | "set_due_date"; preview?: string };
+    status: "open" | "executing" | "executed" | "dismissed" | "stale" | "info";
+    autoExecuted: boolean;
+    receipt?: string | null;
+    notifiedAt: string | null;
+    feedback: "useful" | "noise" | null;
+    decidedBy?: UserLite | null;
+    createdAt: string;
+}
+
+const amb = (projectId: string) => `/ambient/${projectId}`;
+
+export const listDuties = (projectId: string) => api.get<{ data: { duties: Duty[] } }>(`${amb(projectId)}/duties`);
+export const saveDuty = (projectId: string, body: Partial<Duty["config"]> & { type: DutyType; level?: DutyLevel }) =>
+    api.post<{ data: Duty }>(`${amb(projectId)}/duties`, body);
+export const activateDuty = (projectId: string, dutyId: string) => api.post(`${amb(projectId)}/duties/${dutyId}/activate`);
+export const pauseDuty = (projectId: string, dutyId: string, body: { hours?: number; off?: boolean }) =>
+    api.post(`${amb(projectId)}/duties/${dutyId}/pause`, body);
+export const runDutiesNow = (projectId: string) => api.post(`${amb(projectId)}/run`);
+
+export const listInbox = (projectId: string, status?: "open") =>
+    api.get<{ data: { items: InboxItem[]; alertPrecision: number | null; ratedAlerts: number } }>(`${amb(projectId)}/inbox`, {
+        params: status ? { status } : {},
+    });
+export const approveInboxItem = (projectId: string, itemId: string) => api.post(`${amb(projectId)}/inbox/${itemId}/approve`);
+export const dismissInboxItem = (projectId: string, itemId: string) => api.post(`${amb(projectId)}/inbox/${itemId}/dismiss`);
+export const rateInboxItem = (projectId: string, itemId: string, value: "useful" | "noise" | null) =>
+    api.post(`${amb(projectId)}/inbox/${itemId}/feedback`, { value });
