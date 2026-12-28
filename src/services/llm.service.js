@@ -4,7 +4,7 @@ import { AiCallLog } from "../models/aiCallLog.model.js";
 /**
  * One gateway for every model call that must return JSON.
  *
- * Providers are tried in order (LLM_PROVIDERS, default "gemini,groq,openrouter"); one that is
+ * Providers are tried in order (LLM_PROVIDERS, default "groq,gemini,openrouter"); one that is
  * not configured is skipped. Each provider may list several models (comma-separated, e.g.
  * GEMINI_MODEL="gemini-flash-lite-latest,gemini-flash-latest"); a failing model (rate limit, overload,
  * retired model, bad JSON) falls back to the next model, then to the next provider. All three speak the OpenAI-compatible chat API, so switching is only configuration.
@@ -21,7 +21,8 @@ const PROVIDERS = {
     groq: {
         key: () => process.env.GROQ_API_KEY,
         url: "https://api.groq.com/openai/v1/chat/completions",
-        model: () => process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        // Free-plan production models (Llama 3.3 70B moved to Enterprise)
+        model: () => process.env.GROQ_MODEL || "openai/gpt-oss-120b,openai/gpt-oss-20b",
     },
     openrouter: {
         key: () => process.env.OPENROUTER_API_KEY,
@@ -38,7 +39,7 @@ export const setLLMStub = (fn) => {
 };
 
 const providerOrder = () =>
-    (process.env.LLM_PROVIDERS || "gemini,groq,openrouter")
+    (process.env.LLM_PROVIDERS || "groq,gemini,openrouter")
         .split(",")
         .map((p) => p.trim().toLowerCase())
         .filter((p) => PROVIDERS[p]);
