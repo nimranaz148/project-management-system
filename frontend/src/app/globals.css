@@ -141,3 +141,22 @@ h1, h2 {
 .tabular-nums {
   font-feature-settings: "tnum" 1;
 }
+
+/* ── Landing motion (disabled for reduced-motion users) ── */
+@keyframes pc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes pc-aurora { 0% { transform: translate(-10%, -5%) rotate(0deg) scale(1); } 50% { transform: translate(8%, 6%) rotate(12deg) scale(1.15); } 100% { transform: translate(-10%, -5%) rotate(0deg) scale(1); } }
+@keyframes pc-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes pc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pc-beam { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+@keyframes pc-progress { from { width: 0%; } to { width: 100%; } }
+@keyframes pc-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(129, 140, 248, 0.45); } 100% { box-shadow: 0 0 0 10px rgba(129, 140, 248, 0); } }
+.pc-float { animation: pc-float 6s ease-in-out infinite; }
+.pc-float-slow { animation: pc-float 8s ease-in-out infinite; animation-delay: -2s; }
+.pc-aurora { animation: pc-aurora 18s ease-in-out infinite; }
+.pc-marquee { animation: pc-marquee 32s linear infinite; }
+.pc-rise { animation: pc-rise 0.45s ease-out both; }
+.pc-beam { animation: pc-beam 3.2s ease-in-out infinite; }
+.pc-pulse-ring { animation: pc-pulse-ring 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pc-float, .pc-float-slow, .pc-aurora, .pc-marquee, .pc-rise, .pc-beam, .pc-pulse-ring { animation: none !important; }
+}

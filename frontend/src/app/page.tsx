@@ -1,45 +1,30 @@
 import Link from "next/link";
-import {
-    ArrowRight, Bot, Brain, CalendarDays, Check, ChevronRight, GitBranch, Inbox, KanbanSquare, KeyRound, LineChart,
-    Lock, Plug, Radar, ShieldCheck, Sparkles, Users, Zap,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronRight, GitBranch, KeyRound, Lock, Radar, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { Logo } from "@/components/landing/Logo";
-import { ProductMock } from "@/components/landing/ProductMock";
 import { LandingNav } from "@/components/landing/LandingNav";
+import { HeroVisual } from "@/components/landing/HeroVisual";
+import { Bento } from "@/components/landing/Bento";
+import { AIDemo } from "@/components/landing/AIDemo";
+import { Architecture } from "@/components/landing/Architecture";
 
 const GITHUB = "https://github.com/nimranaz148/project-management-system";
 
-const FEATURES = [
-    { icon: KanbanSquare, title: "Board, List & Calendar", text: "Drag work across columns, sort it in a table, or reschedule it on a calendar. Positions persist and sync live." },
-    { icon: GitBranch, title: "Issue keys & dependencies", text: "Every task gets a key like WEB-12. Blocked work can't be closed until what it depends on is done." },
-    { icon: Users, title: "Real collaboration", text: "Comments with @mentions and reactions, typing indicators, presence and notifications that reach the right person." },
-    { icon: LineChart, title: "Reports that answer questions", text: "Burndown, velocity, cycle time and workload per person, with an accessible table view for every chart." },
-    { icon: ShieldCheck, title: "Roles & permissions", text: "Admins, project admins and members with fine-grained rights. Every request is checked inside its project." },
-    { icon: Plug, title: "Works with Claude & Cursor", text: "A built-in MCP server lets AI assistants read and update your projects with your exact permissions." },
+const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "Node.js", "Express 5", "MongoDB Atlas", "Zod", "Groq", "Gemini", "Model Context Protocol", "Backblaze B2", "Vercel", "GitHub Actions"];
+
+// Real numbers from this codebase, not marketing
+const STATS = [
+    { value: "39", label: "integration tests on every PR" },
+    { value: "11", label: "MCP tools for Claude and Cursor" },
+    { value: "10 min", label: "between ambient AI checks" },
+    { value: "2,000", label: "simulations per delivery forecast" },
 ];
 
-const AI = [
-    {
-        icon: Bot,
-        tag: "AI Teammate",
-        title: "Plans you can edit before anything changes",
-        text: "Ask for a breakdown and get subtasks and acceptance criteria as a proposal. Apply it, edit it, or reject it with a reason.",
-        points: ["Nothing changes until you apply", "Your edits become feedback"],
-    },
-    {
-        icon: Brain,
-        tag: "Self-improving",
-        title: "It learns, but only behind a gate",
-        text: "Repeated feedback turns into candidate lessons. Each needs evidence from two tasks, a policy check and a regression test, then an admin's approval.",
-        points: ["Versioned memory with rollback", "The AI never approves itself"],
-    },
-    {
-        icon: Inbox,
-        tag: "Ambient worker",
-        title: "Finds work nobody assigned",
-        text: "Standing duties watch for stale tasks, deadline risk and unowned urgent work every 10 minutes, then ask before acting.",
-        points: ["Approvals bound to what you saw", "Quiet hours respected"],
-    },
+const LOOP = [
+    ["Feedback", "You apply, edit or reject a plan"],
+    ["Dream", "Every 10 min it looks for patterns"],
+    ["Gate", "Evidence, policy and regression checks"],
+    ["Approve", "An admin decides, never the AI"],
+    ["Memory", "Versioned, with one-click rollback"],
 ];
 
 const ENGINEERING = [
@@ -51,128 +36,129 @@ const ENGINEERING = [
     { icon: Check, label: "Integration tests and CI on every pull request" },
 ];
 
+const FAQ = [
+    ["Can the AI change my project on its own?", "No. The AI Teammate only proposes. Ambient duties prepare suggestions and wait in the AI Inbox. Your approval is tied to exactly the version you saw, so if the task changed in between, the action is refused."],
+    ["How does it get better over time?", "Your edits and rejections become feedback. A periodic review turns repeated patterns into candidate lessons, which must pass evidence, policy and regression checks and then be approved by an admin. Every memory version can be rolled back."],
+    ["How are delivery dates forecast?", "ProjectCamp replays your team's real weekly throughput 2,000 times (Monte Carlo) to give 50%, 85% and 95% finish dates and the chance of hitting a target date."],
+    ["Which AI models does it use?", "Groq-hosted open models first, with Gemini as a fallback. If one provider is busy the next is tried automatically, and every call is logged with its latency."],
+    ["Can I use it from Claude or Cursor?", "Yes. Create a personal token in Settings and add the MCP server URL. The assistant gets the same permissions you have, nothing more."],
+];
+
 export default function LandingPage() {
     return (
-        <div className="min-h-screen bg-[#08090a] text-zinc-100 antialiased selection:bg-indigo-500/30">
+        <div className="min-h-screen overflow-x-hidden bg-[#07080a] text-zinc-100 antialiased selection:bg-indigo-500/30">
             <LandingNav github={GITHUB} />
 
             {/* ── Hero ── */}
-            <section className="relative overflow-hidden pt-36 sm:pt-44">
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent,#08090a_85%),linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:auto,64px_64px,64px_64px]" />
+            <section className="relative pt-36 sm:pt-44">
+                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                    <div className="pc-aurora absolute left-1/2 top-[-10%] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[conic-gradient(from_180deg_at_50%_50%,rgba(99,102,241,0.35),rgba(168,85,247,0.25),rgba(56,189,248,0.2),rgba(99,102,241,0.35))] opacity-60 blur-[110px]" />
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+                </div>
+
                 <div className="relative mx-auto max-w-6xl px-6 text-center">
                     <Link
                         href="#ai"
-                        className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] py-1 pl-1 pr-3 text-xs text-zinc-300 transition hover:border-white/20"
+                        className="pc-rise mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-3 text-xs text-zinc-300 backdrop-blur transition hover:border-white/25"
                     >
-                        <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 font-medium text-indigo-300">New</span>
+                        <span className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-2 py-0.5 font-medium text-white">New</span>
                         An AI teammate that learns how your team works
                         <ChevronRight className="h-3.5 w-3.5 text-zinc-500" />
                     </Link>
-                    <h1 className="mx-auto mt-8 max-w-4xl text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-7xl">
-                        Plan, track and ship work.
-                        <span className="block bg-gradient-to-r from-zinc-400 via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
-                            With AI that asks first.
-                        </span>
+                    <h1 className="pc-rise mx-auto mt-8 max-w-5xl text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-7xl lg:text-[84px]" style={{ animationDelay: "0.08s" }}>
+                        Plan, track and ship work.{" "}
+                        <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-sky-300 bg-clip-text text-transparent">With AI that asks first.</span>
                     </h1>
-                    <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-zinc-400">
-                        ProjectCamp brings boards, reports and delivery forecasts together with an AI teammate that proposes plans,
-                        learns from your edits and never acts without your approval.
+                    <p className="pc-rise mx-auto mt-7 max-w-2xl text-pretty text-lg leading-relaxed text-zinc-400 sm:text-xl" style={{ animationDelay: "0.16s" }}>
+                        Boards, reports and delivery forecasts, with an AI teammate that proposes plans, learns from your edits and never acts without your approval.
                     </p>
-                    <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <div className="pc-rise mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "0.24s" }}>
                         <Link
                             href="/auth?mode=signup"
-                            className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+                            className="group inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-zinc-950 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_8px_30px_rgba(99,102,241,0.35)] transition hover:bg-zinc-100"
                         >
-                            Start for free <ArrowRight className="h-4 w-4" />
+                            Start for free <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                         </Link>
                         <a
                             href={GITHUB}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-5 text-sm font-medium text-zinc-200 transition hover:bg-white/[0.07]"
+                            className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-6 text-sm font-medium text-zinc-200 backdrop-blur transition hover:bg-white/[0.08]"
                         >
                             <GitBranch className="h-4 w-4" /> View the source
                         </a>
                     </div>
-                    <p className="mt-4 text-xs text-zinc-500">Free to use · No credit card · Open source</p>
+                    <p className="mt-5 text-xs text-zinc-500">Free to use · No credit card · Open source</p>
                 </div>
 
-                <div className="relative mt-20 px-6 pb-24">
-                    <ProductMock />
-                </div>
-            </section>
-
-            {/* ── Built with ── */}
-            <section className="border-y border-white/[0.06] py-10">
-                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-4 px-6 text-sm text-zinc-500">
-                    <span className="text-xs uppercase tracking-widest text-zinc-600">Built with</span>
-                    {["Next.js 16", "React 19", "Node.js & Express 5", "MongoDB", "Groq & Gemini", "Model Context Protocol", "Vercel"].map((t) => (
-                        <span key={t} className="font-medium text-zinc-400">{t}</span>
-                    ))}
+                <div className="relative mt-20 px-6 pb-28">
+                    <HeroVisual />
                 </div>
             </section>
 
-            {/* ── Features ── */}
-            <section id="features" className="mx-auto max-w-6xl px-6 py-28">
-                <SectionHeading eyebrow="Product" title="Everything a team needs to ship" text="The fundamentals done properly, so the AI has something solid to stand on." />
-                <div className="mt-16 grid gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
-                    {FEATURES.map((f) => (
-                        <div key={f.title} className="bg-[#0b0c0f] p-7 transition hover:bg-[#0e0f13]">
-                            <f.icon className="h-5 w-5 text-indigo-400" />
-                            <h3 className="mt-5 text-[15px] font-semibold text-white">{f.title}</h3>
-                            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{f.text}</p>
+            {/* ── Stack marquee ── */}
+            <section className="relative border-y border-white/[0.06] bg-white/[0.01] py-7" aria-label="Built with">
+                <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+                    <div className="pc-marquee flex w-max gap-12 pr-12">
+                        {[...STACK, ...STACK].map((t, i) => (
+                            <span key={i} className="whitespace-nowrap text-sm font-medium text-zinc-500" aria-hidden={i >= STACK.length}>
+                                {t}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── Stats ── */}
+            <section className="mx-auto max-w-6xl px-6 py-20">
+                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.07] lg:grid-cols-4">
+                    {STATS.map((s) => (
+                        <div key={s.label} className="bg-[#09090c] px-6 py-8">
+                            <div className="bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-4xl font-semibold tracking-tight text-transparent sm:text-5xl">{s.value}</div>
+                            <div className="mt-2 text-sm text-zinc-500">{s.label}</div>
                         </div>
                     ))}
                 </div>
             </section>
 
+            {/* ── Features (bento) ── */}
+            <section id="features" className="mx-auto max-w-6xl px-6 pb-28 pt-8">
+                <SectionHeading eyebrow="Product" title="Everything a team needs to ship" text="The fundamentals done properly, so the AI has something solid to stand on." />
+                <div className="mt-14">
+                    <Bento />
+                </div>
+            </section>
+
             {/* ── AI ── */}
             <section id="ai" className="relative border-t border-white/[0.06] py-28">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.12),transparent_70%)]" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.16),transparent_70%)]" aria-hidden="true" />
                 <div className="relative mx-auto max-w-6xl px-6">
                     <SectionHeading
                         eyebrow="AI-native"
                         title="An AI teammate you can actually trust"
                         text="Most AI features act first and apologise later. ProjectCamp's AI proposes, learns behind a tested gate, and asks before it acts."
                     />
-                    <div className="mt-16 grid gap-5 lg:grid-cols-3">
-                        {AI.map((a) => (
-                            <div key={a.tag} className="flex flex-col rounded-xl border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-transparent p-7">
-                                <div className="flex items-center gap-2 text-xs font-medium text-indigo-300">
-                                    <a.icon className="h-4 w-4" /> {a.tag}
-                                </div>
-                                <h3 className="mt-5 text-lg font-semibold leading-snug text-white">{a.title}</h3>
-                                <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">{a.text}</p>
-                                <ul className="mt-6 space-y-2 border-t border-white/[0.06] pt-5">
-                                    {a.points.map((p) => (
-                                        <li key={p} className="flex items-center gap-2 text-sm text-zinc-300">
-                                            <Check className="h-4 w-4 text-indigo-400" /> {p}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
+                    <div className="mt-16">
+                        <AIDemo />
                     </div>
 
-                    {/* the loop */}
-                    <div className="mt-6 rounded-xl border border-white/[0.07] bg-[#0b0c0f] p-6 sm:p-8">
-                        <div className="text-xs font-medium uppercase tracking-widest text-zinc-500">How the AI improves</div>
-                        <ol className="mt-5 grid gap-4 sm:grid-cols-5">
-                            {[
-                                ["Feedback", "You apply, edit or reject a plan"],
-                                ["Dream", "Every 10 min it looks for patterns"],
-                                ["Gate", "Evidence, policy and regression checks"],
-                                ["Approve", "An admin decides, never the AI"],
-                                ["Memory", "Versioned, with one-click rollback"],
-                            ].map(([t, d], i) => (
-                                <li key={t} className="relative">
-                                    <div className="flex items-center gap-2">
-                                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-indigo-400/30 bg-indigo-500/10 text-[11px] font-semibold text-indigo-300">
-                                            {i + 1}
-                                        </span>
-                                        <span className="text-sm font-semibold text-white">{t}</span>
-                                    </div>
-                                    <p className="mt-2 text-xs leading-relaxed text-zinc-500">{d}</p>
+                    {/* the improvement loop */}
+                    <div className="mt-16 rounded-2xl border border-white/[0.07] bg-[#0a0b0e] p-6 sm:p-8">
+                        <div className="flex items-center justify-between">
+                            <div className="text-xs font-medium uppercase tracking-widest text-zinc-500">How the AI improves</div>
+                            <div className="text-xs text-zinc-600">Runs on a 10-minute tick</div>
+                        </div>
+                        <ol className="relative mt-8 grid gap-6 sm:grid-cols-5">
+                            <div className="pointer-events-none absolute left-[10%] right-[10%] top-4 hidden h-px overflow-hidden bg-white/10 sm:block" aria-hidden="true">
+                                <div className="pc-beam h-px w-1/4 bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
+                            </div>
+                            {LOOP.map(([t, d], i) => (
+                                <li key={t} className="relative text-center">
+                                    <span className="relative mx-auto flex h-8 w-8 items-center justify-center rounded-full border border-indigo-400/40 bg-[#111325] text-xs font-semibold text-indigo-200 shadow-[0_0_20px_rgba(99,102,241,0.35)]">
+                                        {i + 1}
+                                    </span>
+                                    <div className="mt-3 text-sm font-semibold text-white">{t}</div>
+                                    <p className="mx-auto mt-1 max-w-[180px] text-xs leading-relaxed text-zinc-500">{d}</p>
                                 </li>
                             ))}
                         </ol>
@@ -180,7 +166,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            {/* ── Views ── */}
+            {/* ── Forecasting ── */}
             <section className="border-t border-white/[0.06] py-28">
                 <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-2">
                     <div>
@@ -188,7 +174,7 @@ export default function LandingPage() {
                         <ul className="mt-8 space-y-3 text-sm text-zinc-300">
                             {["50%, 85% and 95% finish dates", "Chance of hitting any target date", "Estimates that learn each person's pace"].map((p) => (
                                 <li key={p} className="flex items-center gap-2.5">
-                                    <Check className="h-4 w-4 text-indigo-400" /> {p}
+                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/15"><Check className="h-3 w-3 text-indigo-300" /></span> {p}
                                 </li>
                             ))}
                         </ul>
@@ -200,11 +186,14 @@ export default function LandingPage() {
             {/* ── Engineering ── */}
             <section id="engineering" className="border-t border-white/[0.06] py-28">
                 <div className="mx-auto max-w-6xl px-6">
-                    <SectionHeading eyebrow="Engineering" title="Built like production software" text="Secure by default, tested on every change, and honest about what the AI did." />
-                    <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <SectionHeading eyebrow="Engineering" title="Built like production software" text="Serverless API, managed data and storage, and an AI layer with fallbacks. Secure by default and tested on every change." />
+                    <div className="mt-14">
+                        <Architecture />
+                    </div>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {ENGINEERING.map((e) => (
-                            <div key={e.label} className="flex items-start gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-                                <e.icon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+                            <div key={e.label} className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                                <e.icon className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
                                 <span className="text-sm text-zinc-300">{e.label}</span>
                             </div>
                         ))}
@@ -212,16 +201,37 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            {/* ── CTA ── */}
+            {/* ── FAQ ── */}
             <section className="border-t border-white/[0.06] py-28">
-                <div className="mx-auto max-w-3xl px-6 text-center">
-                    <h2 className="text-balance text-4xl font-semibold tracking-tight text-white sm:text-5xl">Give your team a calmer way to ship.</h2>
-                    <p className="mt-5 text-lg text-zinc-400">Create a project in seconds. Invite your team when you&apos;re ready.</p>
+                <div className="mx-auto max-w-3xl px-6">
+                    <SectionHeading eyebrow="FAQ" title="Questions, answered" text="How the AI behaves, and how the rest of the product works." />
+                    <div className="mt-12 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-white/[0.015]">
+                        {FAQ.map(([q, a]) => (
+                            <details key={q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-white">
+                                    {q}
+                                    <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500 transition group-open:rotate-180" />
+                                </summary>
+                                <p className="mt-3 text-sm leading-relaxed text-zinc-400">{a}</p>
+                            </details>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── CTA ── */}
+            <section className="relative overflow-hidden border-t border-white/[0.06] py-32">
+                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                    <div className="pc-aurora absolute left-1/2 top-1/2 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[conic-gradient(from_90deg,rgba(99,102,241,0.35),rgba(168,85,247,0.25),rgba(56,189,248,0.2),rgba(99,102,241,0.35))] opacity-50 blur-[120px]" />
+                </div>
+                <div className="relative mx-auto max-w-3xl px-6 text-center">
+                    <h2 className="text-balance text-4xl font-semibold tracking-[-0.03em] text-white sm:text-6xl">Give your team a calmer way to ship.</h2>
+                    <p className="mt-6 text-lg text-zinc-400">Create a project in seconds. Invite your team when you&apos;re ready.</p>
                     <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                        <Link href="/auth?mode=signup" className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200">
-                            Get started <ArrowRight className="h-4 w-4" />
+                        <Link href="/auth?mode=signup" className="group inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-zinc-950 shadow-[0_8px_30px_rgba(99,102,241,0.35)] transition hover:bg-zinc-100">
+                            Get started <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                         </Link>
-                        <Link href="/auth" className="inline-flex h-11 items-center rounded-lg px-5 text-sm font-medium text-zinc-300 transition hover:text-white">
+                        <Link href="/auth" className="inline-flex h-12 items-center rounded-xl px-6 text-sm font-medium text-zinc-300 transition hover:text-white">
                             Sign in
                         </Link>
                     </div>
@@ -230,15 +240,30 @@ export default function LandingPage() {
 
             {/* ── Footer ── */}
             <footer className="border-t border-white/[0.06]">
-                <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
-                    <Logo dark />
-                    <div className="flex flex-wrap gap-6 text-sm text-zinc-500">
-                        <a href="#features" className="hover:text-zinc-300">Features</a>
-                        <a href="#ai" className="hover:text-zinc-300">AI</a>
-                        <a href="#engineering" className="hover:text-zinc-300">Engineering</a>
-                        <a href={GITHUB} target="_blank" rel="noreferrer" className="hover:text-zinc-300">GitHub</a>
+                <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-[1.5fr_1fr_1fr]">
+                    <div>
+                        <Logo dark />
+                        <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-500">AI-native project management. Open source, built with Next.js, Express and MongoDB.</p>
                     </div>
-                    <p className="text-xs text-zinc-600">© {new Date().getFullYear()} ProjectCamp. Open source under MIT.</p>
+                    <div>
+                        <div className="text-xs font-medium uppercase tracking-widest text-zinc-600">Product</div>
+                        <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
+                            <li><a href="#features" className="hover:text-white">Features</a></li>
+                            <li><a href="#ai" className="hover:text-white">AI teammate</a></li>
+                            <li><a href="#engineering" className="hover:text-white">Engineering</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div className="text-xs font-medium uppercase tracking-widest text-zinc-600">Get started</div>
+                        <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
+                            <li><Link href="/auth?mode=signup" className="hover:text-white">Create an account</Link></li>
+                            <li><Link href="/auth" className="hover:text-white">Sign in</Link></li>
+                            <li><a href={GITHUB} target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div className="border-t border-white/[0.06]">
+                    <p className="mx-auto max-w-6xl px-6 py-6 text-xs text-zinc-600">© {new Date().getFullYear()} ProjectCamp. Open source under MIT.</p>
                 </div>
             </footer>
         </div>
@@ -262,7 +287,7 @@ function ForecastCard() {
     const bars = [4, 9, 18, 26, 21, 13, 6, 3];
     const max = Math.max(...bars);
     return (
-        <div className="rounded-xl border border-white/10 bg-[#0d0e12] p-6 shadow-2xl shadow-black/40">
+        <div className="rounded-xl border border-white/10 bg-[#0d0e12] p-6 shadow-[0_30px_80px_-20px_rgba(79,70,229,0.35)]">
             <div className="flex items-center justify-between">
                 <div>
                     <div className="text-sm font-semibold text-white">When will Website Redesign be done?</div>
