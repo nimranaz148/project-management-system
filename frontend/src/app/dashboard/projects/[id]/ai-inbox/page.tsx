@@ -194,7 +194,7 @@ export default function AIInboxPage() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 className="flex items-center gap-2 font-syne text-2xl font-extrabold text-slate-900">
+                    <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-900">
                         <Inbox className="h-6 w-6 text-violet-600" /> AI Inbox
                     </h2>
                     <p className="mt-1 max-w-2xl text-sm text-slate-500">

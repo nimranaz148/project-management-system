@@ -10,7 +10,7 @@ export function StatTile({ label, value, hint, icon: Icon, tone = "default" }: {
             <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
                 <Icon className={`h-4 w-4 ${tone === "default" ? "text-slate-400" : toneClass}`} /> {label}
             </div>
-            <div className={`text-3xl font-extrabold tabular-nums ${toneClass}`}>{value}</div>
+            <div className={`text-3xl font-semibold tabular-nums ${toneClass}`}>{value}</div>
             {hint && <p className="mt-1 text-xs font-medium text-slate-400">{hint}</p>}
         </div>
     );

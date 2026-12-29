@@ -75,7 +75,7 @@ export default function ReportsPage() {
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-syne text-2xl font-extrabold text-slate-900">Project insights</h2>
+                <h2 className="text-xl font-semibold text-slate-900">Project insights</h2>
                 {/* Single time-range control above all charts */}
                 <div className="flex rounded-xl border border-slate-200 bg-white p-1" role="group" aria-label="Time range">
                     {[14, 30, 90].map((d) => (

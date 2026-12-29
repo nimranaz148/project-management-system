@@ -51,7 +51,7 @@ export function EstimateCard({
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-700">
                         <Brain className="h-3.5 w-3.5" /> AI estimate
                     </div>
-                    <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
                         {estimate.days} <span className="text-sm font-semibold text-slate-500">days</span>
                     </div>
                 </div>

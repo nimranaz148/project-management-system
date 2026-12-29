@@ -131,7 +131,7 @@ export default function SettingsPage() {
         <div className="max-w-5xl mx-auto pb-16">
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne">Settings</h1>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Settings</h1>
                 <p className="text-slate-500 font-medium mt-1">Manage your account profile, security credentials, and preferences.</p>
             </div>
 
@@ -141,9 +141,9 @@ export default function SettingsPage() {
                 <div className="space-y-1 md:col-span-1">
                     <button
                         onClick={() => setActiveTab("profile")}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors text-left ${
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md font-medium text-[13px] transition-colors text-left ${
                             activeTab === "profile" 
-                                ? "bg-slate-900 text-white shadow-sm" 
+                                ? "bg-slate-100 text-slate-900" 
                                 : "text-slate-600 hover:bg-slate-100"
                         }`}
                     >
@@ -152,9 +152,9 @@ export default function SettingsPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab("security")}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors text-left ${
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md font-medium text-[13px] transition-colors text-left ${
                             activeTab === "security" 
-                                ? "bg-slate-900 text-white shadow-sm" 
+                                ? "bg-slate-100 text-slate-900" 
                                 : "text-slate-600 hover:bg-slate-100"
                         }`}
                     >
@@ -163,9 +163,9 @@ export default function SettingsPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab("notifications")}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors text-left ${
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md font-medium text-[13px] transition-colors text-left ${
                             activeTab === "notifications" 
-                                ? "bg-slate-900 text-white shadow-sm" 
+                                ? "bg-slate-100 text-slate-900" 
                                 : "text-slate-600 hover:bg-slate-100"
                         }`}
                     >
@@ -174,8 +174,8 @@ export default function SettingsPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab("mcp")}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors text-left ${
-                            activeTab === "mcp" ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md font-medium text-[13px] transition-colors text-left ${
+                            activeTab === "mcp" ? "bg-slate-100 text-slate-900" : "text-slate-600 hover:bg-slate-100"
                         }`}
                     >
                         <Plug className="w-4 h-4" />
@@ -183,14 +183,14 @@ export default function SettingsPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab("cloud")}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition-colors text-left ${
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md font-medium text-[13px] transition-colors text-left ${
                             activeTab === "cloud" 
-                                ? "bg-slate-900 text-white shadow-sm" 
+                                ? "bg-slate-100 text-slate-900" 
                                 : "text-slate-600 hover:bg-slate-100"
                         }`}
                     >
                         <Cloud className="w-4 h-4" />
-                        AWS & Cloud Infrastructure
+                        Storage
                     </button>
                 </div>
 
@@ -201,7 +201,7 @@ export default function SettingsPage() {
                         <div className="space-y-6">
                             {/* Profile Card */}
                             <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm">
-                                <h3 className="text-xl font-bold text-slate-900 font-syne mb-6">Profile Information</h3>
+                                <h3 className="text-lg font-semibold text-slate-900 mb-6">Profile Information</h3>
 
                                 {/* Avatar Upload Section */}
                                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-8 border-b border-slate-100">
@@ -210,10 +210,10 @@ export default function SettingsPage() {
                                             <img 
                                                 src={avatarPreview} 
                                                 alt="Avatar" 
-                                                className="w-24 h-24 rounded-3xl object-cover border-2 border-slate-200 shadow-md" 
+                                                className="w-24 h-24 rounded-xl object-cover border-2 border-slate-200 shadow-md" 
                                             />
                                         ) : (
-                                            <div className="w-24 h-24 rounded-3xl bg-[#113248] text-white flex items-center justify-center text-2xl font-bold shadow-md">
+                                            <div className="w-24 h-24 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-md">
                                                 {initials}
                                             </div>
                                         )}
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                                     <Key className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-bold text-slate-900 font-syne">Change Password</h3>
+                                    <h3 className="text-lg font-semibold text-slate-900">Change Password</h3>
                                     <p className="text-slate-500 text-sm">Ensure your workspace account is secured with a strong password.</p>
                                 </div>
                             </div>
@@ -415,7 +415,7 @@ export default function SettingsPage() {
                     {/* ── NOTIFICATIONS TAB ────────────────────────────── */}
                     {activeTab === "notifications" && (
                         <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm">
-                            <h3 className="text-xl font-bold text-slate-900 font-syne mb-2">Notification Preferences</h3>
+                            <h3 className="text-lg font-semibold text-slate-900 mb-2">Notification Preferences</h3>
                             <p className="text-slate-500 text-sm mb-6">Choose how and when you receive workspace updates.</p>
 
                             <div className="space-y-4 divide-y divide-slate-100">
@@ -468,18 +468,18 @@ export default function SettingsPage() {
                     {activeTab === "cloud" && (
                         <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-sm space-y-6">
                             <div>
-                                <h3 className="text-xl font-bold text-slate-900 font-syne mb-1">Cloud & Storage Architecture</h3>
-                                <p className="text-slate-500 text-sm">Active AWS and cloud configuration powering Project Camp.</p>
+                                <h3 className="text-lg font-semibold text-slate-900 mb-1">Cloud & Storage Architecture</h3>
+                                <p className="text-slate-500 text-sm">How files are stored and delivered.</p>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
                                     <div className="flex items-center gap-2 text-indigo-600 mb-2">
                                         <Cloud className="w-5 h-5" />
-                                        <h4 className="font-bold text-slate-900 text-sm">AWS S3 Private Storage</h4>
+                                        <h4 className="font-bold text-slate-900 text-sm">S3-compatible private storage</h4>
                                     </div>
                                     <p className="text-xs text-slate-500 leading-relaxed">
-                                        Zero-trust private bucket with direct streaming via Multer-S3. All files delivered securely via 24-hour pre-signed URLs.
+                                        Private bucket (Backblaze B2 through the S3 API), with presigned direct uploads. All files delivered securely via 24-hour pre-signed URLs.
                                     </p>
                                     <div className="mt-3 flex items-center gap-2">
                                         <span className="w-2 h-2 rounded-full bg-emerald-500"></span>

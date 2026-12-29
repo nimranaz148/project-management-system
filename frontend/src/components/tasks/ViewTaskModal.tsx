@@ -346,12 +346,12 @@ export function ViewTaskModal({
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
                                 onBlur={() => title.trim() && title !== task.title && save({ title: title.trim() })}
-                                className="w-full rounded-lg bg-transparent text-xl font-bold text-slate-900 outline-none ring-indigo-200 focus:ring-2 sm:text-2xl font-syne"
+                                className="w-full rounded-lg bg-transparent text-lg font-semibold text-slate-900 outline-none ring-indigo-200 focus:ring-2 sm:text-xl"
                                 maxLength={200}
                                 aria-label="Task title"
                             />
                         ) : (
-                            <h2 id="task-title" className="text-xl font-bold text-slate-900 sm:text-2xl font-syne">{task.title}</h2>
+                            <h2 id="task-title" className="text-lg font-semibold text-slate-900 sm:text-xl">{task.title}</h2>
                         )}
                     </div>
                     <button onClick={onClose} aria-label="Close" className="rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100">

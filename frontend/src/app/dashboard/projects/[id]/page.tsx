@@ -1,191 +1,216 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { getProjectDetails } from "@/services/project.service";
-import { ArrowLeft, Edit, Trash2, CheckSquare, Clock, Zap, Target, MoreHorizontal, Users, ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { AlertTriangle, ArrowRight, Bot, CalendarClock, CheckCircle2, CircleDot, ListChecks, Sparkles } from "lucide-react";
+import { useProject } from "@/hooks/useProject";
+import { useProjectTasks } from "@/hooks/useProjectTasks";
+import { TASK_STATUSES, isOverdue, userName } from "@/services/task.service";
+import { ActivityLog, describeActivity, getProjectActivity, isAiActivity, timeAgo } from "@/lib/activity";
+import { Initials, PriorityIcon } from "@/components/tasks/TaskBits";
 
-export default function ProjectOverviewPage() {
-    const router = useRouter();
-    const { id } = useParams();
-    const [project, setProject] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+const DAY = 864e5;
+const BAR_COLOR: Record<string, string> = { todo: "bg-slate-300", "in-progress": "bg-indigo-500", review: "bg-amber-400", done: "bg-emerald-500" };
 
-    useEffect(() => {
-        if (!id) return;
-        const fetchDetails = async () => {
-            try {
-                const res = await getProjectDetails(id as string);
-                setProject(res.data.data.project);
-            } catch (err) {
-                setError("Failed to load project details.");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchDetails();
-    }, [id]);
-
-    if (loading) {
-        return (
-            <div className="flex-1 flex items-center justify-center p-10 min-h-[50vh]">
-                <div className="w-8 h-8 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-            </div>
-        );
-    }
-
-    if (error || !project) {
-        return (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 font-bold mb-8">
-                {error || "Project not found"}
-            </div>
-        );
-    }
-
+function Stat({ label, value, icon: Icon, tone = "text-slate-900" }: { label: string; value: number | string; icon: React.ElementType; tone?: string }) {
     return (
-        <div className="relative max-w-5xl">
-            <button 
-                onClick={() => router.push('/dashboard/projects')} 
-                className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors mb-6"
-            >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Projects
-            </button>
-
-            {/* Header */}
-            <div className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center font-bold text-xl uppercase font-syne shadow-md">
-                            {project.name.charAt(0)}
-                        </div>
-                        <div>
-                            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 font-syne">{project.name}</h1>
-                            <div className="flex items-center gap-2 mt-1 text-sm font-medium text-slate-500">
-                                <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-bold bg-white text-slate-600 border-slate-200">{project.settings?.visibility || 'Team'}</Badge>
-                                <span>•</span>
-                                <span>Created {new Date(project.createdAt).toLocaleDateString()}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <p className="text-slate-600 font-medium text-base mt-4 max-w-2xl leading-relaxed">
-                        {project.description || "No description provided for this project."}
-                    </p>
-                </div>
-                
-                <div className="flex items-center gap-3 shrink-0">
-                    <button 
-                        onClick={() => router.push(`/dashboard/projects/${id}/team`)}
-                        className="flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 px-5 py-2.5 rounded-xl text-sm font-bold hover:border-slate-300 hover:bg-slate-50 transition-all shadow-sm"
-                    >
-                        <Users className="w-4 h-4" />
-                        Manage Team
-                    </button>
-                    <button 
-                        onClick={() => router.push(`/dashboard/projects/${id}/activity`)}
-                        className="flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 px-5 py-2.5 rounded-xl text-sm font-bold hover:border-slate-300 hover:bg-slate-50 transition-all shadow-sm"
-                    >
-                        Activity Logs
-                    </button>
-                    <button 
-                        onClick={() => router.push(`/dashboard/projects/${id}/notes`)}
-                        className="flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 px-5 py-2.5 rounded-xl text-sm font-bold hover:border-slate-300 hover:bg-slate-50 transition-all shadow-sm"
-                    >
-                        Notes
-                    </button>
-                    <button 
-                        onClick={() => router.push(`/dashboard/projects/${id}/board`)}
-                        className="flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition-all shadow-md"
-                    >
-                        Open Board
-                        <ArrowRight className="w-4 h-4" />
-                    </button>
-                </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+            <div className="flex items-center justify-between text-[13px] text-slate-500">
+                {label}
+                <Icon className="h-4 w-4 text-slate-400" />
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Stats / Overview */}
-                <div className="md:col-span-2 space-y-6">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
-                            <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center mb-4">
-                                <CheckSquare className="w-5 h-5 text-slate-700" />
-                            </div>
-                            <p className="text-3xl font-bold text-slate-900 mb-1">{project.metadata?.totalTasks || 0}</p>
-                            <p className="text-sm font-medium text-slate-500">Total Tasks</p>
-                        </div>
-                        <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
-                            <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center mb-4">
-                                <Target className="w-5 h-5 text-slate-700" />
-                            </div>
-                            <p className="text-3xl font-bold text-slate-900 mb-1">{project.metadata?.completedTasks || 0}</p>
-                            <p className="text-sm font-medium text-slate-500">Completed</p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-sm">
-                        <h3 className="font-bold tracking-tight text-slate-900 text-lg mb-4">Recent Activity</h3>
-                        <div className="text-center py-10">
-                            <p className="text-slate-500 font-medium text-sm">No recent activity found in this project.</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* AI Insights Panel */}
-                <div className="space-y-6">
-                    <div className="bg-slate-900 rounded-xl p-8 shadow-lg relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-[30px]" />
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-2 mb-6">
-                                <Zap className="w-5 h-5 text-yellow-400" fill="currentColor" />
-                                <h3 className="font-bold text-white text-lg">AI Insights</h3>
-                            </div>
-                            
-                            {project.aiInsights?.riskLevel ? (
-                                <div className="space-y-4">
-                                    <div>
-                                        <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Risk Level</p>
-                                        <Badge variant="outline" className="border-slate-700 text-slate-300">
-                                            {project.aiInsights.riskLevel}
-                                        </Badge>
-                                    </div>
-                                    <div>
-                                        <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Recommendations</p>
-                                        <ul className="space-y-2">
-                                            {project.aiInsights.recommendations?.map((rec: string, i: number) => (
-                                                <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
-                                                    {rec}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div>
-                                    <p className="text-slate-300 text-sm mb-4 leading-relaxed">
-                                        AI hasn't analyzed this project yet. Add some tasks and team members to generate insights.
-                                    </p>
-                                    <button className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/10 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
-                                        Analyze Project
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <div className={`mt-2 text-2xl font-semibold tabular-nums ${tone}`}>{value}</div>
         </div>
     );
 }
 
-function SettingsIcon(props: any) {
+export default function ProjectOverviewPage() {
+    const { id } = useParams();
+    const projectId = String(id);
+    const { members, loading: projectLoading } = useProject(projectId);
+    const { tasks, projectKey, loading } = useProjectTasks(projectId);
+    const [activity, setActivity] = useState<ActivityLog[] | null>(null);
+    // Fixed reference time for date maths (render must stay pure)
+    const [now] = useState(() => Date.now());
+
+    useEffect(() => {
+        getProjectActivity(projectId, 12).then(setActivity).catch(() => setActivity([]));
+    }, [projectId]);
+
+    const view = useMemo(() => {
+        const done = tasks.filter((t) => t.status === "done");
+        const open = tasks.filter((t) => t.status !== "done");
+        const overdue = open.filter((t) => isOverdue(t));
+        const upcoming = open
+            .filter((t) => t.dueDate)
+            .sort((a, b) => new Date(a.dueDate as string).getTime() - new Date(b.dueDate as string).getTime())
+            .slice(0, 6);
+        const doneThisWeek = done.filter((t) => t.completedAt && new Date(t.completedAt).getTime() > now - 7 * DAY).length;
+        const byStatus = TASK_STATUSES.map((s) => ({ ...s, count: tasks.filter((t) => t.status === s.id).length }));
+        const progress = tasks.length ? Math.round((done.length / tasks.length) * 100) : 0;
+        return { done, open, overdue, upcoming, doneThisWeek, byStatus, progress };
+    }, [tasks, now]);
+
+    if (loading || projectLoading) {
+        return (
+            <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    {[0, 1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-100" />)}
+                </div>
+                <div className="h-72 animate-pulse rounded-lg bg-slate-100" />
+            </div>
+        );
+    }
+
+    const base = `/dashboard/projects/${projectId}`;
+
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-            <circle cx="12" cy="12" r="3"/>
-        </svg>
-    )
+        <div className="mx-auto max-w-6xl">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <Stat label="Progress" value={`${view.progress}%`} icon={CheckCircle2} />
+                <Stat label="Open tasks" value={view.open.length} icon={CircleDot} />
+                <Stat label="Overdue" value={view.overdue.length} icon={AlertTriangle} tone={view.overdue.length ? "text-red-600" : "text-slate-900"} />
+                <Stat label="Done this week" value={view.doneThisWeek} icon={ListChecks} />
+            </div>
+
+            {/* Status breakdown */}
+            <section className="mt-3 rounded-lg border border-slate-200 bg-white p-4">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-slate-900">Status</h2>
+                    <span className="text-xs tabular-nums text-slate-500">{tasks.length} tasks</span>
+                </div>
+                <div className="mt-3 flex h-2 gap-[2px] overflow-hidden rounded-full bg-slate-100">
+                    {view.byStatus.map((s) =>
+                        s.count ? <div key={s.id} className={BAR_COLOR[s.id]} style={{ width: `${(s.count / Math.max(1, tasks.length)) * 100}%` }} title={`${s.title}: ${s.count}`} /> : null
+                    )}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                    {view.byStatus.map((s) => (
+                        <span key={s.id} className="flex items-center gap-1.5 text-xs text-slate-600">
+                            <span className={`h-2 w-2 rounded-full ${BAR_COLOR[s.id]}`} />
+                            {s.title} <span className="tabular-nums text-slate-400">{s.count}</span>
+                        </span>
+                    ))}
+                </div>
+            </section>
+
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+                <div className="space-y-8">
+                    {/* Upcoming */}
+                    <section>
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="text-sm font-semibold text-slate-900">Upcoming deadlines</h2>
+                            <Link href={`${base}/calendar`} className="text-[13px] text-slate-500 hover:text-slate-900">Calendar</Link>
+                        </div>
+                        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                            {view.upcoming.length === 0 ? (
+                                <p className="px-4 py-10 text-center text-sm text-slate-400">No open tasks have a due date.</p>
+                            ) : (
+                                <ul className="divide-y divide-slate-100">
+                                    {view.upcoming.map((t) => {
+                                        const late = isOverdue(t);
+                                        return (
+                                            <li key={t._id}>
+                                                <Link href={`${base}/board`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
+                                                    <PriorityIcon priority={t.priority} />
+                                                    <span className="w-16 shrink-0 text-xs font-medium text-slate-400">{t.issueKey || `${projectKey}-${t.number}`}</span>
+                                                    <span className="min-w-0 flex-1 truncate text-sm text-slate-800">{t.title}</span>
+                                                    <Initials name={t.assignedTo ? userName(t.assignedTo) : undefined} />
+                                                    <span className={`flex w-20 shrink-0 items-center justify-end gap-1 text-xs ${late ? "text-red-600" : "text-slate-500"}`}>
+                                                        <CalendarClock className="h-3 w-3" />
+                                                        {new Date(t.dueDate as string).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </div>
+                    </section>
+
+                    {/* Activity */}
+                    <section>
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="text-sm font-semibold text-slate-900">Recent activity</h2>
+                            <Link href={`${base}/activity`} className="text-[13px] text-slate-500 hover:text-slate-900">View all</Link>
+                        </div>
+                        <div className="rounded-lg border border-slate-200 bg-white px-4 py-2">
+                            {activity === null ? (
+                                <div className="space-y-3 py-2">{[0, 1, 2].map((i) => <div key={i} className="h-4 animate-pulse rounded bg-slate-100" />)}</div>
+                            ) : activity.length === 0 ? (
+                                <p className="py-8 text-center text-sm text-slate-400">Nothing has happened here yet.</p>
+                            ) : (
+                                <ul>
+                                    {activity.slice(0, 8).map((log) => {
+                                        const who = log.user?.fullName || log.user?.username || "Someone";
+                                        return (
+                                            <li key={log._id} className="flex items-start gap-3 py-2">
+                                                {isAiActivity(log) ? (
+                                                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50"><Bot className="h-3 w-3 text-indigo-600" /></span>
+                                                ) : (
+                                                    <span className="mt-0.5"><Initials name={who} /></span>
+                                                )}
+                                                <p className="min-w-0 flex-1 text-[13px] leading-5 text-slate-600">
+                                                    <span className="font-medium text-slate-900">{who}</span> {describeActivity(log)}
+                                                </p>
+                                                <span className="shrink-0 text-xs text-slate-400" suppressHydrationWarning>{timeAgo(log.createdAt)}</span>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </div>
+                    </section>
+                </div>
+
+                <aside className="space-y-8">
+                    <section>
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="text-sm font-semibold text-slate-900">Team</h2>
+                            <Link href={`${base}/team`} className="text-[13px] text-slate-500 hover:text-slate-900">Manage</Link>
+                        </div>
+                        <ul className="rounded-lg border border-slate-200 bg-white p-2">
+                            {members.map((m) => {
+                                const name = m.user?.fullName || m.user?.username || m.user?.email;
+                                const openCount = view.open.filter((t) => t.assignedTo && typeof t.assignedTo !== "string" && t.assignedTo._id === m.user?._id).length;
+                                return (
+                                    <li key={m._id} className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
+                                        <Initials name={name} size="h-6 w-6 text-[10px]" />
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-[13px] font-medium text-slate-800">{name}</span>
+                                            <span className="block text-[11px] capitalize text-slate-400">{m.role.replace("_", " ")}</span>
+                                        </span>
+                                        <span className="text-xs tabular-nums text-slate-500" title="Open tasks">{openCount} open</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
+
+                    <section className="rounded-lg border border-slate-200 bg-gradient-to-b from-indigo-50/70 to-white p-4">
+                        <div className="flex items-center gap-2">
+                            <Sparkles className="h-4 w-4 text-indigo-600" />
+                            <h2 className="text-sm font-semibold text-slate-900">AI for this project</h2>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                            Forecast the finish date, let the AI watch deadlines, and review what it has learned.
+                        </p>
+                        <div className="mt-3 space-y-1">
+                            {[
+                                { href: `${base}/reports`, label: "Delivery forecast" },
+                                { href: `${base}/ai-inbox`, label: "AI Inbox" },
+                                { href: `${base}/ai-learning`, label: "AI Learning" },
+                            ].map((l) => (
+                                <Link key={l.href} href={l.href} className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-white">
+                                    {l.label} <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    );
 }

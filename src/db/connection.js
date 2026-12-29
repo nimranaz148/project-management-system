@@ -15,7 +15,8 @@ import mongoose from 'mongoose';
 const connectMongoDb = async (ConnectionURL) => {
     try {
         // Mongoose ko MongoDB se connect karein
-        const connection = await mongoose.connect(ConnectionURL);
+        // MONGODB_DB_NAME picks a database without editing the connection string (e.g. a demo database)
+        const connection = await mongoose.connect(ConnectionURL, process.env.MONGODB_DB_NAME ? { dbName: process.env.MONGODB_DB_NAME } : {});
         
         console.log("✅ MongoDB connected successfully!");
         console.log(`📊 Database: ${connection.connection.name}`);

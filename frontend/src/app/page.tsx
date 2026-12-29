@@ -216,7 +216,7 @@ export default function LandingPage() {
             <section className="border-t border-white/[0.06] py-28">
                 <div className="mx-auto max-w-3xl px-6 text-center">
                     <h2 className="text-balance text-4xl font-semibold tracking-tight text-white sm:text-5xl">Give your team a calmer way to ship.</h2>
-                    <p className="mt-5 text-lg text-zinc-400">Create a project in seconds. Invite your team when you're ready.</p>
+                    <p className="mt-5 text-lg text-zinc-400">Create a project in seconds. Invite your team when you&apos;re ready.</p>
                     <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
                         <Link href="/auth?mode=signup" className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200">
                             Get started <ArrowRight className="h-4 w-4" />

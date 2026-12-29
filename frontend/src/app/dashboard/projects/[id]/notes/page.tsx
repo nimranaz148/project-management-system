@@ -91,7 +91,7 @@ export default function NotesPage() {
 
             <div className="flex items-center gap-3 mb-8">
                 <BookOpen className="w-8 h-8 text-indigo-500" />
-                <h1 className="text-3xl font-extrabold text-slate-900 font-syne">Project Notes</h1>
+                <h1 className="text-xl font-semibold text-slate-900">Project Notes</h1>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -100,7 +100,7 @@ export default function CalendarPage() {
             />
 
             <div className="mb-5 flex items-center justify-between">
-                <h2 className="font-syne text-2xl font-extrabold text-slate-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                     {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
                 </h2>
                 <div className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export default function CalendarPage() {
                                     className={`min-h-[110px] border-b border-r border-slate-100 p-1.5 ${inMonth ? "bg-white" : "bg-slate-50/60"} ${dragId ? "hover:bg-indigo-50/60" : ""}`}
                                 >
                                     <div className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                                        k === todayKey ? "bg-[#113248] text-white" : inMonth ? "text-slate-700" : "text-slate-300"
+                                        k === todayKey ? "bg-indigo-600 text-white" : inMonth ? "text-slate-700" : "text-slate-300"
                                     }`}>
                                         {day.getDate()}
                                     </div>

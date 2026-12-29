@@ -36,7 +36,7 @@ export function AIInsights({ projectId }: { projectId: string }) {
         <div className="space-y-6">
             <div className="flex items-center gap-2 pt-2">
                 <Sparkles className="h-5 w-5 text-indigo-500" />
-                <h2 className="font-syne text-2xl font-extrabold text-slate-900">AI forecast &amp; learning</h2>
+                <h2 className="text-xl font-semibold text-slate-900">AI forecast &amp; learning</h2>
             </div>
 
             {/* ── Monte Carlo forecast ── */}

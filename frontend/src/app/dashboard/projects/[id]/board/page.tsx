@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { Plus, Clock, MessageSquare, CheckSquare, Lock, AlertTriangle } from "lucide-react";
 import {
-    TASK_STATUSES, TaskData, TaskStatus, reorderTasks, priorityClass, userName, userId, isOverdue,
+    TASK_STATUSES, TaskData, TaskStatus, reorderTasks, userName, userId, isOverdue,
 } from "@/services/task.service";
 import { getErrorMessage } from "@/lib/api";
 import { CreateTaskModal } from "@/components/tasks/CreateTaskModal";
@@ -13,13 +13,14 @@ import { ViewTaskModal } from "@/components/tasks/ViewTaskModal";
 import { TaskFilters, EMPTY_FILTERS, applyFilters, PresenceStack, Filters } from "@/components/tasks/TaskFilters";
 import { useProject } from "@/hooks/useProject";
 import { useProjectTasks } from "@/hooks/useProjectTasks";
+import { Initials, PriorityIcon } from "@/components/tasks/TaskBits";
 
 const byPosition = (a: TaskData, b: TaskData) => (a.position ?? 0) - (b.position ?? 0);
 
 export default function KanbanBoardPage() {
     const { id } = useParams();
     const projectId = id as string;
-    const { project, isAdmin, can, members, me, loading: projectLoading } = useProject(projectId);
+    const { isAdmin, can, members, me, loading: projectLoading } = useProject(projectId);
     const { tasks, setTasks, projectKey, loading, reload, presence } = useProjectTasks(projectId);
 
     const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
@@ -76,7 +77,7 @@ export default function KanbanBoardPage() {
     const canCreate = can("canCreateTasks");
 
     return (
-        <div className="flex h-[calc(100vh-180px)] flex-col">
+        <div className="flex h-[calc(100vh-210px)] min-h-[480px] flex-col">
             {createStatus !== null && <CreateTaskModal
                 key={createStatus}
                 isOpen
@@ -102,21 +103,17 @@ export default function KanbanBoardPage() {
                 onDeleted={(tid) => setTasks((prev) => prev.filter((x) => x._id !== tid))}
             />
 
-            {/* Header */}
-            <div className="mb-5 flex shrink-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-center gap-3">
-                    <h1 className="font-syne text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{project?.name || "Board"}</h1>
-                    <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-500">{projectKey}</span>
+            {/* Toolbar */}
+            <div className="mb-4 flex shrink-0 flex-wrap items-center gap-2">
+                <TaskFilters value={filters} onChange={setFilters} members={members} />
+                <div className="ml-auto flex items-center gap-3">
                     <PresenceStack users={presence} />
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                    <TaskFilters value={filters} onChange={setFilters} members={members} />
                     {canCreate && (
                         <button
                             onClick={() => setCreateStatus("todo")}
-                            className="flex h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-800"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-slate-800"
                         >
-                            <Plus className="h-4 w-4" /> Add Task
+                            <Plus className="h-3.5 w-3.5" /> New task
                         </button>
                     )}
                 </div>
@@ -131,19 +128,19 @@ export default function KanbanBoardPage() {
             {/* Board */}
             <div className="flex-1 overflow-x-auto overflow-y-hidden">
                 <DragDropContext onDragEnd={onDragEnd}>
-                    <div className="flex h-full min-w-max gap-5 pb-4">
+                    <div className="flex h-full min-w-max gap-3 pb-4">
                         {TASK_STATUSES.map((column) => {
                             const columnTasks = visible.filter((t) => t.status === column.id).sort(byPosition);
                             return (
-                                <div key={column.id} className="flex h-full max-h-full w-[290px] flex-col sm:w-80">
-                                    <div className="mb-3 flex items-center justify-between px-1">
+                                <div key={column.id} className="flex h-full max-h-full w-[280px] flex-col rounded-lg bg-slate-50/80 sm:w-[300px]">
+                                    <div className="flex items-center justify-between px-3 pb-1 pt-2.5">
                                         <div className="flex items-center gap-2">
-                                            <span className={`h-2.5 w-2.5 rounded-full ${column.dot}`} />
-                                            <h3 className="font-bold text-slate-900">{column.title}</h3>
-                                            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-600">{columnTasks.length}</span>
+                                            <span className={`h-2 w-2 rounded-full ${column.dot}`} />
+                                            <h3 className="text-[13px] font-semibold text-slate-800">{column.title}</h3>
+                                            <span className="text-xs tabular-nums text-slate-400">{columnTasks.length}</span>
                                         </div>
                                         {canCreate && (
-                                            <button onClick={() => setCreateStatus(column.id)} aria-label={`Add task to ${column.title}`} className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-white hover:text-slate-900">
+                                            <button onClick={() => setCreateStatus(column.id)} aria-label={`Add task to ${column.title}`} className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-900">
                                                 <Plus className="h-4 w-4" />
                                             </button>
                                         )}
@@ -154,7 +151,7 @@ export default function KanbanBoardPage() {
                                             <div
                                                 ref={provided.innerRef}
                                                 {...provided.droppableProps}
-                                                className={`flex-1 overflow-y-auto rounded-xl p-3 transition-colors ${column.bg} ${snapshot.isDraggingOver ? "ring-2 ring-slate-900/10" : ""}`}
+                                                className={`flex-1 overflow-y-auto rounded-b-lg p-2 transition-colors ${snapshot.isDraggingOver ? "bg-indigo-50/70" : ""}`}
                                             >
                                                 {columnTasks.map((task, index) => {
                                                     const draggable = canMove(task) && !filtering;
@@ -169,54 +166,43 @@ export default function KanbanBoardPage() {
                                                                     {...prov.dragHandleProps}
                                                                     onClick={() => setSelectedTask(task)}
                                                                     onKeyDown={(e) => e.key === "Enter" && setSelectedTask(task)}
-                                                                    className={`group mb-3 cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:border-slate-300 hover:shadow-md ${
-                                                                        snap.isDragging ? "rotate-2 scale-105 border-indigo-500 shadow-lg" : ""
+                                                                    className={`group mb-2 cursor-pointer rounded-md border bg-white p-3 transition-all hover:border-slate-300 hover:shadow-sm ${
+                                                                        snap.isDragging ? "border-indigo-400 shadow-lg ring-2 ring-indigo-500/10" : "border-slate-200"
                                                                     }`}
                                                                 >
-                                                                    <div className="mb-2 flex items-center justify-between gap-2">
-                                                                        <span className="font-mono text-[11px] font-bold text-slate-400">{task.issueKey || `${projectKey}-${task.number}`}</span>
-                                                                        <div className="flex items-center gap-1.5">
-                                                                            {blocked && <Lock className="h-3.5 w-3.5 text-amber-500" aria-label="Blocked" />}
-                                                                            <span className={`rounded-md border px-1.5 py-0 text-[10px] font-bold uppercase tracking-wider ${priorityClass(task.priority)}`}>{task.priority}</span>
-                                                                        </div>
+                                                                    <div className="flex items-center justify-between gap-2">
+                                                                        <span className="text-[11px] font-medium text-slate-400">{task.issueKey || `${projectKey}-${task.number}`}</span>
+                                                                        <span className="flex items-center gap-1.5">
+                                                                            {blocked && <Lock className="h-3 w-3 text-amber-500" aria-label="Blocked" />}
+                                                                            <Initials name={task.assignedTo ? userName(task.assignedTo) : undefined} />
+                                                                        </span>
                                                                     </div>
-                                                                    <h4 className="mb-1 text-sm font-bold leading-snug text-slate-900">{task.title}</h4>
-                                                                    {task.description && <p className="mb-2 line-clamp-2 text-xs font-medium text-slate-500">{task.description}</p>}
-                                                                    {!!task.tags?.length && (
-                                                                        <div className="mb-2 flex flex-wrap gap-1">
-                                                                            {task.tags.slice(0, 3).map((tag) => (
-                                                                                <span key={tag} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">#{tag}</span>
-                                                                            ))}
-                                                                        </div>
-                                                                    )}
-
-                                                                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-slate-400">
-                                                                        <div className="flex items-center gap-3 text-[11px] font-bold">
-                                                                            {task.dueDate && (
-                                                                                <span className={`flex items-center gap-1 ${overdue ? "text-red-500" : ""}`}>
-                                                                                    <Clock className="h-3.5 w-3.5" />
-                                                                                    {new Date(task.dueDate).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                                                                                </span>
-                                                                            )}
-                                                                            {!!task.subtaskStats?.total && (
-                                                                                <span className="flex items-center gap-1">
-                                                                                    <CheckSquare className="h-3.5 w-3.5" /> {task.subtaskStats.done}/{task.subtaskStats.total}
-                                                                                </span>
-                                                                            )}
-                                                                            {!!task.commentCount && (
-                                                                                <span className="flex items-center gap-1">
-                                                                                    <MessageSquare className="h-3.5 w-3.5" /> {task.commentCount}
-                                                                                </span>
-                                                                            )}
-                                                                        </div>
-                                                                        <div
-                                                                            title={userName(task.assignedTo)}
-                                                                            className={`flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold uppercase ${
-                                                                                task.assignedTo ? "border-indigo-200 bg-indigo-100 text-indigo-700" : "border-dashed border-slate-300 bg-white text-slate-400"
-                                                                            }`}
-                                                                        >
-                                                                            {task.assignedTo ? userName(task.assignedTo).charAt(0) : "?"}
-                                                                        </div>
+                                                                    <h4 className="mt-1.5 text-[13px] font-medium leading-snug text-slate-900">{task.title}</h4>
+                                                                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                                                        <span className="inline-flex h-5 items-center rounded border border-slate-200 px-1.5" title={`${task.priority} priority`}>
+                                                                            <PriorityIcon priority={task.priority} />
+                                                                        </span>
+                                                                        {task.dueDate && (
+                                                                            <span className={`inline-flex h-5 items-center gap-1 rounded border px-1.5 ${overdue ? "border-red-200 bg-red-50 text-red-600" : "border-slate-200"}`}>
+                                                                                <Clock className="h-3 w-3" />
+                                                                                {new Date(task.dueDate).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                                                                            </span>
+                                                                        )}
+                                                                        {task.tags?.slice(0, 2).map((tag) => (
+                                                                            <span key={tag} className="inline-flex h-5 items-center gap-1 rounded border border-slate-200 px-1.5">
+                                                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400" /> {tag}
+                                                                            </span>
+                                                                        ))}
+                                                                        {!!task.subtaskStats?.total && (
+                                                                            <span className="inline-flex h-5 items-center gap-1 px-0.5">
+                                                                                <CheckSquare className="h-3 w-3" /> {task.subtaskStats.done}/{task.subtaskStats.total}
+                                                                            </span>
+                                                                        )}
+                                                                        {!!task.commentCount && (
+                                                                            <span className="inline-flex h-5 items-center gap-1 px-0.5">
+                                                                                <MessageSquare className="h-3 w-3" /> {task.commentCount}
+                                                                            </span>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                             )}
@@ -225,7 +211,7 @@ export default function KanbanBoardPage() {
                                                 })}
                                                 {provided.placeholder}
                                                 {columnTasks.length === 0 && (
-                                                    <p className="py-6 text-center text-xs font-semibold text-slate-400">{filtering ? "No matching tasks" : "Drop tasks here"}</p>
+                                                    <p className="py-6 text-center text-xs text-slate-400">{filtering ? "No matching tasks" : "Drop tasks here"}</p>
                                                 )}
                                             </div>
                                         )}
@@ -236,7 +222,7 @@ export default function KanbanBoardPage() {
                     </div>
                 </DragDropContext>
             </div>
-            {filtering && <p className="pt-2 text-center text-xs font-semibold text-slate-400">Drag &amp; drop is paused while filters are active.</p>}
+            {filtering && <p className="pt-2 text-center text-xs text-slate-400">Drag &amp; drop is paused while filters are active.</p>}
         </div>
     );
 }
