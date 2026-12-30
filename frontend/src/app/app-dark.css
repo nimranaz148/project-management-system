@@ -86,3 +86,9 @@
 
 /* ── shadows read as lines on dark ── */
 .app-dark .shadow-sm, .app-dark .shadow-md, .app-dark .shadow-lg, .app-dark .shadow-xl { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px -8px rgba(0, 0, 0, 0.6); }
+
+/* translucent tints used by AI cards */
+.app-dark .bg-blue-50\/30, .app-dark .bg-blue-50\/50, .app-dark .bg-blue-50\/60, .app-dark .bg-blue-50\/70 { background-color: rgba(78, 124, 246, 0.08); }
+.app-dark .bg-amber-50\/50, .app-dark .bg-amber-50\/60, .app-dark .bg-emerald-50\/50 { background-color: rgba(245, 165, 36, 0.08); }
+.app-dark .text-blue-500 { color: #8fb0ff; }
+.app-dark .bg-slate-900\/30, .app-dark .bg-slate-900\/40, .app-dark .bg-slate-900\/50 { background-color: rgba(0, 0, 0, 0.6); }

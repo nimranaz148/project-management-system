@@ -4,7 +4,7 @@ import Link from "next/link";
 export function LogoMark({ className = "h-7 w-7", inverted = false }: { className?: string; inverted?: boolean }) {
     return (
         <span
-            className={`inline-flex shrink-0 items-center justify-center rounded-md ${inverted ? "bg-white" : "bg-neutral-900"} ${className}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-md ${inverted ? "bg-[#f7f8f8]" : "bg-[#171717]"} ${className}`}
             aria-hidden="true"
         >
             <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]" fill="none">

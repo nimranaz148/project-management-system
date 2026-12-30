@@ -319,7 +319,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </nav>
 
                 <div className="relative p-2">
-                    <NavItem icon={Settings} label="Settings" href="/dashboard/settings" active={pathname.startsWith("/dashboard/settings")} />
                     <DropdownMenu>
                         <DropdownMenuTrigger className="mt-1 flex w-full items-center gap-2.5 rounded-md p-2 text-left outline-none hover:bg-neutral-100">
                             {user?.avatar ? (
