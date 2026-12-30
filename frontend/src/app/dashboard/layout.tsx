@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-    Bell, Brain, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, Home, Inbox, LineChart, LogOut, Menu, Plus, Search, Settings, Users, X,
+    Bell, Brain, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, Home, Inbox, LineChart, LogOut, Menu, Plus, Search, Settings, Sparkles, Users, X,
 } from "lucide-react";
 import { getCurrentUser, logoutUser } from "@/services/auth.service";
 import { listProjects } from "@/services/project.service";
@@ -44,7 +44,7 @@ function NavItem({ icon: Icon, label, href, active, badge }: { icon: React.Eleme
             href={href}
             aria-current={active ? "page" : undefined}
             className={`group relative flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-all ${
-                active ? "bg-neutral-200/60 text-neutral-900" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                active ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-neutral-200/80" : "text-neutral-600 hover:bg-neutral-200/50 hover:text-neutral-900"
             }`}
         >
                         <Icon className={`h-4 w-4 ${active ? "text-neutral-900" : "text-neutral-500 group-hover:text-neutral-700"}`} />
@@ -187,19 +187,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const aiProject = currentProjectId || projects[0]?._id;
 
     return (
-        <div className="flex min-h-screen bg-white font-sans text-neutral-900 selection:bg-blue-100">
+        <div className="flex min-h-screen bg-[#f5f5f6] font-sans text-neutral-900 selection:bg-blue-100">
             {/* ── Sidebar ── */}
             {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
             <aside
-                className={`fixed z-40 flex h-full w-60 flex-col overflow-clip border-r border-neutral-200 bg-neutral-50 text-neutral-700 transition-transform lg:translate-x-0 ${
+                className={`fixed z-40 flex h-full w-60 flex-col overflow-clip bg-[#f5f5f6] text-neutral-700 transition-transform max-lg:border-r max-lg:border-neutral-200 lg:translate-x-0 ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
                 aria-label="Sidebar"
             >
                 <div className="relative flex h-14 items-center justify-between px-3">
-                    <Link href="/dashboard" className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 hover:bg-neutral-100">
+                    <Link href="/dashboard" className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 hover:bg-neutral-200/60">
                         <LogoMark className="h-6 w-6" />
-                        <span className="truncate text-[14px] font-semibold tracking-tight text-neutral-900">ProjectCamp</span>
+                        <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-semibold leading-tight text-neutral-900">ProjectCamp</span>
+                            <span className="block truncate text-[11px] leading-tight text-neutral-500">{projects.length} {projects.length === 1 ? "project" : "projects"}</span>
+                        </span>
                     </Link>
                     <button onClick={() => setSidebarOpen(false)} className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 lg:hidden" aria-label="Close menu">
                         <X className="h-4 w-4" />
@@ -209,7 +212,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <div className="relative px-3 pb-2">
                     <button
                         onClick={() => setPaletteOpen(true)}
-                        className="flex h-8 w-full items-center gap-2 rounded-md border border-neutral-200 bg-white px-2 text-[13px] text-neutral-500 transition-colors hover:border-neutral-300 hover:text-neutral-700"
+                        className="flex h-8 w-full items-center gap-2 rounded-md border border-neutral-200/80 bg-white px-2 text-[13px] text-neutral-500 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-neutral-300 hover:text-neutral-700"
                     >
                         <Search className="h-3.5 w-3.5" />
                         <span className="flex-1 text-left">Search…</span>
@@ -228,7 +231,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     {/* AI: always visible; opens for the current project, else the first one */}
                     <div>
                         <div className="mb-1 flex items-center gap-1.5 px-2 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-                            AI
+                            <Sparkles className="h-3 w-3 text-amber-500" /> AI
                         </div>
                         <div className="space-y-0.5">
                             <NavItem icon={Inbox} label="AI Inbox" href={aiProject ? `/dashboard/projects/${aiProject}/ai-inbox` : "/dashboard/projects/new"} active={pathname.endsWith("/ai-inbox")} />
@@ -261,7 +264,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         href={`/dashboard/projects/${p._id}/board`}
                                         aria-current={active ? "page" : undefined}
                                         className={`flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-colors ${
-                                            active ? "bg-neutral-200/60 text-neutral-900" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                                            active ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-neutral-200/80" : "text-neutral-600 hover:bg-neutral-200/50 hover:text-neutral-900"
                                         }`}
                                     >
                                         <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${projectColor(p._id)}`} />
@@ -279,7 +282,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </div>
                 </nav>
 
-                <div className="relative border-t border-neutral-200 p-2">
+                <div className="relative p-2">
                     <NavItem icon={Settings} label="Settings" href="/dashboard/settings" active={pathname.startsWith("/dashboard/settings")} />
                     <DropdownMenu>
                         <DropdownMenuTrigger className="mt-1 flex w-full items-center gap-2.5 rounded-md p-2 text-left outline-none hover:bg-neutral-100">
@@ -312,8 +315,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </aside>
 
             {/* ── Main ── */}
-            <div className="flex min-w-0 flex-1 flex-col lg:ml-60">
-                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-neutral-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+            <div className="flex min-w-0 flex-1 flex-col lg:ml-60 lg:py-2 lg:pr-2">
+                <div className="flex min-h-screen flex-1 flex-col bg-white lg:min-h-[calc(100vh-1rem)] lg:rounded-xl lg:border lg:border-neutral-200/80 lg:shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-neutral-200/80 bg-white/95 px-4 backdrop-blur sm:px-6 lg:top-2 lg:rounded-t-xl">
                     <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="-ml-1 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
                         <Menu className="h-4 w-4" />
                     </button>
@@ -348,6 +352,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </header>
 
                 <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
+                </div>
             </div>
 
             {liveToast && (

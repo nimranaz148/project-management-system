@@ -88,6 +88,18 @@ export default function HomePage() {
         return { open, overdue, dueSoon, doneThisWeek, focus };
     }, [tasks, now]);
 
+    // Plain-language list of what needs attention, most urgent first
+    const briefing = useMemo(() => {
+        const out: { text: string; href: string; tone: string }[] = [];
+        const keyOf = (t: MyTask) => t.issueKey || (typeof t.project === "object" && t.project?.key && t.number ? `${t.project.key}-${t.number}` : "");
+        const linkOf = (t: MyTask) => (typeof t.project === "object" && t.project ? `/dashboard/projects/${t.project._id}/board` : "/dashboard/tasks");
+        for (const t of view.overdue.slice(0, 2)) out.push({ text: `${keyOf(t)} “${t.title}” is overdue. Move the date or hand it over?`, href: linkOf(t), tone: "bg-red-500" });
+        if (view.dueSoon.length) out.push({ text: `${view.dueSoon.length} ${view.dueSoon.length === 1 ? "task is" : "tasks are"} due in the next 7 days.`, href: "/dashboard/tasks", tone: "bg-amber-500" });
+        const behind = projects.filter((p) => p.stats.overdueTasks > 0).sort((a, b) => b.stats.overdueTasks - a.stats.overdueTasks)[0];
+        if (behind) out.push({ text: `${behind.project.name} is ${behind.stats.progress}% done with ${behind.stats.overdueTasks} late ${behind.stats.overdueTasks === 1 ? "task" : "tasks"}. Check the forecast.`, href: `/dashboard/projects/${behind.project._id}/reports`, tone: "bg-neutral-400" });
+        return out;
+    }, [view, projects]);
+
     const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
     if (!loaded) {
@@ -151,6 +163,33 @@ export default function HomePage() {
                         <Stat label="Overdue" value={view.overdue.length} icon={AlertTriangle} tone={view.overdue.length ? "text-red-600" : "text-neutral-900"} hint="Past due date" />
                         <Stat label="Completed" value={view.doneThisWeek.length} icon={CheckCircle2} hint="Last 7 days" />
                     </div>
+
+                    {/* AI briefing: what needs attention today, from the user's own data */}
+                    {briefing.length > 0 && (
+                        <section className="mt-4 rounded-xl border border-neutral-200 bg-white">
+                            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-3">
+                                <span className="flex items-center gap-2 text-[13px] font-semibold text-neutral-900">
+                                    <Sparkles className="h-3.5 w-3.5 text-amber-500" /> AI briefing
+                                </span>
+                                {projects[0] && (
+                                    <Link href={`/dashboard/projects/${projects[0].project._id}/ai-inbox`} className="text-[12.5px] text-neutral-500 hover:text-neutral-900">
+                                        Open AI Inbox
+                                    </Link>
+                                )}
+                            </div>
+                            <ul className="divide-y divide-neutral-100">
+                                {briefing.map((b) => (
+                                    <li key={b.text}>
+                                        <Link href={b.href} className="flex items-center gap-3 px-5 py-3 text-[13.5px] hover:bg-neutral-50">
+                                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.tone}`} />
+                                            <span className="flex-1 text-neutral-700">{b.text}</span>
+                                            <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
                     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
                         {/* My work */}
@@ -230,7 +269,7 @@ export default function HomePage() {
                                 ))}
                             </div>
                             <div className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-                                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                                 <p className="text-xs leading-relaxed text-blue-900">
                                     Open any task and press <strong>Break this down</strong>: the AI Teammate drafts subtasks you can edit before
                                     anything changes.
