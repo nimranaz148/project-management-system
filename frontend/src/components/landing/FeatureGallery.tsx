@@ -25,9 +25,9 @@ export function FeatureGallery() {
     return (
         <section ref={ref} id="features" className="relative h-[300vh]">
             <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-                <div className="mx-auto mb-12 w-full max-w-7xl px-6">
+                <div className="mx-auto mb-[min(3rem,5vh)] w-full max-w-7xl px-6">
                     <div className="text-sm font-medium text-zinc-500">The product</div>
-                    <h2 className="mt-3 max-w-3xl text-balance text-[clamp(40px,5.5vw,80px)] font-semibold leading-[0.98] tracking-[-0.045em] text-white">
+                    <h2 className="mt-3 max-w-3xl text-balance text-[clamp(32px,min(5.5vw,9vh),80px)] font-semibold leading-[0.98] tracking-[-0.045em] text-white">
                         Everything a team needs.{" "}
                         <span className="text-zinc-500">Nothing it doesn&apos;t.</span>
                     </h2>

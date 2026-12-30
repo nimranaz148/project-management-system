@@ -22,13 +22,13 @@ export function HeroScroll({ github }: { github: string }) {
 
                 {/* headline: drifts up and fades as the product comes forward */}
                 <div
-                    className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-6 pt-[18vh] text-center will-change-transform"
+                    className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-6 pt-[max(15vh,96px)] text-center will-change-transform"
                     style={{
                         opacity: `calc(1 - ${Q} * 1.6)`,
                         transform: `translateY(calc(${Q} * -120px)) scale(calc(1 - ${Q} * 0.08))`,
                     }}
                 >
-                    <h1 className="text-balance text-[clamp(52px,9.5vw,150px)] font-semibold leading-[0.92] tracking-[-0.055em] text-white">
+                    <h1 className="text-balance text-[clamp(48px,min(9.5vw,17vh),150px)] font-semibold leading-[0.92] tracking-[-0.055em] text-white">
                         <span className="pc-line block"><span style={{ animationDelay: "0.05s" }}>Plan less.</span></span>
                         <span className="pc-line block">
                             <span className="bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-sky-300 bg-clip-text pb-2 text-transparent" style={{ animationDelay: "0.18s" }}>
@@ -36,10 +36,10 @@ export function HeroScroll({ github }: { github: string }) {
                             </span>
                         </span>
                     </h1>
-                    <p className="pc-rise mt-8 max-w-xl text-pretty text-lg leading-relaxed text-zinc-400 sm:text-xl" style={{ animationDelay: "0.4s" }}>
+                    <p className="pc-rise mt-[min(2rem,3.5vh)] max-w-xl text-pretty text-lg leading-relaxed text-zinc-400 sm:text-xl" style={{ animationDelay: "0.4s" }}>
                         The project tool with an AI teammate that plans with you, learns from you, and never acts without asking.
                     </p>
-                    <div className="pc-rise mt-9 flex flex-col items-center gap-3 sm:flex-row" style={{ animationDelay: "0.55s" }}>
+                    <div className="pc-rise mt-[min(2.25rem,4vh)] flex flex-col items-center gap-3 sm:flex-row" style={{ animationDelay: "0.55s" }}>
                         <Link
                             href="/auth?mode=signup"
                             className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-[15px] font-semibold text-black transition hover:bg-zinc-200"
@@ -55,7 +55,7 @@ export function HeroScroll({ github }: { github: string }) {
                 {/* the product: tilted and low at first, flat and centred as you scroll */}
                 <div
                     className="absolute inset-x-0 top-0 z-20 flex justify-center px-4 will-change-transform [perspective:1800px]"
-                    style={{ transform: `translateY(calc(78vh - ${Q} * 66vh))` }}
+                    style={{ transform: `translateY(calc(88vh - ${Q} * (88vh - max(14vh, 96px))))` }}
                 >
                     <div
                         className="relative w-[min(1120px,94vw)] will-change-transform"

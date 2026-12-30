@@ -48,8 +48,8 @@ export function StoryScroll() {
                         {STEPS.map((s, i) => (
                             <div
                                 key={s.title}
-                                className={`absolute inset-x-0 top-10 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                                    i === step ? "translate-y-0 opacity-100" : i < step ? "-translate-y-8 opacity-0" : "translate-y-8 opacity-0"
+                                className={`absolute inset-x-0 top-10 transition-all ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                    i === step ? "translate-y-0 opacity-100 delay-200 duration-700" : i < step ? "-translate-y-6 opacity-0 duration-200" : "translate-y-6 opacity-0 duration-200"
                                 }`}
                                 aria-hidden={i !== step}
                             >

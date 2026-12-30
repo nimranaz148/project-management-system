@@ -23,7 +23,7 @@ const MINI_COLS = [
 
 export function Bento({ row = false }: { row?: boolean }) {
     // Grid for a normal section, or one long row of equal cards for the horizontal gallery
-    const c = (grid: string) => (row ? "h-[min(68vh,560px)] w-[min(84vw,520px)] shrink-0" : grid);
+    const c = (grid: string) => (row ? "h-[min(58vh,520px)] w-[min(84vw,500px)] shrink-0" : grid);
     return (
         <div className={row ? "flex gap-5" : "grid auto-rows-[minmax(300px,auto)] gap-4 md:grid-cols-6"}>
             {/* Board */}
