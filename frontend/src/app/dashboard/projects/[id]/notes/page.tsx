@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, BookOpen, Plus, Trash2, Paperclip, FileText, Check } from "lucide-react";
+import { useParams } from "next/navigation";
+import { BookOpen, Plus, Trash2, Paperclip, FileText, Check } from "lucide-react";
 import api from "@/lib/api";
 import { presignPaths, uploadFilesDirect } from "@/lib/upload";
 
@@ -17,7 +17,6 @@ interface Note {
 
 export default function NotesPage() {
     const params = useParams();
-    const router = useRouter();
     const [notes, setNotes] = useState<Note[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -80,15 +79,7 @@ export default function NotesPage() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto py-8 px-6">
-            <button 
-                onClick={() => router.push(`/dashboard/projects/${projectId}`)}
-                className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors mb-6"
-            >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Project
-            </button>
-
+        <div className="mx-auto max-w-5xl">
             <div className="flex items-center gap-3 mb-8">
                 <BookOpen className="w-8 h-8 text-indigo-500" />
                 <h1 className="text-xl font-semibold text-slate-900">Project Notes</h1>

@@ -78,7 +78,7 @@ export default function ProjectOverviewPage() {
             <section className="mt-3 rounded-lg border border-slate-200 bg-white p-4">
                 <div className="flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-slate-900">Status</h2>
-                    <span className="text-xs tabular-nums text-slate-500">{tasks.length} tasks</span>
+                    <span className="text-xs tabular-nums text-slate-500">{tasks.length} {tasks.length === 1 ? "task" : "tasks"}</span>
                 </div>
                 <div className="mt-3 flex h-2 gap-[2px] overflow-hidden rounded-full bg-slate-100">
                     {view.byStatus.map((s) =>
