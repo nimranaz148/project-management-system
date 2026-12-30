@@ -121,7 +121,9 @@ export default function HomePage() {
                     <div className="pc-aurora absolute -left-20 -top-32 h-[360px] w-[620px] rounded-full bg-[conic-gradient(from_180deg,rgba(99,102,241,0.45),rgba(168,85,247,0.3),rgba(56,189,248,0.25),rgba(99,102,241,0.45))] opacity-60 blur-[90px]" />
                     <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]" />
                 </div>
-                <HeroOrb className="absolute -right-16 top-1/2 hidden h-[340px] w-[340px] -translate-y-1/2 md:block lg:right-0" />
+                <div className="pointer-events-none absolute -right-20 top-1/2 hidden -translate-y-1/2 md:block lg:-right-6" aria-hidden="true">
+                    <HeroOrb className="h-[360px] w-[360px]" />
+                </div>
                 <div className="relative max-w-xl">
                     <p className="text-[13px] font-medium text-zinc-400" suppressHydrationWarning>{today}</p>
                     <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-[40px]" suppressHydrationWarning>

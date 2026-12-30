@@ -223,7 +223,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </button>
                 </div>
 
-                <nav className="relative flex-1 space-y-5 overflow-y-auto px-3 py-2 [scrollbar-width:thin]">
+                <nav className="relative flex-1 space-y-5 overflow-y-auto px-3 py-2 [scrollbar-color:rgba(255,255,255,0.12)_transparent] [scrollbar-width:thin]">
                     <div className="space-y-0.5">
                         <NavItem icon={Home} label="Home" href="/dashboard" active={pathname === "/dashboard"} />
                         <NavItem icon={CheckSquare} label="My tasks" href="/dashboard/tasks" active={pathname.startsWith("/dashboard/tasks")} />
