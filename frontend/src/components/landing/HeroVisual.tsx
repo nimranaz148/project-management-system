@@ -4,14 +4,12 @@ import { ProductMock } from "./ProductMock";
 /** The hero image: the board mock with a glowing frame, a light perspective tilt and floating AI cards around it. */
 export function HeroVisual() {
     return (
-        <div className="relative mx-auto max-w-6xl [perspective:2000px]">
+        <div className="relative mx-auto max-w-5xl [perspective:2000px]">
             {/* glow behind the frame */}
             <div className="pointer-events-none absolute -inset-x-10 -top-10 bottom-10 rounded-[40px] bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.35),transparent_65%)] blur-2xl" aria-hidden="true" />
 
             <div className="relative rounded-2xl bg-gradient-to-b from-white/20 via-white/[0.06] to-transparent p-px shadow-[0_40px_120px_-20px_rgba(79,70,229,0.45)] [transform:rotateX(8deg)] [transform-origin:top_center]">
-                <div className="overflow-hidden rounded-2xl">
-                    <ProductMock />
-                </div>
+                <ProductMock bare />
                 {/* moving light along the top edge */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden rounded-t-2xl" aria-hidden="true">
                     <div className="pc-beam h-px w-1/4 bg-gradient-to-r from-transparent via-indigo-300 to-transparent" />

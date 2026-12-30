@@ -35,12 +35,12 @@ const PRI: Record<string, string> = {
     Medium: "bg-sky-500/15 text-sky-300",
 };
 
-export function ProductMock() {
+export function ProductMock({ bare = false }: { bare?: boolean } = {}) {
     return (
-        <div className="relative mx-auto w-full max-w-5xl">
+        <div className={bare ? "relative w-full" : "relative mx-auto w-full max-w-5xl"}>
             {/* glow */}
-            <div className="pointer-events-none absolute -inset-x-20 -top-20 bottom-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.25),transparent_60%)]" />
-            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0d0e12] shadow-2xl shadow-black/60 ring-1 ring-white/5">
+            {!bare && <div className="pointer-events-none absolute -inset-x-20 -top-20 bottom-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.25),transparent_60%)]" />}
+            <div className={bare ? "relative overflow-hidden rounded-2xl bg-[#0d0e12]" : "relative overflow-hidden rounded-xl border border-white/10 bg-[#0d0e12] shadow-2xl shadow-black/60 ring-1 ring-white/5"}>
                 {/* window chrome */}
                 <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -121,14 +121,14 @@ export function ProductMock() {
                 </div>
             </div>
             {/* floating AI card */}
-            <div className="absolute -bottom-6 right-4 hidden w-64 rounded-lg border border-white/10 bg-[#15161b]/95 p-3 shadow-xl shadow-black/50 backdrop-blur md:block lg:-right-8">
+            {!bare && <div className="absolute -bottom-6 right-4 hidden w-64 rounded-lg border border-white/10 bg-[#15161b]/95 p-3 shadow-xl shadow-black/50 backdrop-blur md:block lg:-right-8">
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">AI Inbox · needs a decision</div>
                 <div className="text-[12px] font-medium text-white/85">WEB-12 is at risk: needs ~4 days, 2 remain</div>
                 <div className="mt-2 flex gap-1.5">
                     <span className="rounded bg-indigo-500 px-2 py-0.5 text-[10px] font-semibold text-white">Move due date</span>
                     <span className="rounded bg-white/[0.06] px-2 py-0.5 text-[10px] text-white/60">Dismiss</span>
                 </div>
-            </div>
+            </div>}
         </div>
     );
 }
