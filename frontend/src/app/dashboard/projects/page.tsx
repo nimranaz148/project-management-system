@@ -101,7 +101,7 @@ export default function ProjectsPage() {
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="Filter projects…"
                             aria-label="Filter projects"
-                            className="h-8 w-56 rounded-md border border-slate-200 bg-white pl-8 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
+                            className="h-8 w-56 rounded-md border border-slate-200 bg-white pl-8 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                         />
                     </label>
                 )}
@@ -120,7 +120,7 @@ export default function ProjectsPage() {
                     </div>
                 ) : rows.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-16 text-center">
-                        <FolderPlus className="mx-auto h-6 w-6 text-indigo-600" />
+                        <FolderPlus className="mx-auto h-6 w-6 text-blue-600" />
                         <h2 className="mt-4 text-base font-semibold text-slate-900">No projects yet</h2>
                         <p className="mt-1 text-sm text-slate-500">Create one to get a board, reports and an AI teammate.</p>
                         <Link href="/dashboard/projects/new" className="mt-5 inline-flex h-9 items-center rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800">
@@ -162,7 +162,7 @@ export default function ProjectsPage() {
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2.5">
                                                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                                        <div className="h-full rounded-full bg-indigo-500" style={{ width: `${stats.progress}%` }} />
+                                                        <div className="h-full rounded-full bg-blue-500" style={{ width: `${stats.progress}%` }} />
                                                     </div>
                                                     <span className="w-9 text-right text-xs tabular-nums text-slate-500">{stats.progress}%</span>
                                                 </div>

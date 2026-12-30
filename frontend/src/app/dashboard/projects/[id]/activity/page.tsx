@@ -78,7 +78,7 @@ export default function ActivityLogsPage() {
                                         <li key={log._id} className="relative flex items-start gap-3 py-2">
                                             <span className="absolute -left-[31px] top-2 rounded-full bg-white p-0.5">
                                                 {isAiActivity(log) ? (
-                                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-50 ring-1 ring-indigo-100"><Bot className="h-3 w-3 text-indigo-600" /></span>
+                                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 ring-1 ring-blue-100"><Bot className="h-3 w-3 text-blue-600" /></span>
                                                 ) : (
                                                     <Initials name={who} />
                                                 )}

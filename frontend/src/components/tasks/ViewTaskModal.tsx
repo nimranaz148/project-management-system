@@ -58,7 +58,7 @@ function CommentBody({ content }: { content: string }) {
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
             {parts.map((p, i) =>
                 p.startsWith("@") ? (
-                    <span key={i} className="rounded bg-indigo-50 px-1 font-semibold text-indigo-700">{p}</span>
+                    <span key={i} className="rounded bg-blue-50 px-1 font-semibold text-blue-700">{p}</span>
                 ) : (
                     <span key={i}>{p}</span>
                 )
@@ -346,7 +346,7 @@ export function ViewTaskModal({
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
                                 onBlur={() => title.trim() && title !== task.title && save({ title: title.trim() })}
-                                className="w-full rounded-lg bg-transparent text-lg font-semibold text-slate-900 outline-none ring-indigo-200 focus:ring-2 sm:text-xl"
+                                className="w-full rounded-lg bg-transparent text-lg font-semibold text-slate-900 outline-none ring-blue-200 focus:ring-2 sm:text-xl"
                                 maxLength={200}
                                 aria-label="Task title"
                             />
@@ -380,7 +380,7 @@ export function ViewTaskModal({
                                     placeholder="Add more detail..."
                                     rows={4}
                                     maxLength={5000}
-                                    className="w-full resize-y rounded-xl border border-slate-200 p-3 text-sm text-slate-700 outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                                    className="w-full resize-y rounded-xl border border-slate-200 p-3 text-sm text-slate-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                                 />
                             ) : (
                                 <p className="whitespace-pre-wrap leading-relaxed text-slate-600">{task.description || "No description provided."}</p>
@@ -419,7 +419,7 @@ export function ViewTaskModal({
                                     <select
                                         value=""
                                         onChange={(e) => e.target.value && save({ blockedBy: [...blockedIds, e.target.value] })}
-                                        className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-500 outline-none focus:border-indigo-500"
+                                        className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-500 outline-none focus:border-blue-500"
                                         aria-label="Add dependency"
                                     >
                                         <option value="">+ Add a blocking task…</option>
@@ -456,15 +456,15 @@ export function ViewTaskModal({
                             </h3>
                             {subtasks.length > 0 && (
                                 <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                    <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${(doneSubtasks / subtasks.length) * 100}%` }} />
+                                    <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${(doneSubtasks / subtasks.length) * 100}%` }} />
                                 </div>
                             )}
                             <div className="mb-3 space-y-2">
                                 {subtasks.length === 0 && <p className="text-sm text-slate-400">No subtasks yet.</p>}
                                 {subtasks.map((st) => (
                                     <div key={st._id} className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 transition-colors hover:border-slate-200">
-                                        <button onClick={() => toggleSubtask(st)} aria-label={st.isCompleted ? "Mark incomplete" : "Mark complete"} className="text-slate-400 transition-colors hover:text-indigo-500">
-                                            {st.isCompleted ? <CheckCircle2 className="h-5 w-5 text-indigo-500" /> : <Circle className="h-5 w-5" />}
+                                        <button onClick={() => toggleSubtask(st)} aria-label={st.isCompleted ? "Mark incomplete" : "Mark complete"} className="text-slate-400 transition-colors hover:text-blue-500">
+                                            {st.isCompleted ? <CheckCircle2 className="h-5 w-5 text-blue-500" /> : <Circle className="h-5 w-5" />}
                                         </button>
                                         <span className={`flex-1 text-sm font-medium ${st.isCompleted ? "text-slate-400 line-through" : "text-slate-700"}`}>{st.title}</span>
                                         <button onClick={() => removeSubtask(st._id)} aria-label="Delete subtask" className="text-slate-300 opacity-0 transition-all hover:text-red-500 group-hover:opacity-100">
@@ -480,7 +480,7 @@ export function ViewTaskModal({
                                     value={newSubtaskTitle}
                                     onChange={(e) => setNewSubtaskTitle(e.target.value)}
                                     maxLength={100}
-                                    className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                                    className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                                 />
                                 <button type="submit" className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-slate-800">
                                     <Plus className="h-4 w-4" /> Add
@@ -493,7 +493,7 @@ export function ViewTaskModal({
                             <h3 className="mb-3 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-slate-700">
                                 <span className="flex items-center gap-2"><Paperclip className="h-3.5 w-3.5" /> Attachments</span>
                                 {canEdit && (
-                                    <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 normal-case tracking-normal text-indigo-600 hover:bg-indigo-50">
+                                    <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 normal-case tracking-normal text-blue-600 hover:bg-blue-50">
                                         {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                                         Upload
                                         <input type="file" multiple className="hidden" onChange={(e) => handleUpload(e.target.files)} disabled={uploading} />
@@ -512,7 +512,7 @@ export function ViewTaskModal({
                                                 <p className="text-[11px] text-slate-400">{formatBytes(a.size)}</p>
                                             </div>
                                             {a.url && (
-                                                <a href={a.url} target="_blank" rel="noopener noreferrer" aria-label={`Download ${a.filename}`} className="text-slate-400 hover:text-indigo-600">
+                                                <a href={a.url} target="_blank" rel="noopener noreferrer" aria-label={`Download ${a.filename}`} className="text-slate-400 hover:text-blue-600">
                                                     <Download className="h-4 w-4" />
                                                 </a>
                                             )}
@@ -554,7 +554,7 @@ export function ViewTaskModal({
                                     })).filter((r) => r.count > 0);
                                     return (
                                         <div key={c._id} className="group flex gap-3">
-                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-indigo-200 bg-indigo-100 text-xs font-bold uppercase text-indigo-700">
+                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-100 text-xs font-bold uppercase text-blue-700">
                                                 {userName(c.author).charAt(0)}
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -587,7 +587,7 @@ export function ViewTaskModal({
                                                 </div>
                                                 {editingCommentId === c._id ? (
                                                     <div className="space-y-2">
-                                                        <textarea value={editingText} onChange={(e) => setEditingText(e.target.value)} rows={3} className="w-full rounded-xl border border-indigo-300 p-2.5 text-sm outline-none ring-2 ring-indigo-100" />
+                                                        <textarea value={editingText} onChange={(e) => setEditingText(e.target.value)} rows={3} className="w-full rounded-xl border border-blue-300 p-2.5 text-sm outline-none ring-2 ring-blue-100" />
                                                         <div className="flex gap-2">
                                                             <button onClick={() => saveCommentEdit(c._id)} className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white">Save</button>
                                                             <button onClick={() => setEditingCommentId(null)} className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-100">Cancel</button>
@@ -603,7 +603,7 @@ export function ViewTaskModal({
                                                         <button
                                                             key={r.emoji}
                                                             onClick={() => reactToComment(projectId, taskId!, c._id, r.emoji).then((res) => setComments((prev) => prev.map((x) => (x._id === c._id ? res.data.data : x))))}
-                                                            className={`rounded-full border px-2 py-0.5 text-xs ${r.reacted ? "border-indigo-300 bg-indigo-50" : "border-slate-200 bg-white"}`}
+                                                            className={`rounded-full border px-2 py-0.5 text-xs ${r.reacted ? "border-blue-300 bg-blue-50" : "border-slate-200 bg-white"}`}
                                                         >
                                                             {r.emoji} {r.count}
                                                         </button>
@@ -635,7 +635,7 @@ export function ViewTaskModal({
                                                 type="button"
                                                 key={u._id}
                                                 onClick={() => insertMention(u.username)}
-                                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-indigo-50"
+                                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-blue-50"
                                                 role="option"
                                                 aria-selected="false"
                                             >
@@ -656,7 +656,7 @@ export function ViewTaskModal({
                                     placeholder="Write a comment… use @ to mention a teammate (Ctrl+Enter to send)"
                                     rows={3}
                                     maxLength={5000}
-                                    className="w-full resize-none rounded-xl border border-slate-200 p-3 pr-14 text-sm outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                                    className="w-full resize-none rounded-xl border border-slate-200 p-3 pr-14 text-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                                     aria-label="Write a comment"
                                 />
                                 <button type="submit" disabled={!commentText.trim()} aria-label="Send comment" className="absolute bottom-3 right-3 rounded-lg bg-slate-900 p-2 text-white transition-colors hover:bg-slate-800 disabled:opacity-30">
@@ -674,7 +674,7 @@ export function ViewTaskModal({
                                 value={task.status}
                                 disabled={!canEdit}
                                 onChange={(e) => save({ status: e.target.value })}
-                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60"
                             >
                                 {TASK_STATUSES.map((s) => (
                                     <option key={s.id} value={s.id} disabled={s.id === "done" && openBlockers.length > 0}>
@@ -685,7 +685,7 @@ export function ViewTaskModal({
                         </Field>
 
                         <Field label="Priority" icon={Flag}>
-                            <select value={task.priority} disabled={!canEdit} onChange={(e) => save({ priority: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60">
+                            <select value={task.priority} disabled={!canEdit} onChange={(e) => save({ priority: e.target.value })} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60">
                                 {TASK_PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                             </select>
                         </Field>
@@ -695,7 +695,7 @@ export function ViewTaskModal({
                                 value={assigneeId}
                                 disabled={!isAdmin}
                                 onChange={(e) => save({ assignedTo: e.target.value || null })}
-                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60"
                             >
                                 <option value="">Unassigned</option>
                                 {members.map((m) => (
@@ -710,7 +710,7 @@ export function ViewTaskModal({
                                 value={dueValue}
                                 disabled={!canEdit}
                                 onChange={(e) => save({ dueDate: e.target.value || null })}
-                                className={`w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60 ${isOverdue(task) ? "border-red-300 text-red-600" : "border-slate-200"}`}
+                                className={`w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60 ${isOverdue(task) ? "border-red-300 text-red-600" : "border-slate-200"}`}
                             />
                         </Field>
 
@@ -721,7 +721,7 @@ export function ViewTaskModal({
                                     defaultValue={task.estimatedHours ?? ""}
                                     disabled={!canEdit}
                                     onBlur={(e) => save({ estimatedHours: e.target.value === "" ? null : Number(e.target.value) })}
-                                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60"
+                                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60"
                                 />
                             </Field>
                             <Field label="Logged (h)" icon={Clock}>
@@ -730,7 +730,7 @@ export function ViewTaskModal({
                                     defaultValue={task.actualHours ?? ""}
                                     disabled={!canEdit}
                                     onBlur={(e) => save({ actualHours: e.target.value === "" ? null : Number(e.target.value) })}
-                                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60"
+                                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60"
                                 />
                             </Field>
                         </div>
@@ -744,7 +744,7 @@ export function ViewTaskModal({
                                     const tags = e.target.value.split(",").map((t) => t.trim()).filter(Boolean);
                                     if (tags.join(",") !== (task.tags || []).join(",")) save({ tags });
                                 }}
-                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500 disabled:opacity-60"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-blue-500 disabled:opacity-60"
                             />
                         </Field>
 

@@ -82,7 +82,7 @@ export function McpConnect() {
         <div className="space-y-6 rounded-xl border border-slate-200/80 bg-white p-8 shadow-sm">
             <div>
                 <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-                    <Plug className="h-5 w-5 text-violet-600" /> Connect AI tools (MCP)
+                    <Plug className="h-5 w-5 text-blue-600" /> Connect AI tools (MCP)
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
                     Let Claude Code, Claude Desktop or Cursor read and update your projects. A token acts as you, with exactly your

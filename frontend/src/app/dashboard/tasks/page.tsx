@@ -66,7 +66,7 @@ export default function MyTasksPage() {
             case "critical": return "text-red-600 bg-red-50";
             case "high": return "text-orange-600 bg-orange-50";
             case "low": return "text-slate-600 bg-slate-50";
-            default: return "text-indigo-600 bg-indigo-50";
+            default: return "text-blue-600 bg-blue-50";
         }
     };
 

@@ -35,7 +35,7 @@ export default function VerifyEmailPage() {
                     <XCircle className="h-5 w-5" /> {message}
                 </p>
             )}
-            <Link href="/dashboard" className="mt-6 block text-center text-sm font-bold text-indigo-600 hover:underline">Go to dashboard</Link>
+            <Link href="/dashboard" className="mt-6 block text-center text-sm font-bold text-blue-600 hover:underline">Go to dashboard</Link>
         </AuthCard>
     );
 }

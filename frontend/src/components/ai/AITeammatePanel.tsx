@@ -105,16 +105,16 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
         setDraft((d) => (d ? { ...d, [field]: [...d[field], ""] } : d));
 
     return (
-        <section className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50/70 to-white p-4">
+        <section className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
             <div className="flex items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-violet-700">
+                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-700">
                     <Bot className="h-4 w-4" /> AI Teammate
                 </h3>
                 {!draft && (
                     <button
                         onClick={propose}
                         disabled={busy === "propose"}
-                        className="flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-60"
+                        className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-60"
                     >
                         <Sparkles className={`h-3.5 w-3.5 ${busy === "propose" ? "animate-pulse" : ""}`} />
                         {busy === "propose" ? "Thinking…" : "Break this down"}
@@ -129,8 +129,8 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
             )}
 
             {learned && (
-                <div className="mt-3 rounded-xl bg-white p-3 text-xs text-slate-600 ring-1 ring-violet-100">
-                    <p className="mb-1 flex items-center gap-1.5 font-bold text-violet-700">
+                <div className="mt-3 rounded-xl bg-white p-3 text-xs text-slate-600 ring-1 ring-blue-100">
+                    <p className="mb-1 flex items-center gap-1.5 font-bold text-blue-700">
                         <Lightbulb className="h-3.5 w-3.5" />
                         {learned.kind === "accepted" ? "Applied as suggested" : "Feedback saved"}
                     </p>
@@ -140,7 +140,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
                         <p>
                             The AI will look for patterns in feedback like this. A lesson reaches its memory only after it repeats,
                             passes the safety and regression checks, and an admin approves it in{" "}
-                            <Link href={`/dashboard/projects/${projectId}/ai-learning`} className="font-bold text-violet-700 hover:underline">
+                            <Link href={`/dashboard/projects/${projectId}/ai-learning`} className="font-bold text-blue-700 hover:underline">
                                 AI Learning
                             </Link>
                             .
@@ -152,7 +152,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
             {draft && (
                 <div className="mt-3 space-y-4">
                     {!!proposal?.lessonsUsed && (
-                        <p className="text-[11px] font-semibold text-violet-600">
+                        <p className="text-[11px] font-semibold text-blue-600">
                             Followed {proposal.lessonsUsed} approved lesson{proposal.lessonsUsed > 1 ? "s" : ""} (memory v{proposal.memoryVersion})
                         </p>
                     )}
@@ -170,7 +170,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
                                             onChange={(e) => editList(field, i, e.target.value)}
                                             maxLength={field === "subtasks" ? 100 : 300}
                                             aria-label={`${field === "subtasks" ? "Subtask" : "Criterion"} ${i + 1}`}
-                                            className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-violet-400 focus:outline-none"
+                                            className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-blue-400 focus:outline-none"
                                         />
                                         <button
                                             onClick={() => editList(field, i, null)}
@@ -182,7 +182,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
                                     </li>
                                 ))}
                             </ul>
-                            <button onClick={() => addItem(field)} className="mt-1.5 flex items-center gap-1 text-xs font-bold text-violet-600 hover:underline">
+                            <button onClick={() => addItem(field)} className="mt-1.5 flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">
                                 <Plus className="h-3 w-3" /> Add
                             </button>
                         </div>
@@ -195,7 +195,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
                             onChange={(e) => setDraft({ ...draft, comment: e.target.value })}
                             rows={2}
                             maxLength={1500}
-                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-violet-400 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-blue-400 focus:outline-none"
                         />
                     </div>
 
@@ -207,7 +207,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
                                 placeholder="Why? (the AI learns from this)"
                                 maxLength={500}
                                 autoFocus
-                                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:border-violet-400 focus:outline-none"
+                                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:border-blue-400 focus:outline-none"
                             />
                             <button
                                 onClick={reject}
@@ -223,7 +223,7 @@ export function AITeammatePanel({ projectId, taskId, onApplied }: { projectId: s
                             <button
                                 onClick={apply}
                                 disabled={busy === "apply"}
-                                className="flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-60"
+                                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-60"
                             >
                                 <Check className="h-3.5 w-3.5" /> {busy === "apply" ? "Applying…" : "Apply plan"}
                             </button>

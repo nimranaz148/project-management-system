@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
                 <form onSubmit={submit} className="space-y-4">
                     <label className="block">
                         <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Email</span>
-                        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 px-4 font-medium outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+                        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 px-4 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
                     </label>
                     {error && <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-600">{error}</p>}
                     <button disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 font-bold text-white hover:bg-slate-800 disabled:opacity-60">
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
                     </button>
                 </form>
             )}
-            <Link href="/auth" className="mt-6 block text-center text-sm font-bold text-indigo-600 hover:underline">Back to sign in</Link>
+            <Link href="/auth" className="mt-6 block text-center text-sm font-bold text-blue-600 hover:underline">Back to sign in</Link>
         </AuthCard>
     );
 }

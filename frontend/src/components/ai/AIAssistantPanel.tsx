@@ -54,7 +54,7 @@ export function AIAssistantPanel() {
                     aria-label="Ask AI"
                     className="fixed bottom-6 right-6 z-50 flex h-10 items-center gap-2 rounded-full bg-slate-900 pl-3 pr-4 text-[13px] font-medium text-white shadow-lg shadow-slate-900/20 ring-1 ring-white/10 transition hover:bg-slate-800"
                 >
-                    <Sparkles className="h-4 w-4 text-indigo-300" />
+                    <Sparkles className="h-4 w-4 text-blue-300" />
                     Ask AI
                 </button>
             )}
@@ -64,8 +64,8 @@ export function AIAssistantPanel() {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                     <div className="flex items-center gap-3 relative z-10">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50">
-                            <Sparkles className="h-4 w-4 text-indigo-600" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
+                            <Sparkles className="h-4 w-4 text-blue-600" />
                         </div>
                         <div>
                             <h3 className="text-sm font-semibold text-slate-900">Ask AI</h3>
@@ -81,8 +81,8 @@ export function AIAssistantPanel() {
                 <div className="h-[400px] overflow-y-auto p-4 space-y-4 bg-slate-50/50">
                     {messages.map((msg, i) => (
                         <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'user' ? 'bg-slate-200' : 'bg-indigo-50'}`}>
-                                {msg.role === 'user' ? <User className="w-4 h-4 text-slate-600" /> : <Sparkles className="h-3.5 w-3.5 text-indigo-600" />}
+                            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'user' ? 'bg-slate-200' : 'bg-blue-50'}`}>
+                                {msg.role === 'user' ? <User className="w-4 h-4 text-slate-600" /> : <Sparkles className="h-3.5 w-3.5 text-blue-600" />}
                             </div>
                             <div className={`p-3 rounded-2xl max-w-[80%] text-sm font-medium leading-relaxed ${msg.role === 'user' ? 'bg-slate-900 text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'}`}>
                                 {msg.content}
@@ -91,8 +91,8 @@ export function AIAssistantPanel() {
                     ))}
                     {loading && (
                         <div className="flex gap-3">
-                            <div className="w-7 h-7 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
-                                <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                            <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
+                                <Sparkles className="h-3.5 w-3.5 text-blue-600" />
                             </div>
                             <div className="p-4 rounded-2xl bg-white border border-slate-200 rounded-tl-sm shadow-sm flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" />

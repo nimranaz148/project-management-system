@@ -40,14 +40,14 @@ export function TaskFilters({ value, onChange, members }: { value: Filters; onCh
                     onChange={(e) => onChange({ ...value, search: e.target.value })}
                     placeholder="Filter by title, tag or key…"
                     aria-label="Filter tasks"
-                    className="h-8 w-full rounded-md border border-slate-200 bg-white pl-8 pr-3 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/15"
+                    className="h-8 w-full rounded-md border border-slate-200 bg-white pl-8 pr-3 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15"
                 />
             </div>
             <select
                 value={value.assignee}
                 onChange={(e) => onChange({ ...value, assignee: e.target.value })}
                 aria-label="Filter by assignee"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-700 outline-none hover:border-slate-300 focus:border-indigo-400"
+                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-700 outline-none hover:border-slate-300 focus:border-blue-400"
             >
                 <option value="">All assignees</option>
                 <option value="me">Assigned to me</option>
@@ -60,7 +60,7 @@ export function TaskFilters({ value, onChange, members }: { value: Filters; onCh
                 value={value.priority}
                 onChange={(e) => onChange({ ...value, priority: e.target.value })}
                 aria-label="Filter by priority"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-700 outline-none hover:border-slate-300 focus:border-indigo-400"
+                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-700 outline-none hover:border-slate-300 focus:border-blue-400"
             >
                 <option value="">All priorities</option>
                 {TASK_PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -83,7 +83,7 @@ export function PresenceStack({ users }: { users: { userId: string; username: st
                     <div
                         key={u.userId}
                         title={`${u.fullName || u.username} is viewing`}
-                        className="relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-indigo-100 text-[10px] font-semibold uppercase text-indigo-700"
+                        className="relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-blue-100 text-[10px] font-semibold uppercase text-blue-700"
                     >
                         {(u.fullName || u.username).charAt(0)}
                         <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />

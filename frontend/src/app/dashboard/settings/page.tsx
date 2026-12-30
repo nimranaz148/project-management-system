@@ -213,13 +213,13 @@ export default function SettingsPage() {
                                                 className="w-24 h-24 rounded-xl object-cover border-2 border-slate-200 shadow-md" 
                                             />
                                         ) : (
-                                            <div className="w-24 h-24 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-md">
+                                            <div className="w-24 h-24 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl font-bold shadow-md">
                                                 {initials}
                                             </div>
                                         )}
                                         <button 
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="absolute -bottom-2 -right-2 bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-xl shadow-lg transition-transform hover:scale-110"
+                                            className="absolute -bottom-2 -right-2 bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-xl shadow-lg transition-transform hover:scale-110"
                                             title="Change picture"
                                         >
                                             <Camera className="w-4 h-4" />
@@ -253,7 +253,7 @@ export default function SettingsPage() {
                                                 <button
                                                     onClick={handleAvatarUpload}
                                                     disabled={avatarLoading}
-                                                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-2"
+                                                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-2"
                                                 >
                                                     {avatarLoading ? (
                                                         <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -428,7 +428,7 @@ export default function SettingsPage() {
                                         type="checkbox" 
                                         checked={notifState.taskAssigned} 
                                         onChange={(e) => setNotifState({ ...notifState, taskAssigned: e.target.checked })}
-                                        className="w-5 h-5 text-indigo-600 rounded cursor-pointer accent-slate-900" 
+                                        className="w-5 h-5 text-blue-600 rounded cursor-pointer accent-slate-900" 
                                     />
                                 </div>
 
@@ -441,7 +441,7 @@ export default function SettingsPage() {
                                         type="checkbox" 
                                         checked={notifState.projectUpdates} 
                                         onChange={(e) => setNotifState({ ...notifState, projectUpdates: e.target.checked })}
-                                        className="w-5 h-5 text-indigo-600 rounded cursor-pointer accent-slate-900" 
+                                        className="w-5 h-5 text-blue-600 rounded cursor-pointer accent-slate-900" 
                                     />
                                 </div>
 
@@ -454,7 +454,7 @@ export default function SettingsPage() {
                                         type="checkbox" 
                                         checked={notifState.aiDigest} 
                                         onChange={(e) => setNotifState({ ...notifState, aiDigest: e.target.checked })}
-                                        className="w-5 h-5 text-indigo-600 rounded cursor-pointer accent-slate-900" 
+                                        className="w-5 h-5 text-blue-600 rounded cursor-pointer accent-slate-900" 
                                     />
                                 </div>
                             </div>
@@ -474,7 +474,7 @@ export default function SettingsPage() {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
-                                    <div className="flex items-center gap-2 text-indigo-600 mb-2">
+                                    <div className="flex items-center gap-2 text-blue-600 mb-2">
                                         <Cloud className="w-5 h-5" />
                                         <h4 className="font-bold text-slate-900 text-sm">S3-compatible private storage</h4>
                                     </div>
@@ -488,7 +488,7 @@ export default function SettingsPage() {
                                 </div>
 
                                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
-                                    <div className="flex items-center gap-2 text-purple-600 mb-2">
+                                    <div className="flex items-center gap-2 text-blue-600 mb-2">
                                         <Shield className="w-5 h-5" />
                                         <h4 className="font-bold text-slate-900 text-sm">Region & Security</h4>
                                     </div>

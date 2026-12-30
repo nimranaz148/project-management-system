@@ -60,7 +60,7 @@ export default function GlobalTeamPage() {
                         className="bg-white border border-slate-200/80 rounded-xl p-6 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 transition-all cursor-pointer group flex flex-col"
                     >
                         <div className="flex justify-between items-start mb-4">
-                            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-semibold text-xl uppercase">
+                            <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center font-semibold text-xl uppercase">
                                 {item.project.name.charAt(0)}
                             </div>
                             <Badge variant="outline" className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px]">

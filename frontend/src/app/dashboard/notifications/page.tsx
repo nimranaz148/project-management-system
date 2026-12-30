@@ -79,13 +79,13 @@ export default function NotificationsPage() {
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
-                        <Inbox className="w-8 h-8 text-indigo-600" />
+                        <Inbox className="w-8 h-8 text-blue-600" />
                         Inbox
                     </h1>
                     <p className="text-slate-500 font-medium mt-1">You have {unreadCount} unread notifications.</p>
                 </div>
                 {unreadCount > 0 && (
-                    <button onClick={handleMarkAllRead} className="text-sm font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
+                    <button onClick={handleMarkAllRead} className="text-sm font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-4 py-2 rounded-xl transition-colors flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4" />
                         Mark all as read
                     </button>
@@ -108,9 +108,9 @@ export default function NotificationsPage() {
                         <div 
                             key={notification._id} 
                             onClick={() => handleNotificationClick(notification)}
-                            className={`p-5 flex items-start gap-4 border-b border-slate-100 cursor-pointer transition-colors ${!notification.isRead ? 'bg-indigo-50/30 hover:bg-indigo-50/50' : 'hover:bg-slate-50'}`}
+                            className={`p-5 flex items-start gap-4 border-b border-slate-100 cursor-pointer transition-colors ${!notification.isRead ? 'bg-blue-50/30 hover:bg-blue-50/50' : 'hover:bg-slate-50'}`}
                         >
-                            <div className={`w-2 h-2 mt-2 rounded-full shrink-0 ${!notification.isRead ? 'bg-indigo-600' : 'bg-transparent'}`} />
+                            <div className={`w-2 h-2 mt-2 rounded-full shrink-0 ${!notification.isRead ? 'bg-blue-600' : 'bg-transparent'}`} />
                             
                             <div className="flex-1">
                                 <h4 className={`text-sm mb-1 ${!notification.isRead ? 'font-bold text-slate-900' : 'font-medium text-slate-700'}`}>

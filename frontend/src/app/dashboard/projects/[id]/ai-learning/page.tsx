@@ -80,7 +80,7 @@ export default function AILearningPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-900">
-                        <Brain className="h-6 w-6 text-violet-600" /> AI Learning
+                        <Brain className="h-6 w-6 text-blue-600" /> AI Learning
                     </h2>
                     <p className="mt-1 max-w-2xl text-sm text-slate-500">
                         The AI Teammate improves from your feedback, but never on its own word: every lesson needs repeated evidence,
@@ -92,7 +92,7 @@ export default function AILearningPage() {
                         onClick={() => act("dream", () => runLearningNow(projectId))}
                         disabled={busy === "dream" || !data.pendingSignals || !data.aiEnabled}
                         title={!data.aiEnabled ? "AI is not configured on the server" : !data.pendingSignals ? "No new feedback to learn from" : ""}
-                        className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
                     >
                         <Play className={`h-4 w-4 ${busy === "dream" ? "animate-pulse" : ""}`} />
                         {busy === "dream" ? "Learning…" : `Run learning now (${data.pendingSignals} new)`}
@@ -114,8 +114,8 @@ export default function AILearningPage() {
                     { icon: History, title: `Memory v${data.memory.version}`, text: "Versioned, with one-click rollback" },
                 ].map((s, i) => (
                     <li key={s.title} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-                        <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700">
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-100 text-[10px]">{i + 1}</span>
+                        <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-[10px]">{i + 1}</span>
                             <s.icon className="h-3.5 w-3.5" /> {s.title}
                         </div>
                         <p className="text-xs text-slate-500">{s.text}</p>
@@ -190,12 +190,12 @@ export default function AILearningPage() {
                                             aria-label="Edit lesson"
                                             className="flex-1 rounded-lg border border-slate-200 px-2 py-1 text-sm"
                                         />
-                                        <button className="text-xs font-bold text-violet-700">Save</button>
+                                        <button className="text-xs font-bold text-blue-700">Save</button>
                                     </form>
                                 ) : (
                                     <>
                                         <span className="flex-1 text-slate-700">{l.text}</span>
-                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${l.source === "manual" ? "bg-sky-50 text-sky-700" : "bg-violet-50 text-violet-700"}`}>
+                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${l.source === "manual" ? "bg-sky-50 text-sky-700" : "bg-blue-50 text-blue-700"}`}>
                                             {l.source}
                                         </span>
                                         {isAdmin && (
@@ -295,7 +295,7 @@ export default function AILearningPage() {
                                     </span>
                                 )}
                                 {isAdmin && c.status === "failed_gate" && (
-                                    <button onClick={() => act(`gate-${c._id}`, () => rerunGate(projectId, c._id))} className="text-xs font-bold text-violet-700 hover:underline">
+                                    <button onClick={() => act(`gate-${c._id}`, () => rerunGate(projectId, c._id))} className="text-xs font-bold text-blue-700 hover:underline">
                                         Re-run gate
                                     </button>
                                 )}

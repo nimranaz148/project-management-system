@@ -18,7 +18,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         "placeholder:text-slate-400",
         // Smooth focus ring in indigo
         "outline-none transition-all duration-200",
-        "focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20",
+        "focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20",
         // Disabled state
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-slate-100",
         className

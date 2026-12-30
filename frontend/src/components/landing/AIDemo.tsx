@@ -23,18 +23,18 @@ export function TeammatePanel() {
     return (
         <div>
             <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px] text-zinc-300">
-                <Sparkles className="h-4 w-4 text-indigo-300" />
+                <Sparkles className="h-4 w-4 text-blue-300" />
                 Break down <span className="font-medium text-white">WEB-12 · Checkout flow redesign</span>
             </div>
-            <div className="mt-4 rounded-lg border border-indigo-400/20 bg-indigo-500/[0.06] p-4">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-indigo-300">
+            <div className="mt-4 rounded-lg border border-blue-400/20 bg-blue-500/[0.06] p-4">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-blue-300">
                     Proposal · 5 subtasks
                     <span className="normal-case tracking-normal text-zinc-500">uses 2 approved lessons</span>
                 </div>
                 <ul className="mt-3 space-y-2">
                     {SUBTASKS.slice(0, shown).map((s) => (
                         <li key={s} className="pc-rise flex items-center gap-2.5 text-[13px] text-zinc-200">
-                            <span className="flex h-4 w-4 items-center justify-center rounded border border-indigo-300/40"><Check className="h-3 w-3 text-indigo-300" /></span>
+                            <span className="flex h-4 w-4 items-center justify-center rounded border border-blue-300/40"><Check className="h-3 w-3 text-blue-300" /></span>
                             {s}
                         </li>
                     ))}
@@ -86,7 +86,7 @@ export function InboxPanel() {
     const items = [
         { sev: "Urgent", tone: "bg-red-500/15 text-red-300", title: "WEB-12 will miss its date", text: "Due Fri, estimate says 4 more days.", action: "Move to next Wed" },
         { sev: "Stale", tone: "bg-amber-500/15 text-amber-300", title: "WEB-9 hasn't moved in 5 days", text: "In Progress since Monday, no comments.", action: "Ask Hamza for status" },
-        { sev: "Unowned", tone: "bg-indigo-500/15 text-indigo-300", title: "Critical task with nobody on it", text: "PII redaction in event pipeline.", action: "Assign to Zainab" },
+        { sev: "Unowned", tone: "bg-blue-500/15 text-blue-300", title: "Critical task with nobody on it", text: "PII redaction in event pipeline.", action: "Assign to Zainab" },
     ];
     return (
         <ul className="space-y-2.5">
@@ -140,14 +140,14 @@ export function AIDemo() {
                                     on ? "border-white/15 bg-white/[0.05]" : "border-transparent hover:bg-white/[0.02]"
                                 }`}
                             >
-                                <span className={`flex items-center gap-2 text-xs font-medium ${on ? "text-indigo-300" : "text-zinc-500"}`}>
+                                <span className={`flex items-center gap-2 text-xs font-medium ${on ? "text-blue-300" : "text-zinc-500"}`}>
                                     <t.icon className="h-4 w-4" /> {t.label}
                                 </span>
                                 <span className={`mt-2 block text-[17px] font-semibold ${on ? "text-white" : "text-zinc-400"}`}>{t.title}</span>
                                 {on && <span className="pc-rise mt-2 block text-sm leading-relaxed text-zinc-400">{t.text}</span>}
                                 {on && auto && (
                                     <span className="absolute inset-x-0 bottom-0 h-px bg-white/5">
-                                        <span key={t.id} className="block h-px bg-indigo-400" style={{ animation: "pc-progress 7s linear both" }} />
+                                        <span key={t.id} className="block h-px bg-blue-400" style={{ animation: "pc-progress 7s linear both" }} />
                                     </span>
                                 )}
                             </button>
@@ -157,8 +157,7 @@ export function AIDemo() {
             </div>
 
             <div className="relative">
-                <div className="pointer-events-none absolute -inset-6 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.18),transparent_70%)] blur-xl" aria-hidden="true" />
-                <div className="relative min-h-[400px] rounded-2xl border border-white/10 bg-[#0c0d11] p-5 shadow-2xl shadow-black/50 sm:p-6" role="tabpanel" aria-label={active.label}>
+                                <div className="relative min-h-[400px] rounded-2xl border border-white/10 bg-[#141416] p-5 shadow-2xl shadow-black/50 sm:p-6" role="tabpanel" aria-label={active.label}>
                     <div className="mb-5 flex items-center gap-1.5" aria-hidden="true">
                         <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
                         <span className="h-2.5 w-2.5 rounded-full bg-white/10" />

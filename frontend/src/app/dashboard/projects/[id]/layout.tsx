@@ -53,7 +53,7 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
 
     return (
         <div className="-mx-4 -mt-6 flex min-h-0 flex-col sm:-mx-6 lg:-mx-10 lg:-mt-8">
-            <div className="relative border-b border-slate-200/80 bg-white bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.10),transparent_55%),radial-gradient(ellipse_at_top_right,rgba(217,70,239,0.06),transparent_50%)] px-4 pt-6 sm:px-6 lg:px-10">
+            <div className="relative border-b border-slate-200/80 bg-white px-4 pt-6 sm:px-6 lg:px-10">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2.5">
@@ -90,10 +90,10 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
                                         href={target}
                                         aria-current={active ? "page" : undefined}
                                         className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2.5 pt-1 text-[13px] font-medium transition-colors ${
-                                            active ? "border-indigo-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"
+                                            active ? "border-blue-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"
                                         }`}
                                     >
-                                        <Icon className={`h-3.5 w-3.5 ${active ? "text-indigo-600" : ""}`} />
+                                        <Icon className={`h-3.5 w-3.5 ${active ? "text-blue-600" : ""}`} />
                                         {label}
                                     </Link>
                                 );

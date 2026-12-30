@@ -89,7 +89,7 @@ function AuthForm() {
                     <div className="mb-1.5 flex items-center justify-between">
                         <label htmlFor="password" className="text-sm font-medium text-slate-700">Password</label>
                         {!isSignup && (
-                            <Link href="/auth/forgot-password" className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                            <Link href="/auth/forgot-password" className="text-xs font-medium text-blue-600 hover:text-blue-700">
                                 Forgot password?
                             </Link>
                         )}
@@ -133,7 +133,7 @@ function AuthForm() {
 
             <p className="mt-6 text-center text-sm text-slate-500">
                 {isSignup ? "Already have an account? " : "New to ProjectCamp? "}
-                <button type="button" onClick={() => switchMode(isSignup ? "login" : "signup")} className="font-medium text-indigo-600 hover:text-indigo-700">
+                <button type="button" onClick={() => switchMode(isSignup ? "login" : "signup")} className="font-medium text-blue-600 hover:text-blue-700">
                     {isSignup ? "Sign in" : "Create an account"}
                 </button>
             </p>

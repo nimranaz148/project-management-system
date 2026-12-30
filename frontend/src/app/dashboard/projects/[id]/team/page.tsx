@@ -160,7 +160,7 @@ export default function ProjectTeamPage() {
                                 <tr key={member._id} className="hover:bg-slate-50/50 transition-colors group">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3.5">
-                                            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-semibold uppercase shadow-sm border border-indigo-100/60">
+                                            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-semibold uppercase shadow-sm border border-blue-100/60">
                                                 {(member.user?.fullName || member.user?.username || "U").charAt(0)}
                                             </div>
                                             <div>
@@ -180,7 +180,7 @@ export default function ProjectTeamPage() {
                                                     onChange={(e) => handleRoleChange(member, e.target.value as "admin" | "member")}
                                                     className={`text-xs font-bold rounded-xl px-3 py-1.5 border appearance-none pr-8 cursor-pointer outline-none transition-all ${
                                                         member.role === 'admin'
-                                                            ? "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
+                                                            ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
                                                             : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
                                                     }`}
                                                 >
@@ -191,7 +191,7 @@ export default function ProjectTeamPage() {
                                             </div>
                                         ) : (
                                             member.role === 'admin' ? (
-                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">
                                                     <ShieldAlert className="w-3.5 h-3.5" />
                                                     Admin
                                                 </span>
