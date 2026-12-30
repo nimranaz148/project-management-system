@@ -1,0 +1,88 @@
+/*
+ * Dark theme for the signed-in app (Linear-style).
+ * The app's pages use light utility classes; inside .app-dark this layer maps them to a
+ * calm dark palette, so every page, modal and menu switches together.
+ *
+ *   canvas #08090a · panel #0f1011 · raised #141518 · hover #1a1b1e
+ *   text   #f7f8f8 → #d0d3d8 → #b4b7bd → #8a8f98 → #6c707a
+ */
+
+.app-dark {
+  color-scheme: dark;
+  color: #f7f8f8;
+}
+
+/* ── surfaces ── */
+.app-dark .bg-white { background-color: #0f1011; }
+.app-dark .bg-white\/95, .app-dark .bg-white\/90, .app-dark .bg-white\/85, .app-dark .bg-white\/80, .app-dark .bg-white\/70 { background-color: rgba(15, 16, 17, 0.92); }
+.app-dark .bg-slate-50, .app-dark .bg-neutral-50, .app-dark .bg-gray-50,
+.app-dark .bg-slate-50\/80, .app-dark .bg-slate-50\/60, .app-dark .bg-slate-50\/50, .app-dark .bg-neutral-50\/60, .app-dark .bg-neutral-50\/50 { background-color: #141518; }
+.app-dark .bg-slate-100, .app-dark .bg-neutral-100, .app-dark .bg-gray-100 { background-color: #1a1b1e; }
+.app-dark .bg-slate-200, .app-dark .bg-neutral-200, .app-dark .bg-slate-200\/70, .app-dark .bg-neutral-200\/60, .app-dark .bg-neutral-200\/70 { background-color: #232428; }
+.app-dark .bg-\[\#f5f5f6\], .app-dark .bg-\[\#f7f7fb\], .app-dark .bg-\[\#fbfbfc\] { background-color: #08090a; }
+
+/* primary (dark) buttons turn light, like Linear */
+.app-dark .bg-slate-900, .app-dark .bg-neutral-900 { background-color: #e6e6e6; }
+.app-dark .bg-slate-900.text-white, .app-dark .bg-neutral-900.text-white,
+.app-dark .bg-slate-900 .text-white, .app-dark .bg-neutral-900 > .text-white { color: #08090a; }
+.app-dark .hover\:bg-slate-800:hover, .app-dark .hover\:bg-neutral-800:hover, .app-dark .hover\:bg-neutral-700:hover { background-color: #ffffff; }
+.app-dark .bg-neutral-800 { background-color: #2a2b30; }
+
+/* ── text ── */
+.app-dark .text-slate-900, .app-dark .text-neutral-900, .app-dark .text-gray-900, .app-dark .text-black { color: #f7f8f8; }
+.app-dark .text-slate-800, .app-dark .text-neutral-800 { color: #e2e4e7; }
+.app-dark .text-slate-700, .app-dark .text-neutral-700 { color: #d0d3d8; }
+.app-dark .text-slate-600, .app-dark .text-neutral-600, .app-dark .text-gray-600 { color: #b4b7bd; }
+.app-dark .text-slate-500, .app-dark .text-neutral-500, .app-dark .text-gray-500 { color: #8a8f98; }
+.app-dark .text-slate-400, .app-dark .text-neutral-400, .app-dark .text-gray-400 { color: #6c707a; }
+.app-dark .text-slate-300 { color: #50545c; }
+.app-dark .placeholder\:text-slate-400::placeholder, .app-dark .placeholder\:text-neutral-400::placeholder { color: #6c707a; }
+.app-dark .hover\:text-slate-900:hover, .app-dark .hover\:text-neutral-900:hover, .app-dark .hover\:text-slate-800:hover, .app-dark .hover\:text-neutral-800:hover { color: #ffffff; }
+.app-dark .hover\:text-slate-700:hover, .app-dark .hover\:text-slate-600:hover, .app-dark .group:hover .group-hover\:text-slate-600, .app-dark .group:hover .group-hover\:text-neutral-700 { color: #d0d3d8; }
+
+/* ── borders ── */
+.app-dark .border-slate-200, .app-dark .border-neutral-200, .app-dark .border-gray-200,
+.app-dark .border-slate-200\/80, .app-dark .border-slate-200\/70, .app-dark .border-neutral-200\/80 { border-color: rgba(255, 255, 255, 0.08); }
+.app-dark .border-slate-100, .app-dark .border-neutral-100, .app-dark .border-slate-50 { border-color: rgba(255, 255, 255, 0.06); }
+.app-dark .border-slate-300, .app-dark .border-neutral-300 { border-color: rgba(255, 255, 255, 0.14); }
+.app-dark .border-slate-900, .app-dark .border-neutral-900 { border-color: #e6e6e6; }
+.app-dark .divide-slate-100 > :not(:last-child), .app-dark .divide-neutral-100 > :not(:last-child),
+.app-dark .divide-slate-200 > :not(:last-child), .app-dark .divide-neutral-200 > :not(:last-child) { border-color: rgba(255, 255, 255, 0.06); }
+.app-dark .ring-slate-200, .app-dark .ring-neutral-200, .app-dark .ring-neutral-200\/80, .app-dark .ring-slate-900\/\[0\.04\] { --tw-ring-color: rgba(255, 255, 255, 0.08); }
+.app-dark .ring-white { --tw-ring-color: #0f1011; }
+.app-dark .hover\:border-slate-300:hover, .app-dark .hover\:border-neutral-300:hover, .app-dark .hover\:border-neutral-400:hover { border-color: rgba(255, 255, 255, 0.18); }
+.app-dark .focus\:border-slate-900:focus, .app-dark .focus\:border-blue-500:focus, .app-dark .focus\:border-blue-400:focus { border-color: rgba(255, 255, 255, 0.35); }
+
+/* ── hovers ── */
+.app-dark .hover\:bg-slate-50:hover, .app-dark .hover\:bg-neutral-50:hover, .app-dark .hover\:bg-slate-50\/70:hover, .app-dark .hover\:bg-slate-50\/50:hover { background-color: #16171a; }
+.app-dark .hover\:bg-slate-100:hover, .app-dark .hover\:bg-neutral-100:hover, .app-dark .hover\:bg-neutral-200\/50:hover, .app-dark .hover\:bg-neutral-200\/60:hover, .app-dark .hover\:bg-slate-200\/70:hover { background-color: #1a1b1e; }
+.app-dark .hover\:bg-white:hover { background-color: #1a1b1e; }
+
+/* ── tinted status surfaces (meaning only) ── */
+.app-dark .bg-red-50 { background-color: rgba(229, 72, 77, 0.12); }
+.app-dark .bg-red-100 { background-color: rgba(229, 72, 77, 0.18); }
+.app-dark .hover\:bg-red-50:hover { background-color: rgba(229, 72, 77, 0.16); }
+.app-dark .text-red-600, .app-dark .text-red-700, .app-dark .text-red-500 { color: #ff8f92; }
+.app-dark .border-red-100, .app-dark .border-red-200 { border-color: rgba(229, 72, 77, 0.3); }
+
+.app-dark .bg-blue-50, .app-dark .bg-sky-50 { background-color: rgba(78, 124, 246, 0.12); }
+.app-dark .bg-blue-100 { background-color: rgba(78, 124, 246, 0.18); }
+.app-dark .hover\:bg-blue-100:hover, .app-dark .hover\:bg-blue-50:hover { background-color: rgba(78, 124, 246, 0.2); }
+.app-dark .text-blue-600, .app-dark .text-blue-700, .app-dark .text-blue-800, .app-dark .text-blue-900, .app-dark .text-sky-700 { color: #9db8ff; }
+.app-dark .border-blue-100, .app-dark .border-blue-200 { border-color: rgba(78, 124, 246, 0.3); }
+
+.app-dark .bg-emerald-50, .app-dark .bg-green-50 { background-color: rgba(63, 178, 127, 0.12); }
+.app-dark .text-emerald-600, .app-dark .text-emerald-700, .app-dark .text-green-700 { color: #6fd3a3; }
+.app-dark .border-emerald-100, .app-dark .border-emerald-200 { border-color: rgba(63, 178, 127, 0.3); }
+
+.app-dark .bg-amber-50, .app-dark .bg-orange-50, .app-dark .bg-yellow-50 { background-color: rgba(245, 165, 36, 0.12); }
+.app-dark .text-amber-600, .app-dark .text-amber-700, .app-dark .text-orange-700 { color: #f5c26b; }
+.app-dark .border-amber-100, .app-dark .border-amber-200 { border-color: rgba(245, 165, 36, 0.3); }
+
+/* ── form controls ── */
+.app-dark input, .app-dark textarea, .app-dark select { color: #f7f8f8; }
+.app-dark input::placeholder, .app-dark textarea::placeholder { color: #6c707a; }
+.app-dark option { background: #141518; color: #f7f8f8; }
+
+/* ── shadows read as lines on dark ── */
+.app-dark .shadow-sm, .app-dark .shadow-md, .app-dark .shadow-lg, .app-dark .shadow-xl { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px -8px rgba(0, 0, 0, 0.6); }

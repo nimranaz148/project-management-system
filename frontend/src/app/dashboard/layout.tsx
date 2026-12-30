@@ -44,13 +44,13 @@ function NavItem({ icon: Icon, label, href, active, badge }: { icon: React.Eleme
             href={href}
             aria-current={active ? "page" : undefined}
             className={`group relative flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-all ${
-                active ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-neutral-200/80" : "text-neutral-600 hover:bg-neutral-200/50 hover:text-neutral-900"
+                active ? "bg-white/[0.07] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-white/[0.04] hover:text-[#e2e4e7]"
             }`}
         >
-                        <Icon className={`h-4 w-4 ${active ? "text-neutral-900" : "text-neutral-500 group-hover:text-neutral-700"}`} />
+                        <Icon className={`h-[15px] w-[15px] ${active ? "text-[#e2e4e7]" : "text-[#8a8f98]"}`} />
             <span className="flex-1 truncate">{label}</span>
             {!!badge && badge > 0 && (
-                <span className="rounded-full bg-neutral-900 px-1.5 text-[10px] font-semibold leading-4 text-white">{badge > 99 ? "99+" : badge}</span>
+                <span className="rounded-full bg-white/[0.1] px-1.5 text-[10px] font-semibold leading-4 text-[#e2e4e7]">{badge > 99 ? "99+" : badge}</span>
             )}
         </Link>
     );
@@ -78,6 +78,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const [drawerPath, setDrawerPath] = useState<string | null>(null);
     const sidebarOpen = drawerPath === pathname;
     const setSidebarOpen = (open: boolean) => setDrawerPath(open ? pathname : null);
+
+    // Dark app theme on <html> while the dashboard is open, so portals (menus, dialogs) match
+    useEffect(() => {
+        const root = document.documentElement;
+        root.classList.add("dark", "app-dark");
+        return () => root.classList.remove("dark", "app-dark");
+    }, []);
 
     // Ctrl/Cmd+K opens global search
     useEffect(() => {
@@ -187,40 +194,69 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const aiProject = currentProjectId || projects[0]?._id;
 
     return (
-        <div className="flex min-h-screen bg-[#f5f5f6] font-sans text-neutral-900 selection:bg-blue-100">
+        <div className="flex min-h-screen bg-[#08090a] font-sans text-[#f7f8f8] selection:bg-white/20">
             {/* ── Sidebar ── */}
             {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
             <aside
-                className={`fixed z-40 flex h-full w-60 flex-col overflow-clip bg-[#f5f5f6] text-neutral-700 transition-transform max-lg:border-r max-lg:border-neutral-200 lg:translate-x-0 ${
+                className={`fixed z-40 flex h-full w-[264px] flex-row overflow-clip bg-[#08090a] text-[#8a8f98] transition-transform max-lg:border-r max-lg:border-white/[0.08] lg:translate-x-0 ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
                 aria-label="Sidebar"
             >
-                <div className="relative flex h-14 items-center justify-between px-3">
-                    <Link href="/dashboard" className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 hover:bg-neutral-200/60">
-                        <LogoMark className="h-6 w-6" />
-                        <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-semibold leading-tight text-neutral-900">ProjectCamp</span>
-                            <span className="block truncate text-[11px] leading-tight text-neutral-500">{projects.length} {projects.length === 1 ? "project" : "projects"}</span>
-                        </span>
+                {/* icon rail */}
+                <div className="flex w-12 shrink-0 flex-col items-center gap-1 py-3">
+                    <Link href="/dashboard" aria-label="ProjectCamp home" className="mb-3 rounded-md">
+                        <LogoMark className="h-6 w-6" inverted />
                     </Link>
-                    <button onClick={() => setSidebarOpen(false)} className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 lg:hidden" aria-label="Close menu">
+                    {[
+                        { href: "/dashboard", icon: Home, label: "Home", on: pathname === "/dashboard" },
+                        { href: "/dashboard/notifications", icon: Bell, label: "Inbox", on: pathname.startsWith("/dashboard/notifications") },
+                        { href: aiProject ? `/dashboard/projects/${aiProject}/ai-inbox` : "/dashboard/projects/new", icon: Sparkles, label: "AI Inbox", on: pathname.endsWith("/ai-inbox") },
+                        { href: "/dashboard/projects", icon: FolderKanban, label: "Projects", on: pathname === "/dashboard/projects" },
+                    ].map((r) => (
+                        <Link
+                            key={r.label}
+                            href={r.href}
+                            aria-label={r.label}
+                            title={r.label}
+                            className={`flex h-8 w-8 items-center justify-center rounded-md transition ${r.on ? "bg-white/[0.08] text-[#f7f8f8]" : "text-[#6c707a] hover:bg-white/[0.04] hover:text-[#d0d3d8]"}`}
+                        >
+                            <r.icon className="h-4 w-4" />
+                        </Link>
+                    ))}
+                    <button onClick={() => setPaletteOpen(true)} aria-label="Search" title="Search (Ctrl K)" className="flex h-8 w-8 items-center justify-center rounded-md text-[#6c707a] hover:bg-white/[0.04] hover:text-[#d0d3d8]">
+                        <Search className="h-4 w-4" />
+                    </button>
+                    <Link href="/dashboard/settings" aria-label="Settings" title="Settings" className="mt-auto flex h-8 w-8 items-center justify-center rounded-md text-[#6c707a] hover:bg-white/[0.04] hover:text-[#d0d3d8]">
+                        <Settings className="h-4 w-4" />
+                    </Link>
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col pr-1">
+                <div className="relative flex h-14 items-center justify-between gap-2 px-2">
+                    <Link href="/dashboard" className="min-w-0 flex-1 rounded-md px-2 py-1 hover:bg-white/[0.04]">
+                        <span className="block truncate text-[14px] font-[590] text-[#f7f8f8]">ProjectCamp</span>
+                    </Link>
+                    <Link href="/dashboard/projects/new" aria-label="New project" title="New project" className="flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-[#b4b7bd] hover:bg-white/[0.08] hover:text-white">
+                        <Plus className="h-3.5 w-3.5" />
+                    </Link>
+                    <button onClick={() => setSidebarOpen(false)} className="rounded-md p-1 text-[#8a8f98] hover:bg-white/[0.06] lg:hidden" aria-label="Close menu">
                         <X className="h-4 w-4" />
                     </button>
                 </div>
 
-                <div className="relative px-3 pb-2">
+                <div className="relative px-2 pb-2">
                     <button
                         onClick={() => setPaletteOpen(true)}
-                        className="flex h-8 w-full items-center gap-2 rounded-md border border-neutral-200/80 bg-white px-2 text-[13px] text-neutral-500 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-neutral-300 hover:text-neutral-700"
+                        className="flex h-8 w-full items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.02] px-2 text-[13px] text-[#6c707a] transition-colors hover:border-white/[0.12] hover:text-[#b4b7bd]"
                     >
                         <Search className="h-3.5 w-3.5" />
                         <span className="flex-1 text-left">Search…</span>
-                        <kbd className="rounded border border-neutral-200 bg-neutral-50 px-1 font-mono text-[10px] text-neutral-500">Ctrl K</kbd>
+                        <kbd className="rounded border border-white/[0.08] px-1 font-mono text-[10px] text-[#6c707a]">Ctrl K</kbd>
                     </button>
                 </div>
 
-                <nav className="relative flex-1 space-y-5 overflow-y-auto px-3 py-2 [scrollbar-width:thin]">
+                <nav className="relative flex-1 space-y-5 overflow-y-auto px-2 py-2 [scrollbar-color:rgba(255,255,255,0.1)_transparent] [scrollbar-width:thin]">
                     <div className="space-y-0.5">
                         <NavItem icon={Home} label="Home" href="/dashboard" active={pathname === "/dashboard"} />
                         <NavItem icon={CheckSquare} label="My tasks" href="/dashboard/tasks" active={pathname.startsWith("/dashboard/tasks")} />
@@ -264,7 +300,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         href={`/dashboard/projects/${p._id}/board`}
                                         aria-current={active ? "page" : undefined}
                                         className={`flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-colors ${
-                                            active ? "bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-neutral-200/80" : "text-neutral-600 hover:bg-neutral-200/50 hover:text-neutral-900"
+                                            active ? "bg-white/[0.07] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-white/[0.04] hover:text-[#e2e4e7]"
                                         }`}
                                     >
                                         <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${projectColor(p._id)}`} />
@@ -312,12 +348,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
+                </div>
             </aside>
 
             {/* ── Main ── */}
-            <div className="flex min-w-0 flex-1 flex-col lg:ml-60 lg:py-2 lg:pr-2">
-                <div className="flex min-h-screen flex-1 flex-col bg-white lg:min-h-[calc(100vh-1rem)] lg:rounded-xl lg:border lg:border-neutral-200/80 lg:shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-neutral-200/80 bg-white/95 px-4 backdrop-blur sm:px-6 lg:top-2 lg:rounded-t-xl">
+            <div className="flex min-w-0 flex-1 flex-col lg:ml-[264px] lg:py-2 lg:pr-2">
+                <div className="flex min-h-screen flex-1 flex-col bg-[#0f1011] lg:min-h-[calc(100vh-1rem)] lg:rounded-xl lg:border lg:border-white/[0.08]">
+                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-white/[0.06] bg-[#0f1011]/95 px-4 backdrop-blur sm:px-6 lg:top-2 lg:rounded-t-xl">
                     <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="-ml-1 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
                         <Menu className="h-4 w-4" />
                     </button>
