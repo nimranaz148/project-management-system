@@ -44,12 +44,23 @@ app.use(sanitizeInput);
 
 //-----------------------CORS------------------------
 const allowedOrigins = getAllowedOrigins();
+// Vercel preview deployments get a new URL per branch/commit. CORS_ORIGIN_PATTERN (a regex)
+// lets this team's previews in without listing each one, e.g.
+//   ^https://projectcamp-[a-z0-9-]+-nimra-nazs-projects\.vercel\.app$
+// Only this team can create URLs under its own scope, so the pattern stays narrow.
+const originPattern = (() => {
+    try {
+        return process.env.CORS_ORIGIN_PATTERN ? new RegExp(process.env.CORS_ORIGIN_PATTERN) : null;
+    } catch {
+        return null;
+    }
+})();
 
 app.use(
     cors({
         origin: (origin, callback) => {
             if (!origin) return callback(null, true); // curl, server-to-server, health checks
-            if (allowedOrigins.includes(origin)) return callback(null, true);
+            if (allowedOrigins.includes(origin) || originPattern?.test(origin)) return callback(null, true);
             return callback(new Error(`CORS blocked for origin: ${origin}`));
         },
         credentials: true,
