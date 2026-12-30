@@ -110,6 +110,9 @@ export function HeroScroll({ github }: { github: string }) {
                     </div>
                 </div>
 
+                {/* soft fade into the next section, so the glow never ends on a hard edge */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-40 bg-gradient-to-t from-black to-transparent" aria-hidden="true" />
+
                 {/* scroll hint */}
                 <div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-[11px] uppercase tracking-[0.25em] text-zinc-600" style={{ opacity: `calc(1 - ${Q} * 4)` }} aria-hidden="true">
                     Scroll
