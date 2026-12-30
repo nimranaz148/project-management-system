@@ -3,7 +3,7 @@ import { AtSign, CornerDownLeft, GitBranch, KanbanSquare, LineChart, Lock, Plug,
 function Tile({ className = "", icon: Icon, title, text, children }: { className?: string; icon: React.ElementType; title: string; text: string; children?: React.ReactNode }) {
     return (
         <div className={`group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.035] to-white/[0.01] transition hover:border-white/15 ${className}`}>
-            <div className="relative flex-1 overflow-hidden p-5 pb-0" aria-hidden="true">{children}</div>
+            <div className="relative flex-1 overflow-hidden p-6 pb-0" aria-hidden="true">{children}</div>
             <div className="relative p-6 pt-5">
                 <div className="flex items-center gap-2 text-[15px] font-semibold text-white">
                     <Icon className="h-4 w-4 text-indigo-400" /> {title}
@@ -21,11 +21,13 @@ const MINI_COLS = [
     { name: "Done", dot: "bg-emerald-400", cards: ["Design tokens", "Sitemap"] },
 ];
 
-export function Bento() {
+export function Bento({ row = false }: { row?: boolean }) {
+    // Grid for a normal section, or one long row of equal cards for the horizontal gallery
+    const c = (grid: string) => (row ? "h-[min(68vh,560px)] w-[min(84vw,520px)] shrink-0" : grid);
     return (
-        <div className="grid auto-rows-[minmax(300px,auto)] gap-4 md:grid-cols-6">
+        <div className={row ? "flex gap-5" : "grid auto-rows-[minmax(300px,auto)] gap-4 md:grid-cols-6"}>
             {/* Board */}
-            <Tile className="md:col-span-4" icon={KanbanSquare} title="Board, List and Calendar" text="Drag work across columns, sort it in a table or reschedule it on a calendar. Order is saved and syncs for everyone.">
+            <Tile className={c("md:col-span-4")} icon={KanbanSquare} title="Board, List and Calendar" text="Drag work across columns, sort it in a table or reschedule it on a calendar. Order is saved and syncs for everyone.">
                 <div className="grid grid-cols-4 gap-2.5 [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
                     {MINI_COLS.map((c, ci) => (
                         <div key={c.name} className="rounded-lg bg-white/[0.03] p-2">
@@ -51,7 +53,7 @@ export function Bento() {
             </Tile>
 
             {/* Command palette */}
-            <Tile className="md:col-span-2" icon={Search} title="Keyboard first" text="Ctrl K finds any task by title or key like WEB-12, across every project.">
+            <Tile className={c("md:col-span-2")} icon={Search} title="Keyboard first" text="Ctrl K finds any task by title or key like WEB-12, across every project.">
                 <div className="rounded-xl border border-white/10 bg-[#111218] shadow-xl">
                     <div className="flex items-center gap-2 border-b border-white/[0.07] px-3 py-2.5 text-[12px] text-zinc-300">
                         <Search className="h-3.5 w-3.5 text-zinc-500" /> web-1<span className="h-3.5 w-px animate-pulse bg-indigo-300" />
@@ -67,7 +69,7 @@ export function Bento() {
             </Tile>
 
             {/* Reports */}
-            <Tile className="md:col-span-2" icon={LineChart} title="Reports that answer questions" text="Burndown, velocity, cycle time and workload, each with a table view.">
+            <Tile className={c("md:col-span-2")} icon={LineChart} title="Reports that answer questions" text="Burndown, velocity, cycle time and workload, each with a table view.">
                 <div className="rounded-xl border border-white/[0.07] bg-[#111218] p-3">
                     <div className="flex items-baseline justify-between">
                         <span className="text-[11px] text-zinc-500">Open tasks</span>
@@ -87,7 +89,7 @@ export function Bento() {
             </Tile>
 
             {/* Collaboration */}
-            <Tile className="md:col-span-2" icon={AtSign} title="Real collaboration" text="Comments with @mentions and reactions, presence and notifications for the right person.">
+            <Tile className={c("md:col-span-2")} icon={AtSign} title="Real collaboration" text="Comments with @mentions and reactions, presence and notifications for the right person.">
                 <div className="space-y-2">
                     <div className="rounded-xl border border-white/[0.07] bg-[#111218] p-3">
                         <div className="flex items-center gap-2">
@@ -116,7 +118,7 @@ export function Bento() {
             </Tile>
 
             {/* Roles */}
-            <Tile className="md:col-span-2" icon={ShieldCheck} title="Roles and permissions" text="Admins, project admins and members, checked on every request inside its project.">
+            <Tile className={c("md:col-span-2")} icon={ShieldCheck} title="Roles and permissions" text="Admins, project admins and members, checked on every request inside its project.">
                 <div className="space-y-1.5">
                     {[
                         ["Admin", "Everything", true, true, true],
@@ -139,7 +141,7 @@ export function Bento() {
             </Tile>
 
             {/* Dependencies */}
-            <Tile className="md:col-span-3" icon={GitBranch} title="Issue keys and dependencies" text="Every task gets a key like WEB-12. Work that is blocked can't be closed until what it depends on is done.">
+            <Tile className={c("md:col-span-3")} icon={GitBranch} title="Issue keys and dependencies" text="Every task gets a key like WEB-12. Work that is blocked can't be closed until what it depends on is done.">
                 <div className="flex items-center justify-center gap-3 pt-4">
                     {[
                         ["WEB-4", "Stripe keys", "Done", "text-emerald-300 bg-emerald-500/10"],
@@ -162,7 +164,7 @@ export function Bento() {
             </Tile>
 
             {/* MCP */}
-            <Tile className="md:col-span-3" icon={Plug} title="Works with Claude, Cursor and any MCP client" text="A built-in MCP server lets AI assistants read and update your projects with your exact permissions, through a personal token.">
+            <Tile className={c("md:col-span-3")} icon={Plug} title="Works with Claude, Cursor and any MCP client" text="A built-in MCP server lets AI assistants read and update your projects with your exact permissions, through a personal token.">
                 <pre className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111218] p-4 font-mono text-[11.5px] leading-relaxed text-zinc-400">
                     <span className="text-zinc-600">{"// claude_desktop_config.json"}</span>
                     {"\n"}

@@ -13,7 +13,7 @@ type TabId = (typeof TABS)[number]["id"];
 
 const SUBTASKS = ["Audit current checkout drop-off", "Single-page address and payment form", "Stripe test-mode integration", "Accessibility pass on the new form", "Load test the payment endpoint"];
 
-function TeammatePanel() {
+export function TeammatePanel() {
     // Reveal the proposed subtasks one by one, then show the actions
     const [shown, setShown] = useState(0);
     useEffect(() => {
@@ -52,7 +52,7 @@ function TeammatePanel() {
     );
 }
 
-function LearningPanel() {
+export function LearningPanel() {
     const checks = [
         { label: "Evidence from 2+ tasks", detail: "Seen on WEB-4 and WEB-9" },
         { label: "Policy check", detail: "No secrets, no people rules" },
@@ -82,7 +82,7 @@ function LearningPanel() {
     );
 }
 
-function InboxPanel() {
+export function InboxPanel() {
     const items = [
         { sev: "Urgent", tone: "bg-red-500/15 text-red-300", title: "WEB-12 will miss its date", text: "Due Fri, estimate says 4 more days.", action: "Move to next Wed" },
         { sev: "Stale", tone: "bg-amber-500/15 text-amber-300", title: "WEB-9 hasn't moved in 5 days", text: "In Progress since Monday, no comments.", action: "Ask Hamza for status" },

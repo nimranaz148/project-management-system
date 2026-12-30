@@ -149,6 +149,9 @@ h1, h2 {
 @keyframes pc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pc-beam { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
 @keyframes pc-progress { from { width: 0%; } to { width: 100%; } }
+@keyframes pc-line-up { from { transform: translateY(108%); } to { transform: translateY(0); } }
+.pc-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.pc-line > span { display: inline-block; animation: pc-line-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes pc-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(129, 140, 248, 0.45); } 100% { box-shadow: 0 0 0 10px rgba(129, 140, 248, 0); } }
 .pc-float { animation: pc-float 6s ease-in-out infinite; }
 .pc-float-slow { animation: pc-float 8s ease-in-out infinite; animation-delay: -2s; }
@@ -158,5 +161,5 @@ h1, h2 {
 .pc-beam { animation: pc-beam 3.2s ease-in-out infinite; }
 .pc-pulse-ring { animation: pc-pulse-ring 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .pc-float, .pc-float-slow, .pc-aurora, .pc-marquee, .pc-rise, .pc-beam, .pc-pulse-ring { animation: none !important; }
+  .pc-line > span, .pc-float, .pc-float-slow, .pc-aurora, .pc-marquee, .pc-rise, .pc-beam, .pc-pulse-ring { animation: none !important; }
 }
