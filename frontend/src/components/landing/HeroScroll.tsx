@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Bell, Bot, Check, GitBranch, TrendingUp } from "lucide-react";
 import { ProductMock } from "./ProductMock";
 import { useScrollVar } from "./motion";
+import { HeroOrb } from "./HeroOrb";
 
 // q = progress through the first 60% of the scene, clamped to 0..1
 const Q = "min(1, calc(var(--p, 0) * 1.65))";
@@ -18,6 +19,17 @@ export function HeroScroll({ github }: { github: string }) {
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
                     <div className="pc-aurora absolute left-1/2 top-[-18%] h-[620px] w-[1100px] -translate-x-1/2 rounded-full bg-[conic-gradient(from_180deg_at_50%_50%,rgba(99,102,241,0.45),rgba(168,85,247,0.3),rgba(56,189,248,0.25),rgba(99,102,241,0.45))] opacity-50 blur-[120px]" />
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,#000_85%)]" />
+                </div>
+
+                {/* 3D orb behind the headline: grows a little and fades as you scroll */}
+                <div
+                    className="pointer-events-none absolute left-1/2 top-[max(15vh,96px)] z-0 will-change-transform"
+                    style={{
+                        opacity: `calc(1 - ${Q} * 1.4)`,
+                        transform: `translate(-50%, calc(-22% - ${Q} * 80px)) scale(calc(1 + ${Q} * 0.25))`,
+                    }}
+                >
+                    <HeroOrb className="pc-orb-in h-[min(860px,115vw,95vh)] w-[min(860px,115vw,95vh)]" />
                 </div>
 
                 {/* headline: drifts up and fades as the product comes forward */}
