@@ -476,7 +476,7 @@ export const reorderTasks = asyncHandler(async (req, res) => {
 
         const delta = status === TaskStatusEnum.DONE ? 1 : previousStatus === TaskStatusEnum.DONE ? -1 : 0;
         if (delta) await ProjectTable.updateOne({ _id: projectId }, { $inc: { "metadata.completedTasks": delta } });
-        logActivity(req.user._id, "moved", "task", task._id, { from: previousStatus, to: status }, req, projectId);
+        logActivity(req.user._id, "moved", "task", task._id, { from: previousStatus, to: status, title: task.title }, req, projectId);
     }
 
     const columnTasks = await Task.find({ project: projectId, status }).select("_id position status");

@@ -5,6 +5,7 @@ process.env.REFRESH_TOKEN_SECRET ||= "test-refresh-secret";
 process.env.ACCESS_TOKEN_EXPIRY ||= "1h";
 process.env.REFRESH_TOKEN_EXPIRY ||= "1d";
 process.env.CORS_ORIGIN ||= "http://localhost:3000";
+process.env.CORS_ORIGIN_PATTERN ||= "^https://projectcamp-[a-z0-9-]+-testteam\\.vercel\\.app$";
 delete process.env.REDIS_URL;
 
 import mongoose from "mongoose";

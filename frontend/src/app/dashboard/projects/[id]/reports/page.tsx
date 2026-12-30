@@ -75,7 +75,7 @@ export default function ReportsPage() {
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-syne text-2xl font-extrabold text-slate-900">Project insights</h2>
+                <h2 className="text-xl font-semibold text-slate-900">Project insights</h2>
                 {/* Single time-range control above all charts */}
                 <div className="flex rounded-xl border border-slate-200 bg-white p-1" role="group" aria-label="Time range">
                     {[14, 30, 90].map((d) => (
@@ -125,7 +125,7 @@ export default function ReportsPage() {
                 </Panel>
             </div>
 
-            <section className="overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-sm">
+            <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="border-b border-slate-100 p-5">
                     <h3 className="font-bold text-slate-900">Team workload</h3>
                     <p className="text-xs font-medium text-slate-400">Open work per member - spot who is overloaded</p>

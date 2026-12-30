@@ -91,13 +91,13 @@ export default function NotesPage() {
 
             <div className="flex items-center gap-3 mb-8">
                 <BookOpen className="w-8 h-8 text-indigo-500" />
-                <h1 className="text-3xl font-extrabold text-slate-900 font-syne">Project Notes</h1>
+                <h1 className="text-xl font-semibold text-slate-900">Project Notes</h1>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Create Note Form */}
                 <div className="lg:col-span-1">
-                    <form onSubmit={handleCreateNote} className="bg-white border border-slate-200/80 rounded-[24px] p-6 shadow-sm sticky top-24">
+                    <form onSubmit={handleCreateNote} className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-sm sticky top-24">
                         <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
                             <Plus className="w-5 h-5 text-indigo-500" />
                             New Note
@@ -168,12 +168,12 @@ export default function NotesPage() {
                     {loading ? (
                         <div className="text-center py-10 text-slate-500 font-medium">Loading notes...</div>
                     ) : notes.length === 0 ? (
-                        <div className="bg-white border border-slate-200 border-dashed rounded-[24px] p-12 text-center">
+                        <div className="bg-white border border-slate-200 border-dashed rounded-xl p-12 text-center">
                             <p className="text-slate-500 font-medium">No notes yet. Create one to get started.</p>
                         </div>
                     ) : (
                         notes.map((note) => (
-                            <div key={note._id} className="bg-white border border-slate-200/80 rounded-[24px] p-6 shadow-sm group relative">
+                            <div key={note._id} className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-sm group relative">
                                 <button
                                     onClick={() => handleDeleteNote(note._id)}
                                     className="absolute top-6 right-6 text-slate-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"

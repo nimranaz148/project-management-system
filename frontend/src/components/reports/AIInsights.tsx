@@ -36,11 +36,11 @@ export function AIInsights({ projectId }: { projectId: string }) {
         <div className="space-y-6">
             <div className="flex items-center gap-2 pt-2">
                 <Sparkles className="h-5 w-5 text-indigo-500" />
-                <h2 className="font-syne text-2xl font-extrabold text-slate-900">AI forecast &amp; learning</h2>
+                <h2 className="text-xl font-semibold text-slate-900">AI forecast &amp; learning</h2>
             </div>
 
             {/* ── Monte Carlo forecast ── */}
-            <section className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-sm">
+            <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h3 className="font-bold text-slate-900">When will this project be done?</h3>
@@ -153,7 +153,7 @@ export function AIInsights({ projectId }: { projectId: string }) {
                             )}
                         </Panel>
 
-                        <section className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-sm">
+                        <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
                             <h3 className="font-bold text-slate-900">What the AI learned about pace</h3>
                             <p className="mb-4 text-xs font-medium text-slate-400">
                                 ×1.0 = matches project history · above 1 = takes longer · learned from finished tasks

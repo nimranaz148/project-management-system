@@ -79,9 +79,9 @@ export function McpConnect() {
     const selected = CLIENTS.find((c) => c.id === client)!;
 
     return (
-        <div className="space-y-6 rounded-[24px] border border-slate-200/80 bg-white p-8 shadow-sm">
+        <div className="space-y-6 rounded-xl border border-slate-200/80 bg-white p-8 shadow-sm">
             <div>
-                <h3 className="flex items-center gap-2 font-syne text-xl font-bold text-slate-900">
+                <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
                     <Plug className="h-5 w-5 text-violet-600" /> Connect AI tools (MCP)
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">

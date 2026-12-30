@@ -1,63 +1,69 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { getCurrentUser, logoutUser } from "@/services/auth.service";
-import { initSocket, disconnectSocket } from "@/services/socket.service";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-    LayoutDashboard,
-    FolderKanban,
-    CheckSquare,
-    Users,
-    Bell,
-    Settings,
-    LogOut,
-    User,
-    Zap,
-    ChevronDown,
-    Search,
-    Menu,
+    Bell, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, Home, LogOut, Menu, Plus, Search, Settings, Users, X,
 } from "lucide-react";
-import { CommandPalette } from "@/components/search/CommandPalette";
+import { getCurrentUser, logoutUser } from "@/services/auth.service";
+import { listProjects } from "@/services/project.service";
+import { initSocket } from "@/services/socket.service";
 import { getMyNotifications, NotificationData } from "@/services/notification.service";
 import { usePolling } from "@/hooks/usePolling";
+import { CommandPalette } from "@/components/search/CommandPalette";
 import { AIAssistantPanel } from "@/components/ai/AIAssistantPanel";
-import { X } from "lucide-react";
+import { LogoMark } from "@/components/landing/Logo";
+import { projectColor } from "@/lib/projectColor";
+import {
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface UserType {
     _id: string;
     username: string;
+    fullName?: string;
     email: string;
     avatar?: string;
 }
 
+/** The list endpoint returns { project, role, stats } per membership. */
+const toProjects = (data: unknown): ProjectLite[] =>
+    Array.isArray(data) ? data.map((row) => (row?.project ?? row) as ProjectLite).filter((p) => p?._id) : [];
+
+interface ProjectLite {
+    _id: string;
+    name: string;
+    key?: string;
+}
+
+
 function NavItem({ icon: Icon, label, href, active, badge }: { icon: React.ElementType; label: string; href: string; active?: boolean; badge?: number }) {
     return (
-        <Link href={href} className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all ${
-            active ? "bg-[#113248] text-white font-semibold shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium"
-        }`}>
-            <div className="flex items-center gap-3">
-                <Icon className="w-[18px] h-[18px]" strokeWidth={active ? 2.5 : 2} />
-                {label}
-            </div>
-            {badge && badge > 0 ? (
-                <div className={`min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-[10px] font-extrabold shadow-sm ${active ? 'bg-white text-[#113248]' : 'bg-red-500 text-white'}`}>
-                    {badge > 99 ? '99+' : badge}
-                </div>
-            ) : null}
+        <Link
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`group flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition-colors ${
+                active ? "bg-slate-200/70 text-slate-900" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+        >
+            <Icon className={`h-4 w-4 ${active ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`} />
+            <span className="flex-1 truncate">{label}</span>
+            {!!badge && badge > 0 && (
+                <span className="rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold leading-4 text-white">{badge > 99 ? "99+" : badge}</span>
+            )}
         </Link>
     );
+}
+
+function initialsOf(u?: UserType | null) {
+    const n = u?.fullName || u?.username || "U";
+    return n
+        .split(/\s+/)
+        .map((p) => p[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -65,8 +71,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const pathname = usePathname();
     const [user, setUser] = useState<UserType | null>(null);
     const [loading, setLoading] = useState(true);
+    const [projects, setProjects] = useState<ProjectLite[]>([]);
     const [unreadNotifications, setUnreadNotifications] = useState(0);
-    const [liveToast, setLiveToast] = useState<{title: string, message: string} | null>(null);
+    const [liveToast, setLiveToast] = useState<{ title: string; message: string } | null>(null);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [drawerPath, setDrawerPath] = useState<string | null>(null);
     const sidebarOpen = drawerPath === pathname;
@@ -84,48 +91,39 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         return () => window.removeEventListener("keydown", onKey);
     }, []);
 
+    // Session + first data load (user, unread count and projects in parallel)
     useEffect(() => {
-        const fetchUserAndNotifications = async () => {
-            try {
-                const res = await getCurrentUser();
-                const userData = res.data?.user || res.data?.data?.user;
-                setUser(userData);
-
-                // Fetch initial notifications count
-                try {
-                    const notifRes = await getMyNotifications();
-                    const count = notifRes.data?.data?.unreadCount ?? notifRes.data?.unreadCount ?? 0;
-                    setUnreadNotifications(count);
-                } catch (e) {
-                    console.error("Failed to fetch notifications count", e);
-                }
-            } catch (error) {
-                router.push("/auth");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchUserAndNotifications();
+        Promise.all([getCurrentUser(), getMyNotifications().catch(() => null), listProjects().catch(() => null)])
+            .then(([userRes, notifRes, projRes]) => {
+                setUser(userRes.data?.user || userRes.data?.data?.user);
+                setUnreadNotifications(notifRes?.data?.data?.unreadCount ?? 0);
+                setProjects(toProjects(projRes?.data?.data));
+            })
+            .catch(() => router.push("/auth"))
+            .finally(() => setLoading(false));
     }, [router]);
 
+    // A project created or opened that the sidebar doesn't know yet: refresh the list
+    const currentProjectId = /^\/dashboard\/projects\/([a-f0-9]{24})/.exec(pathname)?.[1];
+    useEffect(() => {
+        if (!currentProjectId || loading || projects.some((p) => p._id === currentProjectId)) return;
+        listProjects()
+            .then((res) => setProjects(toProjects(res.data?.data)))
+            .catch(() => {});
+    }, [currentProjectId, loading, projects]);
+
+    // Live notifications over the socket when available
     useEffect(() => {
         if (!user?._id) return;
         const socket = initSocket();
-        
-        const handleNewNotification = (notif: { title: string; message: string }) => {
-            setUnreadNotifications(prev => prev + 1);
+        const onNotification = (notif: { title: string; message: string }) => {
+            setUnreadNotifications((prev) => prev + 1);
             setLiveToast({ title: notif.title, message: notif.message });
-            
-            // Auto hide toast after 5 seconds
-            setTimeout(() => {
-                setLiveToast(null);
-            }, 5000);
+            setTimeout(() => setLiveToast(null), 5000);
         };
-
-        socket.on("new_notification", handleNewNotification);
-
+        socket.on("new_notification", onNotification);
         return () => {
-            socket.off("new_notification", handleNewNotification);
+            socket.off("new_notification", onNotification);
         };
     }, [user?._id]);
 
@@ -155,112 +153,202 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         router.push("/auth");
     };
 
+    // Breadcrumbs from the URL; project names come from the sidebar list
+    const crumbs = useMemo(() => {
+        const parts = pathname.split("/").filter(Boolean).slice(1); // drop "dashboard"
+        const labels: Record<string, string> = {
+            projects: "Projects", tasks: "My tasks", team: "Team", notifications: "Inbox", settings: "Settings", new: "New project",
+            board: "Board", list: "List", calendar: "Calendar", reports: "Reports", "ai-inbox": "AI Inbox", "ai-learning": "AI Learning",
+            notes: "Notes", activity: "Activity",
+        };
+        const out: { label: string; href: string }[] = [{ label: "Home", href: "/dashboard" }];
+        let href = "/dashboard";
+        for (const p of parts) {
+            href += `/${p}`;
+            const project = projects.find((x) => x._id === p);
+            out.push({ label: project ? project.name : labels[p] || p, href });
+        }
+        return out;
+    }, [pathname, projects]);
+
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#fafafa] flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-8 h-8 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-slate-500 text-sm font-bold tracking-widest uppercase">Loading workspace</p>
+            <div className="flex min-h-screen items-center justify-center bg-white">
+                <div className="flex flex-col items-center gap-3">
+                    <LogoMark className="h-9 w-9 animate-pulse" />
+                    <p className="text-xs font-medium text-slate-400">Loading your workspace…</p>
                 </div>
             </div>
         );
     }
 
-    const initials = user?.username?.slice(0, 2).toUpperCase() || "U";
+    const displayName = user?.fullName || user?.username || "You";
 
     return (
-        <div className="min-h-screen bg-[#fafafa] text-slate-900 flex selection:bg-slate-200 font-sans">
-            {/* ── Sidebar ──────────────────────────────────────── */}
-            {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
-            <aside className={`w-64 bg-white border-r border-slate-200 fixed h-full flex flex-col z-40 transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-                {/* Header / Logo */}
-                <div className="bg-[#113248] py-6 px-5 flex flex-col justify-center shadow-md z-10 relative">
-                    <Link href="/" className="flex flex-col gap-1.5 hover:opacity-90 transition-opacity">
-                        <div className="flex items-center gap-2 text-white">
-                            <Zap className="w-5 h-5 fill-current" />
-                            <span className="text-xl font-bold tracking-tight font-syne">Project Camp</span>
-                        </div>
-                        <span className="text-[10px] text-slate-300 font-bold tracking-[0.2em] uppercase">Admin Console</span>
+        <div className="flex min-h-screen bg-white font-sans text-slate-900 selection:bg-indigo-100">
+            {/* ── Sidebar ── */}
+            {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
+            <aside
+                className={`fixed z-40 flex h-full w-60 flex-col border-r border-slate-200/80 bg-[#fbfbfc] transition-transform lg:translate-x-0 ${
+                    sidebarOpen ? "translate-x-0" : "-translate-x-full"
+                }`}
+                aria-label="Sidebar"
+            >
+                <div className="flex h-12 items-center justify-between px-3">
+                    <Link href="/dashboard" className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 hover:bg-slate-100">
+                        <LogoMark className="h-6 w-6" />
+                        <span className="truncate text-[13px] font-semibold text-slate-900">ProjectCamp</span>
                     </Link>
-                </div>
-
-                <div className="px-4 pt-5">
-                    <button onClick={() => setPaletteOpen(true)} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:border-slate-300 hover:text-slate-600">
-                        <Search className="h-4 w-4" />
-                        <span className="flex-1 text-left">Search…</span>
-                        <kbd className="rounded border border-slate-200 bg-white px-1.5 text-[10px] font-bold">Ctrl K</kbd>
+                    <button onClick={() => setSidebarOpen(false)} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 lg:hidden" aria-label="Close menu">
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 
-                {/* Nav Items */}
-                <nav className="flex-1 px-4 py-6 space-y-7 overflow-y-auto custom-scrollbar">
-                    {/* OVERVIEW */}
-                    <div className="space-y-2">
-                        <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest px-3 mb-3">Overview</h4>
-                        <div className="space-y-1">
-                            <NavItem icon={LayoutDashboard} label="Dashboard" href="/dashboard" active={pathname === "/dashboard"} />
-                            <NavItem icon={FolderKanban} label="Projects" href="/dashboard/projects" active={pathname.startsWith("/dashboard/projects")} />
-                            <NavItem icon={CheckSquare} label="My Tasks" href="/dashboard/tasks" active={pathname.startsWith("/dashboard/tasks")} />
-                        </div>
+                <div className="px-3 pb-2">
+                    <button
+                        onClick={() => setPaletteOpen(true)}
+                        className="flex h-8 w-full items-center gap-2 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-400 shadow-sm transition-colors hover:border-slate-300 hover:text-slate-600"
+                    >
+                        <Search className="h-3.5 w-3.5" />
+                        <span className="flex-1 text-left">Search…</span>
+                        <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] font-medium text-slate-400">Ctrl K</kbd>
+                    </button>
+                </div>
+
+                <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
+                    <div className="space-y-0.5">
+                        <NavItem icon={Home} label="Home" href="/dashboard" active={pathname === "/dashboard"} />
+                        <NavItem icon={CheckSquare} label="My tasks" href="/dashboard/tasks" active={pathname.startsWith("/dashboard/tasks")} />
+                        <NavItem icon={Bell} label="Inbox" href="/dashboard/notifications" active={pathname.startsWith("/dashboard/notifications")} badge={unreadNotifications} />
+                        <NavItem icon={Users} label="Team" href="/dashboard/team" active={pathname.startsWith("/dashboard/team")} />
                     </div>
 
-                    {/* PEOPLE */}
-                    <div className="space-y-2">
-                        <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest px-3 mb-3">People</h4>
-                        <div className="space-y-1">
-                            <NavItem icon={Users} label="Team" href="/dashboard/team" active={pathname.startsWith("/dashboard/team")} />
-                            <NavItem icon={Bell} label="Notifications" href="/dashboard/notifications" active={pathname.startsWith("/dashboard/notifications")} badge={unreadNotifications} />
+                    <div>
+                        <div className="mb-1 flex items-center justify-between px-2">
+                            <Link href="/dashboard/projects" className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                                Projects
+                            </Link>
+                            <Link href="/dashboard/projects/new" className="rounded p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700" aria-label="New project">
+                                <Plus className="h-3.5 w-3.5" />
+                            </Link>
                         </div>
-                    </div>
-
-                    {/* SYSTEM */}
-                    <div className="space-y-2">
-                        <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest px-3 mb-3">System</h4>
-                        <div className="space-y-1">
-                            <NavItem icon={Settings} label="Settings" href="/dashboard/settings" active={pathname.startsWith("/dashboard/settings")} />
+                        <div className="space-y-0.5">
+                            {projects.length === 0 && (
+                                <Link href="/dashboard/projects/new" className="flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                                    <FolderKanban className="h-4 w-4" /> Create a project
+                                </Link>
+                            )}
+                            {projects.slice(0, 12).map((p) => {
+                                const active = pathname.startsWith(`/dashboard/projects/${p._id}`);
+                                return (
+                                    <Link
+                                        key={p._id}
+                                        href={`/dashboard/projects/${p._id}/board`}
+                                        aria-current={active ? "page" : undefined}
+                                        className={`flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition-colors ${
+                                            active ? "bg-slate-200/70 text-slate-900" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                                        }`}
+                                    >
+                                        <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${projectColor(p._id)}`} />
+                                        <span className="flex-1 truncate">{p.name}</span>
+                                        {p.key && <span className="text-[10px] font-medium text-slate-400">{p.key}</span>}
+                                    </Link>
+                                );
+                            })}
+                            {projects.length > 12 && (
+                                <Link href="/dashboard/projects" className="block px-2 py-1 text-xs text-slate-400 hover:text-slate-600">
+                                    View all {projects.length}
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </nav>
 
-                {/* Footer User / Sign Out */}
-                <div className="p-4 border-t border-slate-100 mt-auto">
-                    <button onClick={handleLogout} className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors text-sm font-semibold group">
-                        <div className="flex items-center gap-3">
-                            <LogOut className="w-[18px] h-[18px] text-slate-400 group-hover:text-slate-700" strokeWidth={2.5} />
-                            Sign out
-                        </div>
-                        <div className="flex items-center gap-2">
-                             <div className="w-6 h-6 bg-[#113248] text-white rounded-full flex items-center justify-center text-[10px] font-bold">
-                                {initials}
-                             </div>
-                        </div>
-                    </button>
+                <div className="border-t border-slate-200/80 p-2">
+                    <NavItem icon={Settings} label="Settings" href="/dashboard/settings" active={pathname.startsWith("/dashboard/settings")} />
+                    <DropdownMenu>
+                        <DropdownMenuTrigger className="mt-1 flex w-full items-center gap-2.5 rounded-md p-2 text-left outline-none hover:bg-slate-100">
+                            {user?.avatar ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+                            ) : (
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-[11px] font-semibold text-white">
+                                    {initialsOf(user)}
+                                </span>
+                            )}
+                            <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[13px] font-medium text-slate-900">{displayName}</span>
+                                <span className="block truncate text-[11px] text-slate-400">{user?.email}</span>
+                            </span>
+                            <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" side="top" className="w-52">
+                            <DropdownMenuLabel className="text-xs font-normal text-slate-500">{user?.email}</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
+                                <Settings className="mr-2 h-4 w-4" /> Settings
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600">
+                                <LogOut className="mr-2 h-4 w-4" /> Sign out
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </aside>
 
-            {/* ── Main Content ──────────────────────────────────── */}
-            <main className="flex-1 min-w-0 p-4 pt-20 sm:p-6 sm:pt-20 lg:ml-64 lg:p-10 relative">
-                <div className="fixed inset-x-0 top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden">
-                    <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="rounded-lg p-2 hover:bg-slate-100"><Menu className="h-5 w-5" /></button>
-                    <span className="font-syne text-lg font-bold text-[#113248]">Project Camp</span>
-                    <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-lg p-2 hover:bg-slate-100"><Search className="h-5 w-5" /></button>
-                </div>
-                {/* Subtle background glow for premium feel */}
-                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-indigo-100/40 to-purple-100/40 rounded-full blur-[100px] -z-10 pointer-events-none" />
-                {children}
-            </main>
+            {/* ── Main ── */}
+            <div className="flex min-w-0 flex-1 flex-col lg:ml-60">
+                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+                    <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="-ml-1 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
+                        <Menu className="h-4 w-4" />
+                    </button>
+                    <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1 text-[13px]">
+                        {crumbs.map((c, i) => {
+                            const last = i === crumbs.length - 1;
+                            return (
+                                <span key={c.href} className="flex min-w-0 items-center gap-1">
+                                    {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />}
+                                    {last ? (
+                                        <span className="truncate font-medium text-slate-900" aria-current="page">{c.label}</span>
+                                    ) : (
+                                        <Link href={c.href} className="truncate text-slate-500 hover:text-slate-900">{c.label}</Link>
+                                    )}
+                                </span>
+                            );
+                        })}
+                    </nav>
+                    <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
+                        <Search className="h-4 w-4" />
+                    </button>
+                    <Link href="/dashboard/notifications" aria-label={`Inbox, ${unreadNotifications} unread`} className="relative rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                        <Bell className="h-4 w-4" />
+                        {unreadNotifications > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-indigo-600 ring-2 ring-white" />}
+                    </Link>
+                    <Link
+                        href="/dashboard/projects/new"
+                        className="hidden h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-slate-800 sm:inline-flex"
+                    >
+                        <Plus className="h-3.5 w-3.5" /> New project
+                    </Link>
+                </header>
+
+                <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
+            </div>
 
             {liveToast && (
-                <div className="fixed bottom-6 right-6 w-80 bg-white border border-slate-200/80 p-4 rounded-2xl shadow-2xl z-50 flex items-start gap-3 animate-in slide-in-from-bottom-5 fade-in duration-300">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-                        <Bell className="w-5 h-5 text-indigo-600" />
+                <div
+                    role="status"
+                    className="fixed bottom-6 right-6 z-50 flex w-80 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-xl animate-in fade-in slide-in-from-bottom-5 duration-300"
+                >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-indigo-50">
+                        <Bell className="h-4 w-4 text-indigo-600" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-900">{liveToast.title}</p>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{liveToast.message}</p>
                     </div>
-                    <div className="flex-1 min-w-0 pt-0.5">
-                        <h4 className="font-bold text-slate-900 text-sm truncate">{liveToast.title}</h4>
-                        <p className="text-slate-600 text-xs mt-1 line-clamp-2">{liveToast.message}</p>
-                    </div>
-                    <button onClick={() => setLiveToast(null)} className="text-slate-400 hover:text-slate-600 shrink-0">
-                        <X className="w-4 h-4" />
+                    <button onClick={() => setLiveToast(null)} className="text-slate-400 hover:text-slate-600" aria-label="Dismiss">
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
             )}

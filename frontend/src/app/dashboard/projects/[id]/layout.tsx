@@ -1,55 +1,108 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { LayoutGrid, KanbanSquare, List, CalendarDays, BarChart3, Users, StickyNote, Activity, Brain, Inbox } from "lucide-react";
+import { Activity, BarChart3, Brain, CalendarDays, Inbox, KanbanSquare, LayoutGrid, List, StickyNote, UserPlus, Users } from "lucide-react";
+import { getProjectDetails } from "@/services/project.service";
+import { projectColor } from "@/lib/projectColor";
 
-const TABS = [
-    { href: "", label: "Overview", icon: LayoutGrid },
-    { href: "/board", label: "Board", icon: KanbanSquare },
-    { href: "/list", label: "List", icon: List },
-    { href: "/calendar", label: "Calendar", icon: CalendarDays },
-    { href: "/reports", label: "Reports", icon: BarChart3 },
-    { href: "/ai-inbox", label: "AI Inbox", icon: Inbox },
-    { href: "/ai-learning", label: "AI Learning", icon: Brain },
-    { href: "/team", label: "Team", icon: Users },
-    { href: "/notes", label: "Notes", icon: StickyNote },
-    { href: "/activity", label: "Activity", icon: Activity },
+// Grouped like Linear: views · insight · AI · people & knowledge
+const TAB_GROUPS = [
+    [
+        { href: "", label: "Overview", icon: LayoutGrid },
+        { href: "/board", label: "Board", icon: KanbanSquare },
+        { href: "/list", label: "List", icon: List },
+        { href: "/calendar", label: "Calendar", icon: CalendarDays },
+    ],
+    [{ href: "/reports", label: "Reports", icon: BarChart3 }],
+    [
+        { href: "/ai-inbox", label: "AI Inbox", icon: Inbox },
+        { href: "/ai-learning", label: "AI Learning", icon: Brain },
+    ],
+    [
+        { href: "/team", label: "Team", icon: Users },
+        { href: "/notes", label: "Notes", icon: StickyNote },
+        { href: "/activity", label: "Activity", icon: Activity },
+    ],
 ];
+
+interface ProjectHeader {
+    _id: string;
+    name: string;
+    key?: string;
+    description?: string;
+}
 
 export default function ProjectLayout({ children }: { children: React.ReactNode }) {
     const { id } = useParams();
     const pathname = usePathname();
-    const base = `/dashboard/projects/${id}`;
+    const projectId = String(id);
+    const base = `/dashboard/projects/${projectId}`;
+    const [project, setProject] = useState<ProjectHeader | null>(null);
 
-    // The "new project" route lives beside [id]; never show tabs there
-    if (id === "new") return <>{children}</>;
+    useEffect(() => {
+        if (projectId === "new") return;
+        getProjectDetails(projectId)
+            .then((res) => setProject(res.data?.data?.project ?? null))
+            .catch(() => {});
+    }, [projectId]);
+
+    // The "new project" route lives beside [id]; never show the project chrome there
+    if (projectId === "new") return <>{children}</>;
 
     return (
-        <div className="flex flex-col min-h-0">
-            <nav
-                aria-label="Project views"
-                className="mb-6 -mx-1 flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm"
-            >
-                {TABS.map(({ href, label, icon: Icon }) => {
-                    const target = `${base}${href}`;
-                    const active = href === "" ? pathname === base : pathname.startsWith(target);
-                    return (
-                        <Link
-                            key={label}
-                            href={target}
-                            aria-current={active ? "page" : undefined}
-                            className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
-                                active ? "bg-[#113248] text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                            }`}
-                        >
-                            <Icon className="h-4 w-4" />
-                            {label}
-                        </Link>
-                    );
-                })}
-            </nav>
-            {children}
+        <div className="-mx-4 -mt-6 flex min-h-0 flex-col sm:-mx-6 lg:-mx-10 lg:-mt-8">
+            <div className="border-b border-slate-200/80 px-4 pt-5 sm:px-6 lg:px-10">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2.5">
+                            <span className={`h-3 w-3 shrink-0 rounded-[4px] ${projectColor(projectId)}`} />
+                            {project ? (
+                                <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900">{project.name}</h1>
+                            ) : (
+                                <span className="h-6 w-48 animate-pulse rounded bg-slate-100" />
+                            )}
+                            {project?.key && (
+                                <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-px text-[11px] font-medium text-slate-500">{project.key}</span>
+                            )}
+                        </div>
+                        {project?.description && <p className="mt-1 line-clamp-1 max-w-2xl text-[13px] text-slate-500">{project.description}</p>}
+                    </div>
+                    <Link
+                        href={`${base}/team`}
+                        className="hidden h-8 shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 sm:inline-flex"
+                    >
+                        <UserPlus className="h-3.5 w-3.5" /> Invite
+                    </Link>
+                </div>
+
+                <nav aria-label="Project views" className="-mb-px mt-4 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {TAB_GROUPS.map((group, gi) => (
+                        <div key={gi} className="flex items-center gap-1">
+                            {gi > 0 && <span className="mx-2 h-4 w-px bg-slate-200" aria-hidden="true" />}
+                            {group.map(({ href, label, icon: Icon }) => {
+                                const target = `${base}${href}`;
+                                const active = href === "" ? pathname === base : pathname.startsWith(target);
+                                return (
+                                    <Link
+                                        key={label}
+                                        href={target}
+                                        aria-current={active ? "page" : undefined}
+                                        className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2.5 pt-1 text-[13px] font-medium transition-colors ${
+                                            active ? "border-indigo-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"
+                                        }`}
+                                    >
+                                        <Icon className={`h-3.5 w-3.5 ${active ? "text-indigo-600" : ""}`} />
+                                        {label}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ))}
+                </nav>
+            </div>
+            <div className="px-4 py-6 sm:px-6 lg:px-10">{children}</div>
         </div>
     );
 }

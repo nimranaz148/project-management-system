@@ -1,114 +1,210 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Plus, FolderKanban, ArrowRight, Clock, Users, Target } from "lucide-react";
-import { listProjects } from "@/services/project.service";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { AlertTriangle, Archive, FolderPlus, RotateCcw, Search } from "lucide-react";
+import { listArchivedProjects, listProjects, restoreProject } from "@/services/project.service";
+import { getErrorMessage } from "@/lib/api";
+import { projectColor } from "@/lib/projectColor";
 
-export default function ProjectsListPage() {
-    const router = useRouter();
-    const [projects, setProjects] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+interface Row {
+    project: { _id: string; name: string; key?: string; description?: string; updatedAt?: string; metadata?: { totalMembers?: number; lastActivity?: string } };
+    role: string;
+    stats: { totalTasks: number; completedTasks: number; overdueTasks: number; progress: number };
+}
+interface ArchivedProject {
+    _id: string;
+    name: string;
+    key?: string;
+    archivedAt?: string;
+}
+
+const ROLE_LABEL: Record<string, string> = { admin: "Admin", project_admin: "Project admin", member: "Member" };
+
+function health(stats: Row["stats"]) {
+    if (!stats.totalTasks) return { label: "No tasks", dot: "bg-slate-300", text: "text-slate-500" };
+    if (stats.overdueTasks >= 3 || stats.overdueTasks / stats.totalTasks > 0.2) return { label: "Off track", dot: "bg-red-500", text: "text-red-600" };
+    if (stats.overdueTasks > 0) return { label: "At risk", dot: "bg-amber-500", text: "text-amber-600" };
+    return { label: "On track", dot: "bg-emerald-500", text: "text-emerald-600" };
+}
+
+export default function ProjectsPage() {
+    const [rows, setRows] = useState<Row[] | null>(null);
+    const [archived, setArchived] = useState<ArchivedProject[] | null>(null);
+    const [tab, setTab] = useState<"active" | "archived">("active");
+    const [query, setQuery] = useState("");
     const [error, setError] = useState("");
 
     useEffect(() => {
-        const fetchProjects = async () => {
-            try {
-                const res = await listProjects();
-                setProjects(res.data.data);
-            } catch (err: any) {
-                setError("Failed to load projects.");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchProjects();
+        listProjects()
+            .then((res) => setRows(Array.isArray(res.data?.data) ? res.data.data : []))
+            .catch((e) => {
+                setRows([]);
+                setError(getErrorMessage(e, "Could not load projects"));
+            });
     }, []);
 
-    if (loading) {
-        return (
-            <div className="flex-1 flex items-center justify-center p-10 min-h-[50vh]">
-                <div className="w-8 h-8 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-            </div>
-        );
-    }
+    useEffect(() => {
+        if (tab !== "archived" || archived) return;
+        listArchivedProjects()
+            .then((res) => {
+                const data = res.data?.data;
+                setArchived(Array.isArray(data) ? data.map((d: { project?: ArchivedProject } & ArchivedProject) => d.project ?? d) : []);
+            })
+            .catch(() => setArchived([]));
+    }, [tab, archived]);
+
+    const visible = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return (rows ?? []).filter((r) => !q || r.project.name.toLowerCase().includes(q) || r.project.key?.toLowerCase().includes(q));
+    }, [rows, query]);
+
+    const onRestore = async (id: string) => {
+        try {
+            await restoreProject(id);
+            setArchived((prev) => prev?.filter((p) => p._id !== id) ?? null);
+            const res = await listProjects();
+            setRows(Array.isArray(res.data?.data) ? res.data.data : []);
+        } catch (e) {
+            setError(getErrorMessage(e, "Could not restore the project"));
+        }
+    };
 
     return (
-        <div className="relative">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="mx-auto max-w-6xl">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne">
-                        All Projects
-                    </h1>
-                    <p className="text-slate-500 font-medium mt-1">
-                        Manage your active projects and workspaces.
-                    </p>
+                    <h1 className="text-xl font-semibold tracking-tight text-slate-900">Projects</h1>
+                    <p className="mt-0.5 text-[13px] text-slate-500">Every project you are a member of.</p>
                 </div>
-                <button 
-                    onClick={() => router.push('/dashboard/projects/new')}
-                    className="flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5"
-                >
-                    <Plus className="w-4 h-4" />
-                    New Project
-                </button>
+            </div>
+
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+                <div className="flex rounded-md border border-slate-200 bg-white p-0.5 text-[13px]" role="tablist">
+                    {(["active", "archived"] as const).map((t) => (
+                        <button
+                            key={t}
+                            role="tab"
+                            aria-selected={tab === t}
+                            onClick={() => setTab(t)}
+                            className={`rounded px-2.5 py-1 font-medium capitalize ${tab === t ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-900"}`}
+                        >
+                            {t} {t === "active" && rows ? <span className="ml-0.5 text-slate-400">{rows.length}</span> : null}
+                        </button>
+                    ))}
+                </div>
+                {tab === "active" && (
+                    <label className="relative ml-auto">
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                        <input
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Filter projects…"
+                            aria-label="Filter projects"
+                            className="h-8 w-56 rounded-md border border-slate-200 bg-white pl-8 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
+                        />
+                    </label>
+                )}
             </div>
 
             {error && (
-                <div className="p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 font-bold mb-8">
-                    {error}
+                <div role="alert" className="mb-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700">
+                    <AlertTriangle className="h-4 w-4" /> {error}
                 </div>
             )}
 
-            {projects.length === 0 && !error ? (
-                <div className="bg-white rounded-[24px] border border-slate-200/80 p-16 text-center shadow-sm">
-                    <div className="w-20 h-20 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
-                        <FolderKanban className="w-10 h-10 text-slate-300" strokeWidth={1.5} />
+            {tab === "active" ? (
+                rows === null ? (
+                    <div className="space-y-px overflow-hidden rounded-lg border border-slate-200">
+                        {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse bg-slate-50" />)}
                     </div>
-                    <h4 className="text-slate-900 font-bold text-lg mb-2">No projects found</h4>
-                    <p className="text-slate-500 font-medium text-sm mb-6 max-w-sm mx-auto">
-                        You haven't created or joined any projects yet.
-                    </p>
-                    <button 
-                        onClick={() => router.push('/dashboard/projects/new')}
-                        className="inline-flex items-center gap-2 bg-white text-slate-900 border-2 border-slate-200 px-5 py-2.5 rounded-xl text-sm font-bold hover:border-slate-900 transition-colors shadow-sm"
-                    >
-                        <Plus className="w-4 h-4" />
-                        Create Project
-                    </button>
+                ) : rows.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-16 text-center">
+                        <FolderPlus className="mx-auto h-6 w-6 text-indigo-600" />
+                        <h2 className="mt-4 text-base font-semibold text-slate-900">No projects yet</h2>
+                        <p className="mt-1 text-sm text-slate-500">Create one to get a board, reports and an AI teammate.</p>
+                        <Link href="/dashboard/projects/new" className="mt-5 inline-flex h-9 items-center rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800">
+                            New project
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                        <table className="w-full min-w-[720px] text-left text-[13px]">
+                            <thead>
+                                <tr className="border-b border-slate-200 text-xs text-slate-500">
+                                    <th className="px-4 py-2.5 font-medium">Name</th>
+                                    <th className="px-4 py-2.5 font-medium">Health</th>
+                                    <th className="w-56 px-4 py-2.5 font-medium">Progress</th>
+                                    <th className="px-4 py-2.5 text-right font-medium">Tasks</th>
+                                    <th className="px-4 py-2.5 text-right font-medium">Members</th>
+                                    <th className="px-4 py-2.5 font-medium">Your role</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {visible.map(({ project, stats, role }) => {
+                                    const h = health(stats);
+                                    return (
+                                        <tr key={project._id} className="group relative hover:bg-slate-50">
+                                            <td className="px-4 py-3">
+                                                <Link href={`/dashboard/projects/${project._id}`} className="flex items-center gap-2.5 after:absolute after:inset-0">
+                                                    <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${projectColor(project._id)}`} />
+                                                    <span className="min-w-0">
+                                                        <span className="block truncate font-medium text-slate-900">{project.name}</span>
+                                                        {project.description && <span className="block max-w-xs truncate text-xs text-slate-400">{project.description}</span>}
+                                                    </span>
+                                                </Link>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${h.text}`}>
+                                                    <span className={`h-1.5 w-1.5 rounded-full ${h.dot}`} /> {h.label}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center gap-2.5">
+                                                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                                        <div className="h-full rounded-full bg-indigo-500" style={{ width: `${stats.progress}%` }} />
+                                                    </div>
+                                                    <span className="w-9 text-right text-xs tabular-nums text-slate-500">{stats.progress}%</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                                                {stats.completedTasks}/{stats.totalTasks}
+                                                {stats.overdueTasks > 0 && <span className="ml-1.5 text-xs text-red-600">· {stats.overdueTasks} late</span>}
+                                            </td>
+                                            <td className="px-4 py-3 text-right tabular-nums text-slate-600">{project.metadata?.totalMembers ?? 1}</td>
+                                            <td className="px-4 py-3 text-slate-500">{ROLE_LABEL[role] || role}</td>
+                                        </tr>
+                                    );
+                                })}
+                                {visible.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="px-4 py-10 text-center text-slate-400">No projects match “{query}”.</td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                )
+            ) : archived === null ? (
+                <div className="h-28 animate-pulse rounded-lg bg-slate-50" />
+            ) : archived.length === 0 ? (
+                <div className="flex flex-col items-center rounded-lg border border-dashed border-slate-300 py-14 text-center">
+                    <Archive className="h-5 w-5 text-slate-300" />
+                    <p className="mt-3 text-sm text-slate-500">No archived projects.</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {projects.map((item) => (
-                        <div 
-                            key={item.project._id}
-                            onClick={() => router.push(`/dashboard/projects/${item.project._id}`)}
-                            className="bg-white border border-slate-200/80 rounded-[20px] p-6 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 transition-all cursor-pointer group flex flex-col"
-                        >
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-xl uppercase font-syne">
-                                    {item.project.name.charAt(0)}
-                                </div>
-                                <div className="bg-slate-50 border border-slate-200 px-2 py-1 rounded-md text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                    {item.project.settings?.visibility || 'Team'}
-                                </div>
-                            </div>
-                            
-                            <h3 className="text-lg font-bold text-slate-900 mb-2 truncate">{item.project.name}</h3>
-                            <p className="text-sm text-slate-500 font-medium line-clamp-2 mb-6 flex-1">
-                                {item.project.description || "No description provided for this project."}
-                            </p>
-
-                            <div className="border-t border-slate-100 pt-4 flex items-center justify-between text-slate-400">
-                                <div className="flex items-center gap-4 text-xs font-bold">
-                                    <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> {item.project.metadata?.totalTasks || 0}</span>
-                                    <span className="flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> {item.project.metadata?.totalMembers || 1}</span>
-                                </div>
-                                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-slate-900 transition-colors" strokeWidth={3} />
-                            </div>
-                        </div>
+                <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+                    {archived.map((p) => (
+                        <li key={p._id} className="flex items-center gap-3 px-4 py-3 text-[13px]">
+                            <span className={`h-2.5 w-2.5 rounded-[3px] opacity-50 ${projectColor(p._id)}`} />
+                            <span className="flex-1 font-medium text-slate-700">{p.name}</span>
+                            {p.archivedAt && <span className="text-xs text-slate-400">Archived {new Date(p.archivedAt).toLocaleDateString()}</span>}
+                            <button onClick={() => onRestore(p._id)} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                <RotateCcw className="h-3 w-3" /> Restore
+                            </button>
+                        </li>
                     ))}
-                </div>
+                </ul>
             )}
         </div>
     );

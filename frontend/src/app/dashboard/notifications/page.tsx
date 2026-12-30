@@ -78,7 +78,7 @@ export default function NotificationsPage() {
         <div className="max-w-4xl mx-auto py-6">
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 font-syne flex items-center gap-3">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
                         <Inbox className="w-8 h-8 text-indigo-600" />
                         Inbox
                     </h1>
@@ -93,17 +93,17 @@ export default function NotificationsPage() {
             </div>
 
             {notifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-slate-200/60 shadow-sm">
-                    <div className="w-20 h-20 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center mx-auto mb-6">
+                <div className="flex flex-col items-center justify-center py-20 bg-white rounded-xl border border-slate-200/60 shadow-sm">
+                    <div className="w-20 h-20 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mx-auto mb-6">
                         <Bell className="w-10 h-10 text-slate-300" strokeWidth={1.5} />
                     </div>
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900 mb-2 font-syne">Inbox Zero</h2>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900 mb-2">Inbox Zero</h2>
                     <p className="text-slate-500 font-medium text-center max-w-sm">
                         You're all caught up! Real-time notifications for task assignments and mentions will appear here.
                     </p>
                 </div>
             ) : (
-                <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200/60 shadow-sm overflow-hidden">
                     {notifications.map((notification) => (
                         <div 
                             key={notification._id} 

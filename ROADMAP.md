@@ -20,6 +20,11 @@ Ideas come from (all MIT): [learn-mcp](https://github.com/panaversity/learn-mcp)
 | 3 | Ambient worker | Standing duties (stale tasks, deadline risk, unowned high/critical work, daily brief) as versioned data with a plain-words read-back; only the owner switches a duty on; 10-min tick; rule-based detection with dedupe before any AI call; quiet hours; **AI Inbox** (approve / dismiss); approvals bound to the task revision and executed once; execute level = standing grant for reminder comments only; 👍/👎 alert precision. Task-change event triggers not built: the 10-min tick covers it | ✅ Done: 36/36 tests |
 | 4 | MCP server | `/mcp` tools: my_tasks, search_tasks, create_task, update_task, project_forecast, ai_inbox, approve_item; personal access tokens; README setup for Claude Desktop/Cursor | ✅ Done: MCP SDK v2 stateless handler at /mcp, 11 tools via the app route chains, PAT create/list/revoke, Settings → AI tools with Claude Code / Cursor / Claude Desktop setup; 38/38 tests |
 
+## Phase 5: Professional UI redesign (done, PR pending merge)
+Decided: dark landing page + split-screen auth + light, calm app (Linear-style). Inter font, one indigo accent, neutral grays, 8-12px radius, hairline borders.
+1. Design foundation (font, tokens, radius) · 2. Landing page (product mock hero, no 3D) · 3. Auth split-screen · 4. App shell (sidebar + top bar) · 5. Page polish · 6. Demo seed data + visual QA + deploy, all done
+- Demo workspace: `MONGODB_DB_NAME=projectcamp_demo node scripts/seed-demo.js` (refuses any database not ending in `_demo`). Sign in with demo@projectcamp.dev / DemoPass123 (test account in the demo database only)
+
 ## Already done (branch `feat/production-ready`)
 - Production hardening, Linear-style features, reports, command palette (commit `890ef51`)
 - Vercel serverless + polling fallback + direct S3 uploads (commit `b87820b`)

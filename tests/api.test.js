@@ -795,3 +795,18 @@ describe("MCP server", () => {
         assert.equal(forecast.data.status, "insufficient_history");
     });
 });
+
+describe("CORS", () => {
+    test("allows listed origins and this team's preview URLs, blocks everything else", async () => {
+        const app = getApp();
+        const listed = await request(app).get("/api/v1/healthcheck").set("Origin", "http://localhost:3000");
+        assert.equal(listed.headers["access-control-allow-origin"], "http://localhost:3000");
+
+        const preview = "https://projectcamp-git-feat-x-testteam.vercel.app";
+        const ok = await request(app).get("/api/v1/healthcheck").set("Origin", preview);
+        assert.equal(ok.headers["access-control-allow-origin"], preview);
+
+        const other = await request(app).get("/api/v1/healthcheck").set("Origin", "https://projectcamp-evil.vercel.app");
+        assert.equal(other.headers["access-control-allow-origin"], undefined);
+    });
+});

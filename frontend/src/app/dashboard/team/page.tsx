@@ -38,7 +38,7 @@ export default function GlobalTeamPage() {
         <div className="max-w-6xl mx-auto pb-10">
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne">
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
                     Team Directory
                 </h1>
                 <p className="text-slate-500 font-medium mt-1">
@@ -57,10 +57,10 @@ export default function GlobalTeamPage() {
                     <div 
                         key={item.project._id}
                         onClick={() => router.push(`/dashboard/projects/${item.project._id}/team`)}
-                        className="bg-white border border-slate-200/80 rounded-[20px] p-6 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 transition-all cursor-pointer group flex flex-col"
+                        className="bg-white border border-slate-200/80 rounded-xl p-6 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300 transition-all cursor-pointer group flex flex-col"
                     >
                         <div className="flex justify-between items-start mb-4">
-                            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-xl uppercase font-syne">
+                            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-semibold text-xl uppercase">
                                 {item.project.name.charAt(0)}
                             </div>
                             <Badge variant="outline" className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
@@ -82,8 +82,8 @@ export default function GlobalTeamPage() {
             </div>
 
             {projects.length === 0 && !error && (
-                <div className="bg-white rounded-[24px] border border-slate-200/80 p-16 text-center shadow-sm">
-                    <div className="w-20 h-20 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
+                <div className="bg-white rounded-xl border border-slate-200/80 p-16 text-center shadow-sm">
+                    <div className="w-20 h-20 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
                         <Users className="w-10 h-10 text-slate-300" strokeWidth={1.5} />
                     </div>
                     <h4 className="text-slate-900 font-bold text-lg mb-2">No active teams</h4>

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { getMyTasks, TaskData, userId } from "@/services/task.service";
 import { getCurrentUser } from "@/services/auth.service";
 import { CheckSquare, Clock, ArrowRight, LayoutList, UserCheck, Layers } from "lucide-react";
+import { PriorityIcon } from "@/components/tasks/TaskBits";
+import { projectColor } from "@/lib/projectColor";
 import { Badge } from "@/components/ui/badge";
 
 type MyTask = TaskData & { projectName?: string; projectId?: string };
@@ -85,7 +87,7 @@ export default function MyTasksPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
                         My Tasks
                     </h1>
                     <p className="text-slate-500 font-medium mt-1">
@@ -127,8 +129,8 @@ export default function MyTasksPage() {
             )}
 
             {filteredTasks.length === 0 && !error ? (
-                <div className="bg-white rounded-[24px] border border-slate-200/80 p-16 text-center shadow-sm">
-                    <div className="w-20 h-20 bg-slate-50 rounded-3xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
+                <div className="bg-white rounded-xl border border-slate-200/80 p-16 text-center shadow-sm">
+                    <div className="w-20 h-20 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center mx-auto mb-5 shadow-inner">
                         <CheckSquare className="w-10 h-10 text-slate-300" strokeWidth={1.5} />
                     </div>
                     <h4 className="text-slate-900 font-bold text-lg mb-2">
@@ -141,58 +143,58 @@ export default function MyTasksPage() {
                     </p>
                     <button 
                         onClick={() => router.push('/dashboard/projects')}
-                        className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition-colors shadow-md hover:-translate-y-0.5"
+                        className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition-colors shadow-md"
                     >
                         <LayoutList className="w-4 h-4" />
                         Go to Projects
                     </button>
                 </div>
             ) : (
-                <div className="bg-white border border-slate-200/80 rounded-[24px] overflow-hidden shadow-sm">
+                <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-50/50 border-b border-slate-100">
-                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Task</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Project</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Due Date</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Action</th>
+                                    <th className="px-4 py-2.5 text-xs font-medium text-slate-500">Task</th>
+                                    <th className="px-4 py-2.5 text-xs font-medium text-slate-500">Project</th>
+                                    <th className="px-4 py-2.5 text-xs font-medium text-slate-500">Status</th>
+                                    <th className="px-4 py-2.5 text-xs font-medium text-slate-500">Due Date</th>
+                                    <th className="px-4 py-2.5 text-xs font-medium text-slate-500 text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {filteredTasks.map((task) => (
                                     <tr key={task._id} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => router.push(`/dashboard/projects/${task.projectId}/board`)}>
-                                        <td className="px-6 py-4">
-                                            <div className="font-bold text-slate-900 mb-1"><span className="mr-2 font-mono text-xs text-slate-400">{task.issueKey}</span>{task.title}</div>
-                                            <div className="flex items-center gap-2">
-                                                <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-md ${getPriorityColor(task.priority)}`}>
-                                                    {task.priority}
-                                                </span>
+                                        <td className="px-4 py-2.5">
+                                            <div className="flex items-center gap-2.5">
+                                                <PriorityIcon priority={task.priority as TaskData["priority"]} />
+                                                <span className="w-14 shrink-0 text-xs font-medium text-slate-400">{task.issueKey}</span>
+                                                <span className="truncate text-[13px] font-medium text-slate-900">{task.title}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span className="text-sm font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
+                                        <td className="px-4 py-2.5">
+                                            <span className="flex items-center gap-1.5 text-[13px] text-slate-600">
+                                                <span className={`h-2 w-2 rounded-[2px] ${projectColor(task.projectId || "")}`} />
                                                 {task.projectName}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <Badge variant="outline" className={`font-bold capitalize ${getStatusColor(task.status)}`}>
+                                        <td className="px-4 py-2.5">
+                                            <Badge variant="outline" className={`font-medium capitalize ${getStatusColor(task.status)}`}>
                                                 {task.status.replace("-", " ")}
                                             </Badge>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-2.5">
                                             {task.dueDate ? (
-                                                <div className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                                                <div className="flex items-center gap-1.5 text-[13px] text-slate-600">
                                                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                                    <span className={task.status !== "done" && new Date(task.dueDate) < new Date(new Date().toDateString()) ? "font-bold text-red-500" : ""}>{new Date(task.dueDate).toLocaleDateString()}</span>
+                                                    <span className={task.status !== "done" && new Date(task.dueDate) < new Date(new Date().toDateString()) ? "font-medium text-red-600" : ""}>{new Date(task.dueDate).toLocaleDateString()}</span>
                                                 </div>
                                             ) : (
                                                 <span className="text-slate-400 text-sm font-medium">-</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-slate-900 transition-colors ml-auto" strokeWidth={3} />
+                                        <td className="px-4 py-2.5 text-right">
+                                            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-slate-900 transition-colors ml-auto" strokeWidth={2} />
                                         </td>
                                     </tr>
                                 ))}

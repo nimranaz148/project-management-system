@@ -6,11 +6,11 @@ import { Table2, BarChart3 } from "lucide-react";
 export function StatTile({ label, value, hint, icon: Icon, tone = "default" }: { label: string; value: string | number; hint?: string; icon: React.ElementType; tone?: "default" | "critical" | "warning" }) {
     const toneClass = tone === "critical" ? "text-red-600" : tone === "warning" ? "text-amber-600" : "text-slate-900";
     return (
-        <div className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
                 <Icon className={`h-4 w-4 ${tone === "default" ? "text-slate-400" : toneClass}`} /> {label}
             </div>
-            <div className={`text-3xl font-extrabold tabular-nums ${toneClass}`}>{value}</div>
+            <div className={`text-3xl font-semibold tabular-nums ${toneClass}`}>{value}</div>
             {hint && <p className="mt-1 text-xs font-medium text-slate-400">{hint}</p>}
         </div>
     );
@@ -19,7 +19,7 @@ export function StatTile({ label, value, hint, icon: Icon, tone = "default" }: {
 export function Panel({ title, subtitle, children, table }: { title: string; subtitle?: string; children: React.ReactNode; table?: React.ReactNode }) {
     const [showTable, setShowTable] = useState(false);
     return (
-        <section className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-sm">
+        <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                     <h3 className="font-bold text-slate-900">{title}</h3>

@@ -2,7 +2,7 @@
 
 import api, { getErrorMessage } from "@/lib/api";
 import { useState, useRef, useEffect } from "react";
-import { Zap, X, Send, Bot, User } from "lucide-react";
+import { Sparkles, X, Send, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export function AIAssistantPanel() {
@@ -51,29 +51,29 @@ export function AIAssistantPanel() {
             {!isOpen && (
                 <button 
                     onClick={() => setIsOpen(true)}
-                    className="fixed bottom-8 right-8 w-14 h-14 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 hover:bg-slate-800 transition-all z-50 group"
+                    aria-label="Ask AI"
+                    className="fixed bottom-6 right-6 z-50 flex h-10 items-center gap-2 rounded-full bg-slate-900 pl-3 pr-4 text-[13px] font-medium text-white shadow-lg shadow-slate-900/20 ring-1 ring-white/10 transition hover:bg-slate-800"
                 >
-                    <div className="absolute inset-0 bg-indigo-500 rounded-full blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                    <Zap className="w-6 h-6 text-yellow-400 relative z-10" fill="currentColor" />
+                    <Sparkles className="h-4 w-4 text-indigo-300" />
+                    Ask AI
                 </button>
             )}
 
             {/* Chat Panel */}
-            <div className={`fixed bottom-8 right-8 w-96 bg-white border border-slate-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] rounded-[24px] z-50 overflow-hidden transition-all duration-300 transform origin-bottom-right ${isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'}`}>
+            <div className={`fixed bottom-6 right-6 w-[calc(100vw-3rem)] max-w-96 bg-white border border-slate-200/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] rounded-xl z-50 overflow-hidden transition-all duration-300 transform origin-bottom-right ${isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'}`}>
                 {/* Header */}
-                <div className="bg-slate-900 p-4 flex items-center justify-between relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/30 rounded-full blur-[30px]" />
+                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                     <div className="flex items-center gap-3 relative z-10">
-                        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-md">
-                            <Bot className="w-4 h-4 text-white" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50">
+                            <Sparkles className="h-4 w-4 text-indigo-600" />
                         </div>
                         <div>
-                            <h3 className="font-bold text-white text-sm">Project AI</h3>
-                            <p className="text-white/60 text-[10px] font-bold uppercase tracking-wider">Online</p>
+                            <h3 className="text-sm font-semibold text-slate-900">Ask AI</h3>
+                            <p className="text-[11px] text-slate-500">Plans, breakdowns and answers</p>
                         </div>
                     </div>
-                    <button onClick={() => setIsOpen(false)} className="text-white/70 hover:text-white relative z-10 transition-colors">
-                        <X className="w-5 h-5" />
+                    <button onClick={() => setIsOpen(false)} aria-label="Close" className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700">
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 
@@ -81,8 +81,8 @@ export function AIAssistantPanel() {
                 <div className="h-[400px] overflow-y-auto p-4 space-y-4 bg-slate-50/50">
                     {messages.map((msg, i) => (
                         <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'user' ? 'bg-slate-200' : 'bg-slate-900 text-white'}`}>
-                                {msg.role === 'user' ? <User className="w-4 h-4 text-slate-600" /> : <Zap className="w-3 h-3 text-yellow-400" fill="currentColor" />}
+                            <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'user' ? 'bg-slate-200' : 'bg-indigo-50'}`}>
+                                {msg.role === 'user' ? <User className="w-4 h-4 text-slate-600" /> : <Sparkles className="h-3.5 w-3.5 text-indigo-600" />}
                             </div>
                             <div className={`p-3 rounded-2xl max-w-[80%] text-sm font-medium leading-relaxed ${msg.role === 'user' ? 'bg-slate-900 text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'}`}>
                                 {msg.content}
@@ -91,8 +91,8 @@ export function AIAssistantPanel() {
                     ))}
                     {loading && (
                         <div className="flex gap-3">
-                            <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0">
-                                <Zap className="w-3 h-3 text-yellow-400" fill="currentColor" />
+                            <div className="w-7 h-7 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
+                                <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
                             </div>
                             <div className="p-4 rounded-2xl bg-white border border-slate-200 rounded-tl-sm shadow-sm flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" />

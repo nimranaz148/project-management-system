@@ -323,7 +323,7 @@ export function ViewTaskModal({
             aria-modal="true"
             aria-labelledby="task-title"
         >
-            <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl">
+            <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
                     <div className="min-w-0 flex-1">
@@ -346,12 +346,12 @@ export function ViewTaskModal({
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
                                 onBlur={() => title.trim() && title !== task.title && save({ title: title.trim() })}
-                                className="w-full rounded-lg bg-transparent text-xl font-bold text-slate-900 outline-none ring-indigo-200 focus:ring-2 sm:text-2xl font-syne"
+                                className="w-full rounded-lg bg-transparent text-lg font-semibold text-slate-900 outline-none ring-indigo-200 focus:ring-2 sm:text-xl"
                                 maxLength={200}
                                 aria-label="Task title"
                             />
                         ) : (
-                            <h2 id="task-title" className="text-xl font-bold text-slate-900 sm:text-2xl font-syne">{task.title}</h2>
+                            <h2 id="task-title" className="text-lg font-semibold text-slate-900 sm:text-xl">{task.title}</h2>
                         )}
                     </div>
                     <button onClick={onClose} aria-label="Close" className="rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100">

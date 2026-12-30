@@ -124,7 +124,7 @@ export default function ProjectTeamPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-syne">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
                         Team Management
                     </h1>
                     <p className="text-slate-500 font-medium mt-1">
@@ -135,7 +135,7 @@ export default function ProjectTeamPage() {
                 {currentUserRole === 'admin' && (
                     <button 
                         onClick={() => setIsInviteModalOpen(true)}
-                        className="flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition-all shadow-md hover:-translate-y-0.5"
+                        className="flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition-all shadow-md"
                     >
                         <Plus className="w-4 h-4" />
                         Invite Member
@@ -144,7 +144,7 @@ export default function ProjectTeamPage() {
             </div>
 
             {/* Team Table */}
-            <div className="bg-white border border-slate-200/80 rounded-[24px] overflow-hidden shadow-sm">
+            <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
@@ -160,7 +160,7 @@ export default function ProjectTeamPage() {
                                 <tr key={member._id} className="hover:bg-slate-50/50 transition-colors group">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3.5">
-                                            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold font-syne uppercase shadow-sm border border-indigo-100/60">
+                                            <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-semibold uppercase shadow-sm border border-indigo-100/60">
                                                 {(member.user?.fullName || member.user?.username || "U").charAt(0)}
                                             </div>
                                             <div>
@@ -234,13 +234,13 @@ export default function ProjectTeamPage() {
             {/* Custom Confirmation Modal */}
             {memberToRemove && (
                 <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[24px] w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200 p-6">
+                    <div className="bg-white rounded-xl w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200 p-6">
                         <div className="flex items-start gap-4">
                             <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-100">
                                 <AlertTriangle className="w-6 h-6" />
                             </div>
                             <div className="flex-1">
-                                <h3 className="text-xl font-bold text-slate-900 font-syne">Remove Member</h3>
+                                <h3 className="text-lg font-semibold text-slate-900">Remove Member</h3>
                                 <p className="text-slate-500 text-sm mt-1 leading-relaxed">
                                     Are you sure you want to remove <span className="font-bold text-slate-800">{memberToRemove.user?.fullName || memberToRemove.user?.username || "this user"}</span> ({memberToRemove.user?.email}) from <span className="font-bold text-slate-800">{project?.name}</span>?
                                 </p>
