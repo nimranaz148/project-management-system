@@ -233,7 +233,7 @@ export default function LandingPage() {
                             </div>
                         ))}
                     </div>
-                    <div className="mx-auto flex max-w-[1200px] flex-wrap gap-6 px-6 pb-14 text-[13px] text-[#6c6d75] lg:pl-[calc(24px+(100%-48px)/6)]">
+                    <div className="mx-auto flex max-w-[1200px] flex-wrap gap-6 px-6 pb-14 text-[13px] text-[#6c6d75]">
                         <span>© {new Date().getFullYear()} ProjectCamp</span>
                         <span>Open source under MIT</span>
                     </div>
