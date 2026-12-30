@@ -195,7 +195,7 @@ export default function TaskListPage() {
                     </table>
                 </div>
             </div>
-            <p className="mt-3 text-xs text-slate-400">{rows.length} of {tasks.length} tasks</p>
+            <p className="mt-3 text-xs text-slate-400">{rows.length} of {tasks.length} {tasks.length === 1 ? "task" : "tasks"}</p>
         </div>
     );
 }
