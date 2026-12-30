@@ -53,13 +53,13 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
 
     return (
         <div className="-mx-4 -mt-6 flex min-h-0 flex-col sm:-mx-6 lg:-mx-10 lg:-mt-8">
-            <div className="border-b border-slate-200/80 px-4 pt-5 sm:px-6 lg:px-10">
+            <div className="relative border-b border-slate-200/80 bg-white bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.10),transparent_55%),radial-gradient(ellipse_at_top_right,rgba(217,70,239,0.06),transparent_50%)] px-4 pt-6 sm:px-6 lg:px-10">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2.5">
-                            <span className={`h-3 w-3 shrink-0 rounded-[4px] ${projectColor(projectId)}`} />
+                            <span className={`h-3.5 w-3.5 shrink-0 rounded-[5px] ring-4 ring-slate-900/[0.04] ${projectColor(projectId)}`} />
                             {project ? (
-                                <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900">{project.name}</h1>
+                                <h1 className="truncate text-xl font-semibold tracking-[-0.02em] text-slate-900">{project.name}</h1>
                             ) : (
                                 <span className="h-6 w-48 animate-pulse rounded bg-slate-100" />
                             )}

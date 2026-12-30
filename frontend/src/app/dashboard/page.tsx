@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, CircleDot, FolderPlus, Inbox, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, CircleDot, FolderPlus, Inbox, Plus, Sparkles } from "lucide-react";
+import { HeroOrb } from "@/components/landing/HeroOrb";
 import { getCurrentUser } from "@/services/auth.service";
 import { listProjects } from "@/services/project.service";
 import { getMyTasks, TaskData } from "@/services/task.service";
@@ -40,14 +41,23 @@ function dueLabel(due?: string | null) {
     return { text: d.toLocaleDateString(undefined, { day: "numeric", month: "short" }), tone: "text-slate-500" };
 }
 
-function Stat({ label, value, icon: Icon, tone = "text-slate-900", hint }: { label: string; value: number; icon: React.ElementType; tone?: string; hint?: string }) {
+const CHIP: Record<string, string> = {
+    indigo: "from-indigo-500 to-violet-500 shadow-indigo-500/30",
+    amber: "from-amber-400 to-orange-500 shadow-amber-500/30",
+    rose: "from-rose-500 to-pink-500 shadow-rose-500/30",
+    emerald: "from-emerald-400 to-teal-500 shadow-emerald-500/30",
+};
+
+function Stat({ label, value, icon: Icon, tone = "text-slate-900", hint, chip = "indigo" }: { label: string; value: number; icon: React.ElementType; tone?: string; hint?: string; chip?: keyof typeof CHIP }) {
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between text-[13px] text-slate-500">
-                {label}
-                <Icon className="h-4 w-4 text-slate-400" />
+        <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-12px_rgba(79,70,229,0.25)]">
+            <div className="flex items-center justify-between">
+                <span className="text-[13px] font-medium text-slate-500">{label}</span>
+                <span className={`flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-lg ${CHIP[chip]}`}>
+                    <Icon className="h-4 w-4" />
+                </span>
             </div>
-            <div className={`mt-2 text-2xl font-semibold tabular-nums ${tone}`}>{value}</div>
+            <div className={`mt-3 text-3xl font-semibold tracking-tight tabular-nums ${tone}`}>{value}</div>
             {hint && <div className="mt-0.5 text-xs text-slate-400">{hint}</div>}
         </div>
     );
@@ -105,15 +115,46 @@ export default function HomePage() {
 
     return (
         <div className="mx-auto max-w-6xl">
-            <div className="mb-8">
-                <p className="text-[13px] text-slate-500">{today}</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900" suppressHydrationWarning>
-                    {greeting()}{name ? `, ${name}` : ""}
-                </h1>
-            </div>
+            {/* Hero: the landing page's look, inside the app */}
+            <section className="relative mb-6 overflow-hidden rounded-3xl bg-[#07070c] px-6 py-8 text-white shadow-[0_30px_80px_-30px_rgba(79,70,229,0.55)] ring-1 ring-white/10 sm:px-10 sm:py-10">
+                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                    <div className="pc-aurora absolute -left-20 -top-32 h-[360px] w-[620px] rounded-full bg-[conic-gradient(from_180deg,rgba(99,102,241,0.45),rgba(168,85,247,0.3),rgba(56,189,248,0.25),rgba(99,102,241,0.45))] opacity-60 blur-[90px]" />
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]" />
+                </div>
+                <HeroOrb className="absolute -right-16 top-1/2 hidden h-[340px] w-[340px] -translate-y-1/2 md:block lg:right-0" />
+                <div className="relative max-w-xl">
+                    <p className="text-[13px] font-medium text-zinc-400" suppressHydrationWarning>{today}</p>
+                    <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-[40px]" suppressHydrationWarning>
+                        {greeting()}{name ? `, ` : ""}
+                        {name && <span className="bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-sky-300 bg-clip-text text-transparent">{name}</span>}
+                    </h1>
+                    <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
+                        {projects.length === 0
+                            ? "Create your first project and your AI teammate starts working with you."
+                            : view.overdue.length
+                              ? `You have ${view.open.length} open ${view.open.length === 1 ? "task" : "tasks"}, and ${view.overdue.length} ${view.overdue.length === 1 ? "needs" : "need"} attention today.`
+                              : view.open.length
+                                ? `You have ${view.open.length} open ${view.open.length === 1 ? "task" : "tasks"}. Nothing is overdue. Nice.`
+                                : "You're all caught up. A good day to plan what's next."}
+                    </p>
+                    <div className="mt-6 flex flex-wrap gap-2">
+                        <Link href="/dashboard/projects/new" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
+                            <Plus className="h-3.5 w-3.5" /> New project
+                        </Link>
+                        <Link href="/dashboard/tasks" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-zinc-200 backdrop-blur transition hover:bg-white/[0.12]">
+                            <CircleDot className="h-3.5 w-3.5" /> My tasks
+                        </Link>
+                        {projects[0] && (
+                            <Link href={`/dashboard/projects/${projects[0].project._id}/ai-inbox`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-4 text-[13px] font-medium text-indigo-200 backdrop-blur transition hover:bg-indigo-500/25">
+                                <Sparkles className="h-3.5 w-3.5" /> AI Inbox
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            </section>
 
             {projects.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-16 text-center">
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
                     <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
                         <FolderPlus className="h-5 w-5 text-indigo-600" />
                     </span>
@@ -128,10 +169,10 @@ export default function HomePage() {
             ) : (
                 <>
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        <Stat label="Assigned to me" value={view.open.length} icon={CircleDot} hint="Open tasks" />
-                        <Stat label="Due this week" value={view.dueSoon.length} icon={CalendarClock} tone={view.dueSoon.length ? "text-amber-600" : "text-slate-900"} />
-                        <Stat label="Overdue" value={view.overdue.length} icon={AlertTriangle} tone={view.overdue.length ? "text-red-600" : "text-slate-900"} />
-                        <Stat label="Completed" value={view.doneThisWeek.length} icon={CheckCircle2} hint="Last 7 days" />
+                        <Stat label="Assigned to me" value={view.open.length} icon={CircleDot} hint="Open tasks" chip="indigo" />
+                        <Stat label="Due this week" value={view.dueSoon.length} icon={CalendarClock} tone={view.dueSoon.length ? "text-amber-600" : "text-slate-900"} hint="Next 7 days" chip="amber" />
+                        <Stat label="Overdue" value={view.overdue.length} icon={AlertTriangle} tone={view.overdue.length ? "text-red-600" : "text-slate-900"} hint="Past due date" chip="rose" />
+                        <Stat label="Completed" value={view.doneThisWeek.length} icon={CheckCircle2} hint="Last 7 days" chip="emerald" />
                     </div>
 
                     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -141,7 +182,7 @@ export default function HomePage() {
                                 <h2 className="text-sm font-semibold text-slate-900">My work</h2>
                                 <Link href="/dashboard/tasks" className="text-[13px] text-slate-500 hover:text-slate-900">View all</Link>
                             </div>
-                            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
                                 {view.focus.length === 0 ? (
                                     <div className="flex flex-col items-center px-6 py-12 text-center">
                                         <Inbox className="h-6 w-6 text-slate-300" />
@@ -190,7 +231,7 @@ export default function HomePage() {
                                     <Link
                                         key={project._id}
                                         href={`/dashboard/projects/${project._id}/board`}
-                                        className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm"
+                                        className="block rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_12px_30px_-14px_rgba(79,70,229,0.3)]"
                                     >
                                         <div className="flex items-center gap-2">
                                             <span className={`h-2.5 w-2.5 rounded-[3px] ${projectColor(project._id)}`} />
@@ -198,7 +239,7 @@ export default function HomePage() {
                                             <span className="text-xs tabular-nums text-slate-500">{stats.progress}%</span>
                                         </div>
                                         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                            <div className="h-full rounded-full bg-indigo-500" style={{ width: `${stats.progress}%` }} />
+                                            <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500" style={{ width: `${stats.progress}%` }} />
                                         </div>
                                         <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
                                             <span className="tabular-nums">{stats.completedTasks} of {stats.totalTasks} done</span>
@@ -211,7 +252,7 @@ export default function HomePage() {
                                     </Link>
                                 ))}
                             </div>
-                            <div className="mt-4 flex items-start gap-3 rounded-lg border border-indigo-100 bg-indigo-50/60 p-4">
+                            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-fuchsia-50/60 p-4">
                                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
                                 <p className="text-xs leading-relaxed text-indigo-900">
                                     Open any task and press <strong>Break this down</strong>: the AI Teammate drafts subtasks you can edit before

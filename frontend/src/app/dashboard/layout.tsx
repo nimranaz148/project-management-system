@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-    Bell, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, Home, LogOut, Menu, Plus, Search, Settings, Users, X,
+    Bell, Brain, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, Home, Inbox, LineChart, LogOut, Menu, Plus, Search, Settings, Sparkles, Users, X,
 } from "lucide-react";
 import { getCurrentUser, logoutUser } from "@/services/auth.service";
 import { listProjects } from "@/services/project.service";
@@ -43,14 +43,17 @@ function NavItem({ icon: Icon, label, href, active, badge }: { icon: React.Eleme
         <Link
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`group flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition-colors ${
-                active ? "bg-slate-200/70 text-slate-900" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className={`group relative flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-all ${
+                active
+                    ? "bg-gradient-to-r from-white/[0.12] to-white/[0.04] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                    : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
             }`}
         >
-            <Icon className={`h-4 w-4 ${active ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`} />
+            {active && <span className="absolute -left-3 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.9)]" />}
+            <Icon className={`h-4 w-4 ${active ? "text-indigo-300" : "text-zinc-500 group-hover:text-zinc-300"}`} />
             <span className="flex-1 truncate">{label}</span>
             {!!badge && badge > 0 && (
-                <span className="rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold leading-4 text-white">{badge > 99 ? "99+" : badge}</span>
+                <span className="rounded-full bg-indigo-500 px-1.5 text-[10px] font-semibold leading-4 text-white shadow-[0_0_10px_rgba(99,102,241,0.6)]">{badge > 99 ? "99+" : badge}</span>
             )}
         </Link>
     );
@@ -183,39 +186,44 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
 
     const displayName = user?.fullName || user?.username || "You";
+    // The project the AI links open: the one on screen, else the first one
+    const aiProject = currentProjectId || projects[0]?._id;
 
     return (
-        <div className="flex min-h-screen bg-white font-sans text-slate-900 selection:bg-indigo-100">
+        <div className="flex min-h-screen bg-[#f7f7fb] font-sans text-slate-900 selection:bg-indigo-100">
             {/* ── Sidebar ── */}
             {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
             <aside
-                className={`fixed z-40 flex h-full w-60 flex-col border-r border-slate-200/80 bg-[#fbfbfc] transition-transform lg:translate-x-0 ${
+                className={`fixed z-40 flex h-full w-60 flex-col overflow-hidden border-r border-white/[0.06] bg-[#0a0a0f] text-zinc-300 transition-transform lg:translate-x-0 ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
                 aria-label="Sidebar"
             >
-                <div className="flex h-12 items-center justify-between px-3">
-                    <Link href="/dashboard" className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 hover:bg-slate-100">
+                {/* soft light at the top of the sidebar, like the landing page */}
+                <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.28),transparent_70%)] blur-2xl" aria-hidden="true" />
+                <div className="pointer-events-none absolute -bottom-24 -right-20 h-56 w-64 rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.16),transparent_70%)] blur-2xl" aria-hidden="true" />
+                <div className="relative flex h-14 items-center justify-between px-3">
+                    <Link href="/dashboard" className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 hover:bg-white/5">
                         <LogoMark className="h-6 w-6" />
-                        <span className="truncate text-[13px] font-semibold text-slate-900">ProjectCamp</span>
+                        <span className="truncate text-[14px] font-semibold tracking-tight text-white">ProjectCamp</span>
                     </Link>
-                    <button onClick={() => setSidebarOpen(false)} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 lg:hidden" aria-label="Close menu">
+                    <button onClick={() => setSidebarOpen(false)} className="rounded-md p-1 text-zinc-500 hover:bg-white/5 lg:hidden" aria-label="Close menu">
                         <X className="h-4 w-4" />
                     </button>
                 </div>
 
-                <div className="px-3 pb-2">
+                <div className="relative px-3 pb-2">
                     <button
                         onClick={() => setPaletteOpen(true)}
-                        className="flex h-8 w-full items-center gap-2 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-400 shadow-sm transition-colors hover:border-slate-300 hover:text-slate-600"
+                        className="flex h-8 w-full items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 text-[13px] text-zinc-500 transition-colors hover:border-white/15 hover:text-zinc-300"
                     >
                         <Search className="h-3.5 w-3.5" />
                         <span className="flex-1 text-left">Search…</span>
-                        <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] font-medium text-slate-400">Ctrl K</kbd>
+                        <kbd className="rounded border border-white/10 bg-white/5 px-1 font-sans text-[10px] font-medium text-zinc-500">Ctrl K</kbd>
                     </button>
                 </div>
 
-                <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
+                <nav className="relative flex-1 space-y-5 overflow-y-auto px-3 py-2 [scrollbar-width:thin]">
                     <div className="space-y-0.5">
                         <NavItem icon={Home} label="Home" href="/dashboard" active={pathname === "/dashboard"} />
                         <NavItem icon={CheckSquare} label="My tasks" href="/dashboard/tasks" active={pathname.startsWith("/dashboard/tasks")} />
@@ -223,18 +231,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <NavItem icon={Users} label="Team" href="/dashboard/team" active={pathname.startsWith("/dashboard/team")} />
                     </div>
 
+                    {/* AI: always visible; opens for the current project, else the first one */}
+                    <div>
+                        <div className="mb-1 flex items-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                            <Sparkles className="h-3 w-3 text-indigo-400" /> AI
+                        </div>
+                        <div className="space-y-0.5">
+                            <NavItem icon={Inbox} label="AI Inbox" href={aiProject ? `/dashboard/projects/${aiProject}/ai-inbox` : "/dashboard/projects/new"} active={pathname.endsWith("/ai-inbox")} />
+                            <NavItem icon={Brain} label="AI Learning" href={aiProject ? `/dashboard/projects/${aiProject}/ai-learning` : "/dashboard/projects/new"} active={pathname.endsWith("/ai-learning")} />
+                            <NavItem icon={LineChart} label="Forecast" href={aiProject ? `/dashboard/projects/${aiProject}/reports` : "/dashboard/projects/new"} active={pathname.endsWith("/reports")} />
+                        </div>
+                        {!aiProject && <p className="mt-1 px-2 text-[11px] leading-snug text-zinc-600">Create a project to switch the AI on.</p>}
+                    </div>
+
                     <div>
                         <div className="mb-1 flex items-center justify-between px-2">
-                            <Link href="/dashboard/projects" className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600">
+                            <Link href="/dashboard/projects" className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300">
                                 Projects
                             </Link>
-                            <Link href="/dashboard/projects/new" className="rounded p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700" aria-label="New project">
+                            <Link href="/dashboard/projects/new" className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-zinc-200" aria-label="New project">
                                 <Plus className="h-3.5 w-3.5" />
                             </Link>
                         </div>
                         <div className="space-y-0.5">
                             {projects.length === 0 && (
-                                <Link href="/dashboard/projects/new" className="flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                                <Link href="/dashboard/projects/new" className="flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] text-zinc-500 hover:bg-white/5 hover:text-zinc-200">
                                     <FolderKanban className="h-4 w-4" /> Create a project
                                 </Link>
                             )}
@@ -245,18 +266,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         key={p._id}
                                         href={`/dashboard/projects/${p._id}/board`}
                                         aria-current={active ? "page" : undefined}
-                                        className={`flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition-colors ${
-                                            active ? "bg-slate-200/70 text-slate-900" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                                        className={`flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-colors ${
+                                            active ? "bg-white/[0.08] text-white" : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
                                         }`}
                                     >
                                         <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ${projectColor(p._id)}`} />
                                         <span className="flex-1 truncate">{p.name}</span>
-                                        {p.key && <span className="text-[10px] font-medium text-slate-400">{p.key}</span>}
+                                        {p.key && <span className="text-[10px] font-medium text-zinc-600">{p.key}</span>}
                                     </Link>
                                 );
                             })}
                             {projects.length > 12 && (
-                                <Link href="/dashboard/projects" className="block px-2 py-1 text-xs text-slate-400 hover:text-slate-600">
+                                <Link href="/dashboard/projects" className="block px-2 py-1 text-xs text-zinc-500 hover:text-zinc-300">
                                     View all {projects.length}
                                 </Link>
                             )}
@@ -264,23 +285,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </div>
                 </nav>
 
-                <div className="border-t border-slate-200/80 p-2">
+                <div className="relative border-t border-white/[0.06] p-2">
                     <NavItem icon={Settings} label="Settings" href="/dashboard/settings" active={pathname.startsWith("/dashboard/settings")} />
                     <DropdownMenu>
-                        <DropdownMenuTrigger className="mt-1 flex w-full items-center gap-2.5 rounded-md p-2 text-left outline-none hover:bg-slate-100">
+                        <DropdownMenuTrigger className="mt-1 flex w-full items-center gap-2.5 rounded-lg p-2 text-left outline-none hover:bg-white/5">
                             {user?.avatar ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
                             ) : (
-                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-[11px] font-semibold text-white">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-[11px] font-semibold text-white ring-2 ring-white/10">
                                     {initialsOf(user)}
                                 </span>
                             )}
                             <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[13px] font-medium text-slate-900">{displayName}</span>
-                                <span className="block truncate text-[11px] text-slate-400">{user?.email}</span>
+                                <span className="block truncate text-[13px] font-medium text-zinc-100">{displayName}</span>
+                                <span className="block truncate text-[11px] text-zinc-500">{user?.email}</span>
                             </span>
-                            <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400" />
+                            <ChevronsUpDown className="h-3.5 w-3.5 text-zinc-500" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" side="top" className="w-52">
                             <DropdownMenuLabel className="text-xs font-normal text-slate-500">{user?.email}</DropdownMenuLabel>
@@ -298,7 +319,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {/* ── Main ── */}
             <div className="flex min-w-0 flex-1 flex-col lg:ml-60">
-                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+                <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-slate-200/70 bg-white/70 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
                     <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="-ml-1 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden">
                         <Menu className="h-4 w-4" />
                     </button>
