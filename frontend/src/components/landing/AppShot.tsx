@@ -39,7 +39,7 @@ function Prop({ icon: Icon, label, value, tone = "text-[#d0d1d6]" }: { icon: Rea
     );
 }
 
-function AiPanel() {
+export function AiPanel() {
     // Draft the plan line by line, then offer the actions; loop slowly so it keeps feeling alive
     const [n, setN] = useState(0);
     useEffect(() => {

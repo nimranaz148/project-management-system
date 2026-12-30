@@ -24,11 +24,11 @@ export function LandingNav({ github }: { github: string }) {
 
     return (
         <header
-            className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+            className={`sticky top-0 z-50 transition-colors duration-200 sm:rounded-t-[18px] ${
                 scrolled || open ? "border-b border-white/[0.06] bg-[#08090a]/85 backdrop-blur" : "border-b border-transparent"
             }`}
         >
-            <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6" aria-label="Main">
+            <nav className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6" aria-label="Main">
                 <Logo dark />
                 <div className="hidden items-center gap-8 md:flex">
                     {LINKS.map((l) => (
