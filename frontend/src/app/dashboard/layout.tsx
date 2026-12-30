@@ -194,7 +194,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {/* ── Sidebar ── */}
             {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
             <aside
-                className={`fixed z-40 flex h-full w-60 flex-col overflow-hidden border-r border-white/[0.06] bg-[#0a0a0f] text-zinc-300 transition-transform lg:translate-x-0 ${
+                className={`fixed z-40 flex h-full w-60 flex-col overflow-clip border-r border-white/[0.06] bg-[#0a0a0f] text-zinc-300 transition-transform lg:translate-x-0 ${
                     sidebarOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
                 aria-label="Sidebar"
