@@ -35,7 +35,7 @@ float snoise(vec3 v){
 }
 
 void main(){
-  float n = snoise(normal * 1.4 + vec3(uTime * 0.18)) * 0.6 + snoise(normal * 3.2 - vec3(uTime * 0.25)) * 0.25;
+  float n = snoise(normal * 1.4 + vec3(uTime * 0.18)) * 0.6 + snoise(normal * 3.2 - vec3(uTime * 0.25)) * 0.15;
   vNoise = n;
   vec3 pos = position + normal * n * uAmp;
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
@@ -103,7 +103,7 @@ export function HeroOrb({ className = "" }: { className?: string }) {
                 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
                 camera.position.z = 6;
 
-                const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.32 } };
+                const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.24 } };
                 const orb = new THREE.Mesh(
                     new THREE.IcosahedronGeometry(1.5, 72),
                     new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, transparent: true })

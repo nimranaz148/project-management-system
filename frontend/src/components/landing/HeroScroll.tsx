@@ -26,7 +26,7 @@ export function HeroScroll({ github }: { github: string }) {
                     className="pointer-events-none absolute left-1/2 top-[max(15vh,96px)] z-0 will-change-transform"
                     style={{
                         opacity: `calc(1 - ${Q} * 1.4)`,
-                        transform: `translate(-50%, calc(-22% - ${Q} * 80px)) scale(calc(1 + ${Q} * 0.25))`,
+                        transform: `translate(-50%, calc(-16% - ${Q} * 80px)) scale(calc(1 + ${Q} * 0.25))`,
                     }}
                 >
                     <HeroOrb className="pc-orb-in h-[min(860px,115vw,95vh)] w-[min(860px,115vw,95vh)]" />
