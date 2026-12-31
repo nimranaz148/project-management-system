@@ -21,3 +21,24 @@ export const signAttachments = async (attachments = [], expiresIn = 3600) => {
         })
     );
 };
+
+/** Short-lived signed URL for one object, or null when storage isn't configured. */
+export const signKey = async (key, expiresIn = 3600) => {
+    if (!process.env.AWS_S3_BUCKET_NAME || !key) return null;
+    const command = new GetObjectCommand({ Bucket: process.env.AWS_S3_BUCKET_NAME, Key: key });
+    return getSignedUrl(s3_Client, command, { expiresIn });
+};
+
+/** The object key inside a plain (unsigned) bucket URL, for records saved before keys were stored. */
+export const keyFromBucketUrl = (url) => {
+    const bucket = process.env.AWS_S3_BUCKET_NAME;
+    if (!bucket || typeof url !== "string") return null;
+    try {
+        const u = new URL(url);
+        if (u.hostname.startsWith(`${bucket}.`)) return decodeURIComponent(u.pathname.slice(1)) || null;
+        if (u.pathname.startsWith(`/${bucket}/`)) return decodeURIComponent(u.pathname.slice(bucket.length + 2)) || null;
+    } catch {
+        /* not a URL */
+    }
+    return null;
+};

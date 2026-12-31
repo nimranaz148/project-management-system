@@ -11,6 +11,11 @@ const userSchema = new Schema({
         type: String,
         default: null,
     },
+    // Storage key of an uploaded avatar (the bucket is private; avatar then holds a signing redirect)
+    avatarKey: {
+        type: String,
+        default: null,
+    },
     username: {
         type: String,
         required: true,

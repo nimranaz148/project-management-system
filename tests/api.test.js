@@ -810,3 +810,28 @@ describe("CORS", () => {
         assert.equal(other.headers["access-control-allow-origin"], undefined);
     });
 });
+
+describe("Avatar images", () => {
+    test("redirects to an external picture, 404s when there is none or the id is bad", async () => {
+        const { userTable } = await import("../src/models/user.models.js");
+        const app = getApp();
+        const withPic = await createUser();
+        await userTable.updateOne({ _id: withPic.id }, { avatar: "https://lh3.googleusercontent.com/a/example" });
+        const ok = await request(app).get(`/api/v1/auth/avatar/${withPic.id}`);
+        assert.equal(ok.status, 302);
+        assert.equal(ok.headers.location, "https://lh3.googleusercontent.com/a/example");
+
+        const noPic = await createUser();
+        assert.equal((await request(app).get(`/api/v1/auth/avatar/${noPic.id}`)).status, 404);
+        assert.equal((await request(app).get("/api/v1/auth/avatar/not-an-id")).status, 404);
+    });
+
+    test("reads the object key out of a plain bucket URL", async () => {
+        process.env.AWS_S3_BUCKET_NAME ||= "test-bucket";
+        const bucket = process.env.AWS_S3_BUCKET_NAME;
+        const { keyFromBucketUrl } = await import("../src/utils/s3-sign.js");
+        assert.equal(keyFromBucketUrl(`https://${bucket}.s3.us-east-005.backblazeb2.com/avatars/u1/pic%201.png`), "avatars/u1/pic 1.png");
+        assert.equal(keyFromBucketUrl(`https://s3.example.com/${bucket}/avatars/u1/a.png`), "avatars/u1/a.png");
+        assert.equal(keyFromBucketUrl("https://lh3.googleusercontent.com/a/x"), null);
+    });
+});

@@ -39,10 +39,26 @@ export const changePassword = async (oldPassword: string, newPassword: string) =
     return response.data;
 };
 
-/** The image goes straight to S3 (presigned URL); the API verifies the key and saves it. */
+/**
+ * The image goes straight to object storage (presigned URL); the API verifies the key and saves it.
+ * If the browser can't reach storage directly (the bucket's CORS doesn't list this origin, or a
+ * network blocks it), the file is sent through the API instead, which uploads it server-side.
+ */
 export const updateAvatar = async (file: File) => {
-    const { key } = await uploadFileDirect(presignPaths.avatar(), file);
-    const response = await api.patch("/auth/update-avatar", { key });
+    let key: string | null = null;
+    try {
+        ({ key } = await uploadFileDirect(presignPaths.avatar(), file));
+    } catch (err) {
+        // An API error (bad type, too large...) is real: surface it. Only fall back on network/CORS failures.
+        if ((err as { response?: unknown })?.response) throw err;
+    }
+    if (key) {
+        const response = await api.patch("/auth/update-avatar", { key });
+        return response.data;
+    }
+    const form = new FormData();
+    form.append("avatar", file);
+    const response = await api.patch("/auth/update-avatar", form, { headers: { "Content-Type": "multipart/form-data" } });
     return response.data;
 };
 
