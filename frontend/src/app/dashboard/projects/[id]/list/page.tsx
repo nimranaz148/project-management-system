@@ -94,7 +94,7 @@ export default function TaskListPage() {
             />
 
             <div className="mb-4 flex flex-wrap items-center gap-2">
-                <div className="flex rounded-md border border-slate-200 bg-white p-0.5" role="tablist" aria-label="Status">
+                <div className="flex max-w-full overflow-x-auto rounded-md border border-slate-200 bg-white p-0.5" role="tablist" aria-label="Status">
                     {[{ id: "", title: "All" }, ...TASK_STATUSES].map((s) => {
                         const count = s.id ? tasks.filter((t) => t.status === s.id).length : tasks.length;
                         return (

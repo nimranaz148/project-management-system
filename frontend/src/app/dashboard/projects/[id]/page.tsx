@@ -96,7 +96,7 @@ export default function ProjectOverviewPage() {
             </section>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-                <div className="space-y-8">
+                <div className="min-w-0 space-y-8">
                     {/* Upcoming */}
                     <section>
                         <div className="mb-3 flex items-center justify-between">
@@ -152,7 +152,7 @@ export default function ProjectOverviewPage() {
                                                 ) : (
                                                     <span className="mt-0.5"><Initials name={who} /></span>
                                                 )}
-                                                <p className="min-w-0 flex-1 text-[13px] leading-5 text-slate-600">
+                                                <p className="min-w-0 flex-1 break-words text-[13px] leading-5 text-slate-600">
                                                     <span className="font-medium text-slate-900">{who}</span> {describeActivity(log)}
                                                 </p>
                                                 <span className="shrink-0 text-xs text-slate-400" suppressHydrationWarning>{timeAgo(log.createdAt)}</span>
@@ -165,7 +165,7 @@ export default function ProjectOverviewPage() {
                     </section>
                 </div>
 
-                <aside className="space-y-8">
+                <aside className="min-w-0 space-y-8">
                     <section>
                         <div className="mb-3 flex items-center justify-between">
                             <h2 className="text-sm font-semibold text-slate-900">Team</h2>
