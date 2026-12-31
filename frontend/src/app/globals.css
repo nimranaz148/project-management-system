@@ -162,9 +162,19 @@ h1, h2 {
   100% { transform: translate3d(557px, var(--lane-y), 0) scale3d(0.01, 0.01, 0.01); }
 }
 .iso-travel { transform-origin: 23px 23px; animation: iso-travel 24s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+/* flow diagram: light runs along the arrows (4s loop: each arrow gets 1s), then back along the AI line */
+@keyframes flow-beam { 0% { transform: translateX(-100%); } 25% { transform: translateX(250%); } 100% { transform: translateX(250%); } }
+@keyframes flow-loop { 0%, 74% { transform: translateX(714%); } 99% { transform: translateX(-100%); } 100% { transform: translateX(-100%); } }
+@keyframes flow-glow {
+  0%, 30%, 100% { border-color: rgba(255, 255, 255, 0.08); box-shadow: none; }
+  8% { border-color: rgba(255, 255, 255, 0.32); box-shadow: 0 0 28px -8px rgba(255, 255, 255, 0.28); }
+}
+.flow-beam { animation: flow-beam 4s ease-in-out infinite; }
+.flow-loop { animation: flow-loop 4s ease-in-out infinite; }
+.flow-glow { animation: flow-glow 4s ease-out infinite; }
 @keyframes pc-progress { from { width: 0%; } to { width: 100%; } }
 .pc-rise { animation: pc-rise 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .pc-rise, .pc-marquee { animation: none !important; }
+  .pc-rise, .pc-marquee, .flow-beam, .flow-loop, .flow-glow { animation: none !important; }
   .iso-travel { animation-play-state: paused !important; }
 }

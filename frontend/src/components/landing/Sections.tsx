@@ -43,12 +43,15 @@ export function Flow() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] sm:items-center sm:gap-0">
                 {FLOW.map((f, i) => (
                     <div key={f.label} className="contents">
-                        <div className="flex h-16 items-center gap-3 rounded-lg border border-white/[0.08] bg-[#0f1012] px-6 text-[16px] font-[510] text-[#e2e4e7]">
+                        <div className="flow-glow flex h-16 items-center gap-3 rounded-lg border border-white/[0.08] bg-[#0f1012] px-6 text-[16px] font-[510] text-[#e2e4e7]" style={{ animationDelay: `${i}s` }}>
                             <f.icon className="h-[18px] w-[18px] text-[#8a8f98]" /> {f.label}
                         </div>
                         {i < FLOW.length - 1 && (
                             <span className="hidden items-center px-4 text-[#4b4f57] sm:flex">
-                                <span className="h-px w-8 bg-current" />
+                                {/* a soft light runs along each arrow, one after another, like work moving on */}
+                                <span className="relative h-px w-8 overflow-hidden bg-current">
+                                    <span className="flow-beam absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: `${i}s` }} />
+                                </span>
                                 <span className="h-0 w-0 border-y-[3.5px] border-l-[5px] border-y-transparent border-l-current" />
                             </span>
                         )}
@@ -60,7 +63,10 @@ export function Flow() {
                 {[0, 1, 2, 3].map((i) => (
                     <span key={i} className="absolute top-0 h-12 w-px bg-white/15" style={{ left: `${(i * 100) / 3}%` }} />
                 ))}
-                <span className="absolute left-0 right-0 top-12 h-px bg-white/15" />
+                <span className="absolute left-0 right-0 top-12 h-px overflow-hidden bg-white/15">
+                    {/* amber light runs back to the plan: the AI feeding what it learned into the next plan */}
+                    <span className="flow-loop absolute inset-y-0 left-0 w-[14%] bg-gradient-to-l from-transparent via-[#f5a524] to-transparent" />
+                </span>
                 <span className="absolute left-0 top-12 flex -translate-y-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#08090a] px-3 py-1 text-[12px] text-[#8a8f98]" style={{ left: "38%" }}>
                     <Sparkles className="h-3 w-3 text-[#f5a524]" /> The AI learns from every step
                 </span>
