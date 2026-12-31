@@ -149,18 +149,19 @@ h1, h2 {
 .pc-marquee { animation: pc-marquee 40s linear infinite; }
 /* 3D board: a task travels To Do → In Progress → Done, lifting a little on each move */
 @keyframes iso-travel {
-  0%   { transform: translate3d(77px, var(--lane-y), 40px); opacity: 0; }
-  5%   { transform: translate3d(77px, var(--lane-y), 0); opacity: 1; }
-  25%  { transform: translate3d(77px, var(--lane-y), 0); }
-  29%  { transform: translate3d(197px, var(--lane-y), 16px); }
-  33%  { transform: translate3d(317px, var(--lane-y), 0); }
-  55%  { transform: translate3d(317px, var(--lane-y), 0); }
-  59%  { transform: translate3d(437px, var(--lane-y), 16px); }
-  63%  { transform: translate3d(557px, var(--lane-y), 0); }
-  90%  { transform: translate3d(557px, var(--lane-y), 0); opacity: 1; }
-  100% { transform: translate3d(557px, var(--lane-y), -12px); opacity: 0; }
+  /* no opacity here: animating opacity makes Chrome flatten the 3D blocks; scale in and out instead */
+  0%   { transform: translate3d(77px, var(--lane-y), 0) scale3d(0.01, 0.01, 0.01); }
+  6%   { transform: translate3d(77px, var(--lane-y), 0) scale3d(1, 1, 1); }
+  25%  { transform: translate3d(77px, var(--lane-y), 0) scale3d(1, 1, 1); }
+  29%  { transform: translate3d(197px, var(--lane-y), 16px) scale3d(1, 1, 1); }
+  33%  { transform: translate3d(317px, var(--lane-y), 0) scale3d(1, 1, 1); }
+  55%  { transform: translate3d(317px, var(--lane-y), 0) scale3d(1, 1, 1); }
+  59%  { transform: translate3d(437px, var(--lane-y), 16px) scale3d(1, 1, 1); }
+  63%  { transform: translate3d(557px, var(--lane-y), 0) scale3d(1, 1, 1); }
+  92%  { transform: translate3d(557px, var(--lane-y), 0) scale3d(1, 1, 1); }
+  100% { transform: translate3d(557px, var(--lane-y), 0) scale3d(0.01, 0.01, 0.01); }
 }
-.iso-travel { animation: iso-travel 24s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.iso-travel { transform-origin: 23px 23px; animation: iso-travel 24s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes pc-progress { from { width: 0%; } to { width: 100%; } }
 .pc-rise { animation: pc-rise 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
