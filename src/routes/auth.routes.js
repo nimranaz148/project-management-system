@@ -12,7 +12,7 @@ import {
     resetForgetPassword,
     changeCurrentPassword,
     cbfunction,
-    updateAvatar,
+    updateAvatar, avatarImage,
 } from "../controllers/auth.controllers.js";
 import { verifyJWT, passAuth } from "../middlewares/auth.middleware.js";
 import { uploadAvatar } from "../middlewares/upload.middleware.js";
@@ -40,6 +40,8 @@ router.post("/change-password", verifyJWT, changeCurrentPassword);
 router.route("/current-user").get(verifyJWT, getCurrentUser).post(verifyJWT, getCurrentUser);
 router.patch("/profile", verifyJWT, updateProfile);
 router.patch("/update-avatar", verifyJWT, uploadAvatar.single("avatar"), updateAvatar);
+// Public on purpose: <img> tags can't send auth headers, and a profile picture isn't secret
+router.get("/avatar/:userId", avatarImage);
 
 // Personal access tokens for MCP clients
 router.get("/tokens", verifyJWT, listTokens);
