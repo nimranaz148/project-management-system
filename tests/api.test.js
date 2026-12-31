@@ -835,3 +835,40 @@ describe("Avatar images", () => {
         assert.equal(keyFromBucketUrl("https://lh3.googleusercontent.com/a/x"), null);
     });
 });
+
+describe("Ask AI", () => {
+    test("answers from the user's real tasks, and only projects they belong to", async () => {
+        const { setLLMStub } = await import("../src/services/llm.service.js");
+        const seen = [];
+        setLLMStub(({ system, prompt, purpose }) => {
+            seen.push({ system, prompt, purpose });
+            return { reply: "ok" };
+        });
+        try {
+            const u = await createUser();
+            const other = await createUser();
+            const project = await createProject(u.agent, "Grounded");
+            const otherProject = await createProject(other.agent, "Private");
+            await u.agent.post(`/api/v1/tasks/${project._id}`).send({ title: "Ship the pricing page", dueDate: "2020-01-01" });
+            await other.agent.post(`/api/v1/tasks/${otherProject._id}`).send({ title: "Secret roadmap" });
+
+            const res = await u.agent.post("/api/v1/ai/chat").send({ prompt: "What is at risk?" });
+            assert.equal(res.status, 200);
+            assert.equal(res.body.data.reply, "ok");
+            const { system, prompt, purpose } = seen.at(-1);
+            assert.equal(purpose, "ai.chat");
+            assert.match(system, /ONLY from the workspace snapshot/);
+            assert.match(prompt, /Ship the pricing page/);
+            assert.match(prompt, /OVERDUE/);
+            assert.doesNotMatch(prompt, /Secret roadmap/);
+
+            const scoped = await u.agent.post("/api/v1/ai/chat").send({ prompt: "Status?", projectId: project._id });
+            assert.equal(scoped.status, 200);
+
+            const denied = await u.agent.post("/api/v1/ai/chat").send({ prompt: "Status?", projectId: otherProject._id });
+            assert.equal(denied.status, 403);
+        } finally {
+            setLLMStub(null);
+        }
+    });
+});

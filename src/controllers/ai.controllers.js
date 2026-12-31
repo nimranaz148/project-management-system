@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 
 import { asyncHandler } from "../utils/async-handler.js";
 import { ProjectTable } from "../models/project.models.js";
@@ -496,16 +497,73 @@ export const summarizeMeeting = asyncHandler(async (req, res) => {
 
 })
 
+const CHAT_SYSTEM = `You are the assistant inside ProjectCamp, a project management app.
+Answer ONLY from the workspace snapshot in the prompt: its projects, tasks, statuses, due dates and assignees.
+Rules:
+- Never invent people, events, tasks, dates, reasons or numbers that are not in the snapshot.
+- Refer to tasks by their key (for example WR-2) and title.
+- If the snapshot does not contain what is needed, say so plainly and suggest what to check in the app.
+- Keep answers short: a sentence or a few bullet points.
+Respond with JSON only: {"reply": string}. The reply may use simple Markdown (bold and "- " bullets).`;
+
+const dayString = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "none");
+
+/**
+ * A compact, factual picture of what the user can see: the asked-about project, or the
+ * user's projects, with their open tasks. Ask AI answers from this and nothing else.
+ */
+const buildWorkspaceSnapshot = async (userId, projectId) => {
+    const memberships = await ProjectMember.find(projectId ? { user: userId, project: projectId } : { user: userId }).limit(projectId ? 1 : 8);
+    const projects = await ProjectTable.find({ _id: { $in: memberships.map((m) => m.project) }, isArchived: { $ne: true } }).select("name key description");
+    if (!projects.length) return "The user has no projects yet.";
+
+    const now = Date.now();
+    const blocks = [];
+    for (const project of projects) {
+        const tasks = await Task.find({ project: project._id })
+            .select("number title status priority dueDate assignedTo updatedAt")
+            .populate("assignedTo", "username fullName")
+            .sort({ dueDate: 1, updatedAt: -1 })
+            .limit(60)
+            .lean();
+        const open = tasks.filter((t) => t.status !== "done");
+        const key = project.key || "PRJ";
+        const lines = open.map((t) => {
+            const who = t.assignedTo ? t.assignedTo.fullName || t.assignedTo.username : "unassigned";
+            const late = t.dueDate && new Date(t.dueDate).getTime() < now ? " OVERDUE" : "";
+            const idle = Math.floor((now - new Date(t.updatedAt).getTime()) / 86400000);
+            return `- ${key}-${t.number ?? "?"} "${t.title}" | status: ${t.status} | priority: ${t.priority} | due: ${dayString(t.dueDate)}${late} | assignee: ${who} | last updated ${idle} day(s) ago`;
+        });
+        blocks.push(
+            [
+                `Project "${project.name}" (key ${key})${project.description ? `: ${project.description}` : ""}`,
+                `Tasks: ${tasks.length} total, ${tasks.length - open.length} done, ${open.length} open.`,
+                open.length ? "Open tasks:" : "No open tasks.",
+                ...lines,
+            ].join("\n")
+        );
+    }
+    return blocks.join("\n\n");
+};
+
 export const aiChat = asyncHandler(async (req, res) => {
-    const { prompt } = req.body;
+    const { prompt, projectId } = req.body;
     if (!prompt || typeof prompt !== "string") throw new ApiError(400, "Prompt is required");
     if (prompt.length > 4000) throw new ApiError(400, "Prompt is too long (max 4000 characters)");
-    
+
+    if (projectId !== undefined && projectId !== null) {
+        if (!mongoose.isValidObjectId(projectId)) throw new ApiError(400, "Invalid project ID");
+        const member = await ProjectMember.exists({ project: projectId, user: req.user._id });
+        if (!member) throw new ApiError(403, "Access denied. You are not a member of this project");
+    }
+
+    const snapshot = await buildWorkspaceSnapshot(req.user._id, projectId || null);
     const out = await generateJSON({
-        system: 'You are an expert AI Project Manager for Project Camp. Answer clearly and concisely. Respond with JSON only: {"reply": string} where reply may use Markdown.',
-        prompt,
+        system: CHAT_SYSTEM,
+        prompt: `Today is ${dayString(Date.now())}.\n\nWORKSPACE SNAPSHOT\n${snapshot}\n\nQUESTION\n${prompt}`,
+        temperature: 0.2,
         purpose: "ai.chat",
-        context: { userId: req.user?._id },
+        context: { userId: req.user?._id, projectId: projectId || null },
     });
     const reply = String(out?.reply || "").trim() || "Sorry, I could not generate an answer.";
     return res.status(200).json(new ApiResponse(200, "AI responded successfully", { reply }));

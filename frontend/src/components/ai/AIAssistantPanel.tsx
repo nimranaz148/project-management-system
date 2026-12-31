@@ -2,13 +2,36 @@
 
 import api, { getErrorMessage } from "@/lib/api";
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Sparkles, X, Send, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
+/** Renders the small Markdown the assistant uses: **bold** and "- " bullets. */
+function Reply({ text }: { text: string }) {
+    const inline = (line: string) =>
+        line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? <strong key={i} className="font-semibold text-slate-900">{part.slice(2, -2)}</strong> : part
+        );
+    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+    return (
+        <div className="space-y-1.5">
+            {lines.map((line, i) =>
+                /^[-*•]\s+/.test(line) ? (
+                    <div key={i} className="flex gap-2"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-slate-400" /><span>{inline(line.replace(/^[-*•]\s+/, ""))}</span></div>
+                ) : (
+                    <p key={i}>{inline(line)}</p>
+                )
+            )}
+        </div>
+    );
+}
+
 export function AIAssistantPanel() {
+    // On a project page the assistant answers about that project; elsewhere about all of yours
+    const projectId = usePathname().match(/\/dashboard\/projects\/([a-f0-9]{24})/)?.[1];
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<{role: 'user' | 'ai', content: string}[]>([
-        { role: 'ai', content: "Hello! I'm your Project Camp AI. I can help you break down projects, suggest tasks, or analyze risks. How can I help today?" }
+        { role: 'ai', content: "Hi! Ask me about your projects: what is at risk, what is overdue, or who is working on what. I answer from your real tasks." }
     ]);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
@@ -35,7 +58,7 @@ export function AIAssistantPanel() {
 
         try {
             // Shared API client: correct base URL in every environment, cookies and token refresh included
-            const res = await api.post("/ai/chat", { prompt: userMsg });
+            const res = await api.post("/ai/chat", projectId ? { prompt: userMsg, projectId } : { prompt: userMsg });
             
             setMessages(prev => [...prev, { role: 'ai', content: res.data.data?.reply || res.data.data }]);
         } catch (error) {
@@ -85,7 +108,7 @@ export function AIAssistantPanel() {
                                 {msg.role === 'user' ? <User className="w-4 h-4 text-slate-600" /> : <Sparkles className="h-3.5 w-3.5 text-blue-600" />}
                             </div>
                             <div className={`p-3 rounded-2xl max-w-[80%] text-sm font-medium leading-relaxed ${msg.role === 'user' ? 'bg-slate-900 text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm shadow-sm'}`}>
-                                {msg.content}
+                                {msg.role === 'ai' ? <Reply text={msg.content} /> : msg.content}
                             </div>
                         </div>
                     ))}
@@ -110,7 +133,7 @@ export function AIAssistantPanel() {
                         <Input 
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            placeholder="Ask AI to break down a task..."
+                            placeholder={projectId ? "Ask about this project..." : "Ask about your projects..."}
                             className="h-12 rounded-full bg-slate-50 border-slate-200 pr-12 focus:border-slate-900 font-medium"
                         />
                         <button 
