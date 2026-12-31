@@ -173,20 +173,22 @@ h1, h2 {
 .flow-loop { animation: flow-loop 4s ease-in-out infinite; }
 .flow-glow { animation: flow-glow 4s ease-out infinite; }
 /* ── small living details in the landing visuals ── */
-@keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.55); } 70%, 100% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0); } }
-@keyframes live-amber { 0% { box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.5); } 70%, 100% { box-shadow: 0 0 0 6px rgba(245, 165, 36, 0); } }
-.live-dot { animation: live-dot 1.8s ease-out infinite; }
-.live-amber { animation: live-amber 1.8s ease-out infinite; }
+@keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.8); } 70%, 100% { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0); } }
+@keyframes live-amber { 0% { box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.8); } 70%, 100% { box-shadow: 0 0 0 10px rgba(245, 165, 36, 0); } }
+.live-dot { animation: live-dot 1.4s ease-out infinite; }
+.live-amber { animation: live-amber 1.4s ease-out infinite; }
 
 @keyframes gate-tick { 0% { opacity: 0; transform: scale(0.4); } 8% { opacity: 1; transform: scale(1); } 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
-.gate-tick { animation: gate-tick 6s ease-out infinite both; }
+.gate-tick { animation: gate-tick 5s ease-out infinite both; }
+@keyframes gate-row { 0% { color: #6c6d75; } 8%, 80% { color: #e6e6ea; } 96%, 100% { color: #6c6d75; } }
+.gate-row { animation: gate-row 5s ease-out infinite both; }
 
-@keyframes grow-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-[data-in="true"] .grow-bar { animation: grow-bar 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes grow-bar { 0% { transform: scaleY(0.05); } 18%, 88% { transform: scaleY(1); } 100% { transform: scaleY(0.05); } }
+.grow-bar { animation: grow-bar 5s cubic-bezier(0.16, 1, 0.3, 1) infinite both; }
 
 .line-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
-@keyframes line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-[data-in="true"] .line-draw { animation: line-draw 1.6s ease-out 0.2s both; }
+@keyframes line-draw { 0% { stroke-dashoffset: 1; } 35%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+.line-draw { animation: line-draw 5s ease-in-out infinite both; }
 
 @keyframes card-hop {
   0%, 35% { transform: translate(0, 0); box-shadow: none; opacity: 1; }
@@ -196,22 +198,24 @@ h1, h2 {
   93% { transform: translate(0, 0); opacity: 0; }
   100% { transform: translate(0, 0); opacity: 1; }
 }
-.card-hop { animation: card-hop 8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.card-hop { animation: card-hop 5s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 
 @keyframes palette-row { 0%, 24% { background-color: rgba(255, 255, 255, 0.06); color: #ffffff; } 25%, 100% { background-color: transparent; color: #9a9ba3; } }
 @keyframes palette-enter { 0%, 24% { opacity: 1; } 25%, 100% { opacity: 0; } }
-.palette-row { animation: palette-row 6s steps(1, end) infinite; }
-.palette-enter { animation: palette-enter 6s steps(1, end) infinite; }
+.palette-row { animation: palette-row 4s steps(1, end) infinite; }
+.palette-enter { animation: palette-enter 4s steps(1, end) infinite; }
 
 @keyframes toggle-track { 0%, 45% { background-color: rgba(255, 255, 255, 0.1); } 55%, 95% { background-color: #e2e4e7; } 100% { background-color: rgba(255, 255, 255, 0.1); } }
 @keyframes toggle-knob { 0%, 45% { transform: translateX(0); background-color: #6c6d75; } 55%, 95% { transform: translateX(12px); background-color: #08090a; } 100% { transform: translateX(0); background-color: #6c6d75; } }
-.toggle-track { background-color: rgba(255, 255, 255, 0.1); animation: toggle-track 5s ease-in-out infinite; }
-.toggle-knob { background-color: #6c6d75; animation: toggle-knob 5s ease-in-out infinite; }
+.toggle-track { background-color: rgba(255, 255, 255, 0.1); animation: toggle-track 3s ease-in-out infinite; }
+.toggle-knob { background-color: #6c6d75; animation: toggle-knob 3s ease-in-out infinite; }
 
+@keyframes soft-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.soft-float { animation: soft-float 3.5s ease-in-out infinite; }
 @keyframes pc-progress { from { width: 0%; } to { width: 100%; } }
 .pc-rise { animation: pc-rise 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .pc-rise, .pc-marquee, .flow-beam, .flow-loop, .flow-glow, .live-dot, .live-amber, .gate-tick, .grow-bar, .line-draw, .card-hop,
-  .palette-row, .palette-enter, .toggle-track, .toggle-knob { animation: none !important; }
+  .palette-row, .palette-enter, .toggle-track, .toggle-knob, .gate-row, .soft-float { animation: none !important; }
   .iso-travel { animation-play-state: paused !important; }
 }

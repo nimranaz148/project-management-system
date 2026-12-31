@@ -8,7 +8,7 @@ function InboxVisual() {
         <div className="relative mx-auto h-44 w-[260px]">
             <div className="absolute inset-x-6 top-0 h-24 rounded-lg border border-white/[0.06] bg-[#16171b] opacity-50" />
             <div className="absolute inset-x-3 top-3 h-24 rounded-lg border border-white/[0.08] bg-[#191a1f] opacity-80" />
-            <div className="absolute inset-x-0 top-7 rounded-lg border border-white/10 bg-[#1c1d22] p-3 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.8)]">
+            <div className="soft-float absolute inset-x-0 top-7 rounded-lg border border-white/10 bg-[#1c1d22] p-3 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.8)]">
                 <div className="flex items-center gap-2">
                     <span className="flex items-center gap-1.5 rounded bg-[#e5484d]/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#ff8f92]"><span className="live-dot h-1.5 w-1.5 rounded-full bg-[#e5484d]" />At risk</span>
                     <span className="text-[12px] text-white">WEB-12 will miss Friday</span>
@@ -40,7 +40,7 @@ function GateVisual() {
                         ) : (
                             <CircleDot className="live-amber h-3 w-3 rounded-full text-[#f5a524]" />
                         )}
-                        <span className={i < 3 ? "text-[#9a9ba3]" : "text-white"}>{s}</span>
+                        <span className={i < 3 ? "gate-row text-[#9a9ba3]" : "text-white"} style={i < 3 ? { animationDelay: `${i * 0.7}s` } : undefined}>{s}</span>
                     </div>
                 ))}
             </div>
@@ -153,9 +153,9 @@ export function Panels() {
                         ["WEB-16", "Newsletter signup"],
                         ["WEB-17", "SSO for the admin console"],
                     ].map(([k, t], i) => (
-                        <div key={k} className="palette-row flex items-center gap-2 px-3 py-2 text-[12.5px] text-[#9a9ba3]" style={{ animationDelay: `${i * 1.5}s` }}>
+                        <div key={k} className="palette-row flex items-center gap-2 px-3 py-2 text-[12.5px] text-[#9a9ba3]" style={{ animationDelay: `${i * 1}s` }}>
                             <span className="w-12 text-[11px] text-[#6c6d75]">{k}</span> {t}
-                            <CornerDownLeft className="palette-enter ml-auto h-3 w-3 text-[#6c6d75]" style={{ animationDelay: `${i * 1.5}s` }} />
+                            <CornerDownLeft className="palette-enter ml-auto h-3 w-3 text-[#6c6d75]" style={{ animationDelay: `${i * 1}s` }} />
                         </div>
                     ))}
                 </div>
