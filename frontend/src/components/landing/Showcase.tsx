@@ -172,7 +172,7 @@ export function Panels() {
             </Panel>
 
             <Panel className="lg:col-span-3" title="Works with Claude and Cursor." text="A built-in MCP server with your exact permissions.">
-                <pre className="rounded-lg border border-white/10 bg-[#16171b] p-4 font-mono text-[12px] leading-relaxed text-[#9a9ba3]">
+                <pre className="overflow-x-auto rounded-lg border border-white/10 bg-[#16171b] p-4 font-mono text-[11px] sm:text-[12px] leading-relaxed text-[#9a9ba3]">
                     <span className="text-[#6c6d75]">{"// Claude Desktop → Settings → MCP"}</span>
                     {"\n"}
                     {"{ "}<span className="text-[#e6e6ea]">&quot;projectcamp&quot;</span>{": {"}

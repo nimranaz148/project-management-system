@@ -79,7 +79,7 @@ export function Flow() {
 
 export function TeammateVisual() {
     return (
-        <div className="flex h-full items-center justify-center p-8">
+        <div className="flex h-full items-center justify-center p-4 sm:p-8">
             <AiPanel />
         </div>
     );
@@ -87,7 +87,7 @@ export function TeammateVisual() {
 
 export function AskVisual() {
     return (
-        <div className="mx-auto flex h-full max-w-sm flex-col justify-center gap-3 p-8">
+        <div className="mx-auto flex h-full max-w-sm flex-col justify-center gap-3 p-5 sm:p-8">
             <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-[#1f2024] px-4 py-2.5 text-[13px] text-[#e2e4e7]">What is at risk this week?</div>
             <div className="max-w-[90%] rounded-2xl rounded-bl-md border border-white/[0.08] bg-[#121316] px-4 py-3 text-[13px] leading-relaxed text-[#b4b7bd]">
                 Two tasks: <span className="text-white">WEB-12</span> needs about 4 more days but is due Friday, and <span className="text-white">WEB-9</span> hasn&apos;t moved since Monday.
@@ -108,7 +108,7 @@ export function DutiesVisual() {
         { name: "Daily brief", desc: "One short summary each morning", on: true },
     ];
     return (
-        <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-2 p-8">
+        <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-2 p-5 sm:p-8">
             {duties.map((d) => (
                 <div key={d.name} className="flex items-center gap-3 rounded-lg border border-white/[0.08] bg-[#121316] px-4 py-3">
                     <Bell className="h-4 w-4 text-[#8a8f98]" />
@@ -137,7 +137,7 @@ export function DutiesVisual() {
 
 export function ApprovalVisual() {
     return (
-        <div className="mx-auto flex h-full max-w-md flex-col justify-center p-8">
+        <div className="mx-auto flex h-full max-w-md flex-col justify-center p-5 sm:p-8">
             <div className="rounded-xl border border-white/[0.08] bg-[#121316] p-5">
                 <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-[#ff8f92]">
                     <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#e5484d]" /> Needs a decision
@@ -163,7 +163,7 @@ export function TwoCol({ items }: { items: { visual: React.ReactNode; title: str
     return (
         <div className="grid overflow-hidden rounded-xl border border-white/[0.08] lg:grid-cols-2">
             {items.map((it, i) => (
-                <div key={it.title} className={`group flex flex-col transition-colors duration-300 hover:bg-white/[0.015] ${i > 0 ? "border-t border-white/[0.08] lg:border-l lg:border-t-0" : ""}`}>
+                <div key={it.title} className={`group flex min-w-0 flex-col transition-colors duration-300 hover:bg-white/[0.015] ${i > 0 ? "border-t border-white/[0.08] lg:border-l lg:border-t-0" : ""}`}>
                     <div className="h-[380px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">{it.visual}</div>
                     <CardText title={it.title} text={it.text} />
                 </div>

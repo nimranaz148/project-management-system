@@ -361,8 +361,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         {crumbs.map((c, i) => {
                             const last = i === crumbs.length - 1;
                             return (
-                                <span key={c.href} className="flex min-w-0 items-center gap-1">
-                                    {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />}
+                                <span key={c.href} className={`${last ? "flex" : "hidden sm:flex"} min-w-0 items-center gap-1`}>
+                                    {/* on phones only the current page is shown */}
+                                    {i > 0 && <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-slate-300 ${last ? "hidden sm:block" : ""}`} />}
                                     {last ? (
                                         <span className="truncate font-medium text-slate-900" aria-current="page">{c.label}</span>
                                     ) : (

@@ -175,7 +175,7 @@ export default function LandingPage() {
                 <section className="mx-auto max-w-[1260px] px-6 pt-40">
                     <div className="grid gap-2 rounded-[14px] border border-white/[0.06] p-2 lg:grid-cols-[1fr_1.4fr_1fr]">
                         {CARDS.map((c) => (
-                            <Reveal key={c.quote} className={`flex min-h-[380px] flex-col justify-between rounded-[10px] p-7 ${c.tone}`}>
+                            <Reveal key={c.quote} className={`flex min-h-[260px] flex-col justify-between gap-10 sm:min-h-[380px] rounded-[10px] p-7 ${c.tone}`}>
                                 <p className="text-[clamp(24px,2.4vw,32px)] font-[510] leading-[1.15] tracking-[-0.02em]">“{c.quote}”</p>
                                 <div className="flex items-center gap-4">
                                     <LogoMark className="h-9 w-9" />
@@ -217,8 +217,8 @@ export default function LandingPage() {
 
                 {/* ── Footer ── */}
                 <footer className="border-t border-white/[0.06]">
-                    <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-16 sm:grid-cols-3 lg:grid-cols-[1fr_repeat(5,minmax(0,1fr))]">
-                        <div>
+                    <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-10 px-6 py-16 sm:grid-cols-3 lg:grid-cols-[1fr_repeat(5,minmax(0,1fr))]">
+                        <div className="col-span-2 sm:col-span-1">
                             <LogoMark className="h-6 w-6" inverted />
                         </div>
                         {FOOTER.map((col) => (
