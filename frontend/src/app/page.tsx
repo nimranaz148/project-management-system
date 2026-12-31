@@ -7,10 +7,10 @@ import { Panels, Trio } from "@/components/landing/Showcase";
 import { ApprovalVisual, AskVisual, DutiesVisual, Flow, Heading, TeammateVisual, TwoCol } from "@/components/landing/Sections";
 import { Architecture } from "@/components/landing/Architecture";
 import { Reveal } from "@/components/landing/motion";
+import { StackMarquee } from "@/components/landing/StackMarquee";
+import { TiltIn } from "@/components/landing/TiltIn";
 
 const GITHUB = "https://github.com/nimranaz148/project-management-system";
-
-const STACK = ["Next.js", "React", "TypeScript", "Express", "MongoDB", "Groq", "MCP"];
 
 const CARDS = [
     {
@@ -87,17 +87,17 @@ export default function LandingPage() {
 
                 <section className="mx-auto mt-16 max-w-[1260px] px-4 sm:px-6">
                     <Reveal delay={120}>
-                        <AppShot />
+                        <TiltIn>
+                            <AppShot />
+                        </TiltIn>
                     </Reveal>
                 </section>
 
                 {/* ── Built with ── */}
                 <section className="mx-auto max-w-[1200px] px-6 pb-24 pt-10">
                     <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-[#8a8f98]">Built with a modern, production stack</p>
-                    <div className="mt-8 grid grid-cols-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-7">
-                        {STACK.map((s) => (
-                            <span key={s} className="text-[22px] font-[590] tracking-[-0.02em] text-[#e2e4e7]">{s}</span>
-                        ))}
+                    <div className="mt-8">
+                        <StackMarquee />
                     </div>
                 </section>
 

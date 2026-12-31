@@ -145,8 +145,10 @@ h1, h2 {
 
 /* ── Landing motion (disabled for reduced-motion users) ── */
 @keyframes pc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pc-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.pc-marquee { animation: pc-marquee 40s linear infinite; }
 @keyframes pc-progress { from { width: 0%; } to { width: 100%; } }
 .pc-rise { animation: pc-rise 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .pc-rise { animation: none !important; }
+  .pc-rise, .pc-marquee { animation: none !important; }
 }
