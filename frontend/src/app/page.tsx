@@ -109,9 +109,10 @@ export default function LandingPage() {
                     <Reveal className="px-0 sm:px-2">
                         <Heading title="Plan on a shared foundation." sub="From an idea to shipped work, in one place." />
                     </Reveal>
-                    <Reveal delay={100} className="mt-10">
+                    {/* not inside Reveal: its blur filter would flatten the 3D */}
+                    <div className="mt-10">
                         <IsoBoard />
-                    </Reveal>
+                    </div>
                     <Reveal delay={150} className="mt-6">
                         <Flow />
                     </Reveal>
