@@ -103,7 +103,7 @@ export function Trio() {
 const COLS = [
     { name: "Todo", dot: "bg-[#6c6d75]", cards: [["WEB-14", "Pricing page copy"], ["WEB-17", "SSO for admins"]] },
     { name: "In Progress", dot: "bg-[#f5a524]", cards: [["WEB-12", "Checkout redesign"], ["WEB-9", "Queue email jobs"]] },
-    { name: "Done", dot: "bg-[#3fb27f]", cards: [["WEB-5", "Sitemap"], ["WEB-3", "Design tokens"]] },
+    { name: "Done", dot: "bg-[#3fb27f]", cards: [["WEB-5", "Sitemap"]] },
 ];
 
 function Panel({ title, text, children, className = "" }: { title: string; text: string; children: React.ReactNode; className?: string }) {
