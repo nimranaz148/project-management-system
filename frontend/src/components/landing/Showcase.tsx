@@ -10,7 +10,7 @@ function InboxVisual() {
             <div className="absolute inset-x-3 top-3 h-24 rounded-lg border border-white/[0.08] bg-[#191a1f] opacity-80" />
             <div className="absolute inset-x-0 top-7 rounded-lg border border-white/10 bg-[#1c1d22] p-3 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.8)]">
                 <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#e5484d]/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#ff8f92]">At risk</span>
+                    <span className="flex items-center gap-1.5 rounded bg-[#e5484d]/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#ff8f92]"><span className="live-dot h-1.5 w-1.5 rounded-full bg-[#e5484d]" />At risk</span>
                     <span className="text-[12px] text-white">WEB-12 will miss Friday</span>
                 </div>
                 <p className="mt-1.5 text-[11px] text-[#9a9ba3]">Estimate says 4 more days. Move the date?</p>
@@ -35,7 +35,11 @@ function GateVisual() {
                 {steps.map((s, i) => (
                     <div key={s} className="relative flex items-center gap-2 py-1.5 text-[11.5px]">
                         <span className="absolute -left-[21px] h-2 w-2 rounded-full border border-white/20 bg-[#0f1012]" />
-                        {i < 3 ? <Check className="h-3 w-3 text-[#3fb27f]" /> : <CircleDot className="h-3 w-3 text-[#f5a524]" />}
+                        {i < 3 ? (
+                            <Check className="gate-tick h-3 w-3 text-[#3fb27f]" style={{ animationDelay: `${i * 0.7}s` }} />
+                        ) : (
+                            <CircleDot className="live-amber h-3 w-3 rounded-full text-[#f5a524]" />
+                        )}
                         <span className={i < 3 ? "text-[#9a9ba3]" : "text-white"}>{s}</span>
                     </div>
                 ))}
@@ -54,7 +58,7 @@ function ForecastVisual() {
             </div>
             <div className="mt-3 flex h-24 items-end gap-1.5">
                 {bars.map((b, i) => (
-                    <span key={i} className={`flex-1 rounded-sm ${i <= 4 ? "bg-white/80" : "bg-white/15"}`} style={{ height: `${(b / 19) * 100}%` }} />
+                    <span key={i} className={`grow-bar flex-1 origin-bottom rounded-sm ${i <= 4 ? "bg-white/80" : "bg-white/15"}`} style={{ height: `${(b / 19) * 100}%`, animationDelay: `${i * 70}ms` }} />
                 ))}
             </div>
             <div className="mt-2 flex justify-between text-[10px] text-[#6c6d75]">
@@ -76,7 +80,7 @@ export function Trio() {
     return (
         <div className="grid overflow-hidden rounded-xl border border-white/[0.08] md:grid-cols-3">
             {TRIO.map(({ visual: Visual, title, text }, i) => (
-                <div key={title} className={`group flex flex-col ${i > 0 ? "border-t border-white/[0.08] md:border-l md:border-t-0" : ""}`}>
+                <div key={title} className={`group flex flex-col transition-colors duration-300 hover:bg-white/[0.015] ${i > 0 ? "border-t border-white/[0.08] md:border-l md:border-t-0" : ""}`}>
                     <div className="flex h-64 items-center justify-center px-6">
                         <Visual />
                     </div>
@@ -104,7 +108,7 @@ const COLS = [
 
 function Panel({ title, text, children, className = "" }: { title: string; text: string; children: React.ReactNode; className?: string }) {
     return (
-        <div className={`flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0f1012] ${className}`}>
+        <div className={`flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0f1012] transition-colors duration-300 hover:border-white/[0.16] ${className}`}>
             <div className="relative flex-1 overflow-hidden px-6 pt-6 [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">{children}</div>
             <p className="px-6 pb-6 pt-4 text-[15px] leading-snug text-[#9a9ba3]">
                 <span className="font-medium text-white">{title}</span> {text}
@@ -124,7 +128,7 @@ export function Panels() {
                                 <span className={`h-2 w-2 rounded-full ${c.dot}`} /> {c.name}
                             </div>
                             {c.cards.map(([k, t]) => (
-                                <div key={k} className="mb-2 rounded-lg border border-white/[0.08] bg-[#16171b] p-2.5">
+                                <div key={k} className={`mb-2 rounded-lg border border-white/[0.08] bg-[#16171b] p-2.5 ${k === "WEB-9" ? "card-hop relative z-10" : ""}`}>
                                     <div className="text-[10px] text-[#6c6d75]">{k}</div>
                                     <div className="mt-0.5 text-[12px] text-[#e6e6ea]">{t}</div>
                                     <div className="mt-2 flex gap-1">
@@ -149,9 +153,9 @@ export function Panels() {
                         ["WEB-16", "Newsletter signup"],
                         ["WEB-17", "SSO for the admin console"],
                     ].map(([k, t], i) => (
-                        <div key={k} className={`flex items-center gap-2 px-3 py-2 text-[12.5px] ${i === 0 ? "bg-white/[0.06] text-white" : "text-[#9a9ba3]"}`}>
+                        <div key={k} className="palette-row flex items-center gap-2 px-3 py-2 text-[12.5px] text-[#9a9ba3]" style={{ animationDelay: `${i * 1.5}s` }}>
                             <span className="w-12 text-[11px] text-[#6c6d75]">{k}</span> {t}
-                            {i === 0 && <CornerDownLeft className="ml-auto h-3 w-3 text-[#6c6d75]" />}
+                            <CornerDownLeft className="palette-enter ml-auto h-3 w-3 text-[#6c6d75]" style={{ animationDelay: `${i * 1.5}s` }} />
                         </div>
                     ))}
                 </div>
@@ -162,7 +166,7 @@ export function Panels() {
                     {[20, 50, 80, 110].map((y) => (
                         <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(255,255,255,0.06)" />
                     ))}
-                    <path d="M0,25 L30,22 L60,30 L90,38 L120,40 L150,52 L180,60 L210,74 L240,80 L270,92 L300,98" fill="none" stroke="#e6e6ea" strokeWidth="2" />
+                    <path className="line-draw" pathLength={1} d="M0,25 L30,22 L60,30 L90,38 L120,40 L150,52 L180,60 L210,74 L240,80 L270,92 L300,98" fill="none" stroke="#e6e6ea" strokeWidth="2" />
                     <path d="M0,25 L300,104" fill="none" stroke="rgba(255,255,255,0.2)" strokeDasharray="4 4" />
                 </svg>
             </Panel>

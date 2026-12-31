@@ -14,9 +14,11 @@ function Node({ icon: Icon, title, sub, accent = false }: { icon: React.ElementT
     );
 }
 
-function Connector() {
+function Connector({ delay = 0 }: { delay?: number }) {
     return (
-        <div className="relative hidden h-px w-full self-center bg-white/15 lg:block" aria-hidden="true">
+        <div className="relative hidden h-px w-full self-center overflow-hidden bg-white/15 lg:block" aria-hidden="true">
+            {/* a request travelling along the line */}
+            <span className="flow-beam absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white to-transparent" style={{ animationDelay: `${delay}s` }} />
         </div>
     );
 }
@@ -40,7 +42,7 @@ export function Architecture() {
                     <Node icon={Sparkles} title="AI layer" sub="Teammate · learning gate · ambient duties" accent />
                     <Node icon={Layers} title="MCP server" sub="Same permissions as the REST API" />
                 </div>
-                <Connector />
+                <Connector delay={1} />
                 <div className="space-y-3">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#6c6d75]">Services</div>
                     <Node icon={Database} title="MongoDB Atlas" sub="Mongoose models · indexed queries" />

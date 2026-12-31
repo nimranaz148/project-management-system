@@ -116,9 +116,16 @@ export function DutiesVisual() {
                         <span className="block text-[13px] text-[#e2e4e7]">{d.name}</span>
                         <span className="block truncate text-[11.5px] text-[#6c6d75]">{d.desc}</span>
                     </span>
-                    <span className={`flex h-4 w-7 items-center rounded-full p-0.5 ${d.on ? "justify-end bg-[#e2e4e7]" : "bg-white/10"}`}>
-                        <span className={`h-3 w-3 rounded-full ${d.on ? "bg-[#08090a]" : "bg-[#6c6d75]"}`} />
-                    </span>
+                    {d.on ? (
+                        <span className="flex h-4 w-7 items-center justify-end rounded-full bg-[#e2e4e7] p-0.5">
+                            <span className="h-3 w-3 rounded-full bg-[#08090a]" />
+                        </span>
+                    ) : (
+                        /* this one switches itself on and off, as if someone just set it up */
+                        <span className="toggle-track flex h-4 w-7 items-center rounded-full p-0.5">
+                            <span className="toggle-knob h-3 w-3 rounded-full" />
+                        </span>
+                    )}
                 </div>
             ))}
             <div className="mt-1 flex items-center gap-1.5 px-1 text-[11.5px] text-[#6c6d75]">
@@ -133,7 +140,7 @@ export function ApprovalVisual() {
         <div className="mx-auto flex h-full max-w-md flex-col justify-center p-8">
             <div className="rounded-xl border border-white/[0.08] bg-[#121316] p-5">
                 <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-[#ff8f92]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#e5484d]" /> Needs a decision
+                    <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#e5484d]" /> Needs a decision
                 </div>
                 <p className="mt-3 text-[15px] text-white">Move WEB-12 to next Wednesday?</p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-[#8a8f98]">
@@ -156,7 +163,7 @@ export function TwoCol({ items }: { items: { visual: React.ReactNode; title: str
     return (
         <div className="grid overflow-hidden rounded-xl border border-white/[0.08] lg:grid-cols-2">
             {items.map((it, i) => (
-                <div key={it.title} className={`group flex flex-col ${i > 0 ? "border-t border-white/[0.08] lg:border-l lg:border-t-0" : ""}`}>
+                <div key={it.title} className={`group flex flex-col transition-colors duration-300 hover:bg-white/[0.015] ${i > 0 ? "border-t border-white/[0.08] lg:border-l lg:border-t-0" : ""}`}>
                     <div className="h-[380px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">{it.visual}</div>
                     <CardText title={it.title} text={it.text} />
                 </div>
