@@ -33,7 +33,7 @@ const STATUS_STYLE: Record<InboxItem["status"], string> = {
     executed: "bg-emerald-50 text-emerald-700",
     dismissed: "bg-slate-100 text-slate-500",
     stale: "bg-red-50 text-red-700",
-    info: "bg-violet-50 text-violet-700",
+    info: "bg-blue-50 text-blue-700",
 };
 
 function DutyCard({ type, duty, isAdmin, meId, onSave, onActivate, onPause, onOff }: {
@@ -57,7 +57,7 @@ function DutyCard({ type, duty, isAdmin, meId, onSave, onActivate, onPause, onOf
         <article className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <info.icon className="h-4 w-4 text-violet-600" />
+                    <info.icon className="h-4 w-4 text-blue-600" />
                     <h4 className="font-bold text-slate-900">{info.title}</h4>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${state === "On" ? "bg-emerald-50 text-emerald-700" : state === "Paused" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"}`}>
@@ -93,7 +93,7 @@ function DutyCard({ type, duty, isAdmin, meId, onSave, onActivate, onPause, onOf
                     )}
                     <button
                         onClick={() => onSave(level, days)}
-                        className="w-full rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 font-bold text-violet-700 hover:bg-violet-100"
+                        className="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 font-bold text-blue-700 hover:bg-blue-100"
                     >
                         {duty ? "Update & read back" : "Set up"}
                     </button>
@@ -195,7 +195,7 @@ export default function AIInboxPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-900">
-                        <Inbox className="h-6 w-6 text-violet-600" /> AI Inbox
+                        <Inbox className="h-6 w-6 text-blue-600" /> AI Inbox
                     </h2>
                     <p className="mt-1 max-w-2xl text-sm text-slate-500">
                         The AI watches this project every 10 minutes and finds work nobody assigned. It only ever acts with your yes,
@@ -206,7 +206,7 @@ export default function AIInboxPage() {
                     <button
                         onClick={() => act("run", () => runDutiesNow(projectId))}
                         disabled={busy === "run"}
-                        className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
                     >
                         <Radar className={`h-4 w-4 ${busy === "run" ? "animate-spin" : ""}`} /> Check now
                     </button>
@@ -292,7 +292,7 @@ export default function AIInboxPage() {
                         <h4 className="mt-2 font-bold text-slate-900">{item.title}</h4>
                         {item.summary && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{item.summary}</p>}
                         {item.action.kind !== "none" && (
-                            <p className="mt-2 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-800">
+                            <p className="mt-2 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800">
                                 Proposed: {item.action.preview}
                             </p>
                         )}

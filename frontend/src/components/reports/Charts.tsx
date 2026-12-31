@@ -83,7 +83,7 @@ export function LineChart({ data, valueLabel, height = 220 }: { data: { label: s
     return (
         <div
             ref={ref}
-            className="relative outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            className="relative outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
             onPointerMove={(e) => onMove(e.clientX)}
             onPointerLeave={() => setHover(null)}
             tabIndex={0}

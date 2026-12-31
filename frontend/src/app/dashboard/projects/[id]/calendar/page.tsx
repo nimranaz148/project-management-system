@@ -72,7 +72,7 @@ export default function CalendarPage() {
             onDragEnd={() => setDragId(null)}
             onClick={() => setSelected(t)}
             title={t.title}
-            className={`flex w-full items-center gap-1.5 truncate rounded-md border px-1.5 py-1 text-left text-[11px] font-semibold transition-colors hover:border-indigo-300 ${
+            className={`flex w-full items-center gap-1.5 truncate rounded-md border px-1.5 py-1 text-left text-[11px] font-semibold transition-colors hover:border-blue-300 ${
                 t.status === "done" ? "border-slate-100 bg-slate-50 text-slate-400 line-through" : isOverdue(t) ? "border-red-200 bg-red-50 text-red-700" : "border-slate-200 bg-white text-slate-700"
             }`}
         >
@@ -133,10 +133,10 @@ export default function CalendarPage() {
                                     key={k}
                                     onDragOver={(e) => dragId && e.preventDefault()}
                                     onDrop={() => dragId && reschedule(dragId, day)}
-                                    className={`min-h-[110px] border-b border-r border-slate-100 p-1.5 ${inMonth ? "bg-white" : "bg-slate-50/60"} ${dragId ? "hover:bg-indigo-50/60" : ""}`}
+                                    className={`min-h-[110px] border-b border-r border-slate-100 p-1.5 ${inMonth ? "bg-white" : "bg-slate-50/60"} ${dragId ? "hover:bg-blue-50/60" : ""}`}
                                 >
                                     <div className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                                        k === todayKey ? "bg-indigo-600 text-white" : inMonth ? "text-slate-700" : "text-slate-300"
+                                        k === todayKey ? "bg-blue-600 text-white" : inMonth ? "text-slate-700" : "text-slate-300"
                                     }`}>
                                         {day.getDate()}
                                     </div>

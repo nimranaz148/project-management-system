@@ -36,7 +36,7 @@ export function EstimateCard({
 
     if (!estimate) {
         return isDone || !canEdit ? null : (
-            <button onClick={refresh} disabled={busy} className="flex items-center gap-2 text-xs font-bold text-indigo-600 hover:underline">
+            <button onClick={refresh} disabled={busy} className="flex items-center gap-2 text-xs font-bold text-blue-600 hover:underline">
                 <Brain className="h-3.5 w-3.5" /> Get an AI estimate
             </button>
         );
@@ -45,10 +45,10 @@ export function EstimateCard({
     const scored = estimate.evaluatedAt && estimate.actualDays !== null;
 
     return (
-        <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+        <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-700">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-blue-700">
                         <Brain className="h-3.5 w-3.5" /> AI estimate
                     </div>
                     <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
@@ -60,7 +60,7 @@ export function EstimateCard({
                         onClick={refresh}
                         disabled={busy}
                         aria-label="Re-estimate"
-                        className="rounded-lg p-1.5 text-indigo-500 hover:bg-indigo-100 disabled:opacity-50"
+                        className="rounded-lg p-1.5 text-blue-500 hover:bg-blue-100 disabled:opacity-50"
                     >
                         <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
                     </button>

@@ -151,7 +151,7 @@ export default function KanbanBoardPage() {
                                             <div
                                                 ref={provided.innerRef}
                                                 {...provided.droppableProps}
-                                                className={`flex-1 overflow-y-auto rounded-b-lg p-2 transition-colors ${snapshot.isDraggingOver ? "bg-indigo-50/70" : ""}`}
+                                                className={`flex-1 overflow-y-auto rounded-b-lg p-2 transition-colors ${snapshot.isDraggingOver ? "bg-blue-50/70" : ""}`}
                                             >
                                                 {columnTasks.map((task, index) => {
                                                     const draggable = canMove(task) && !filtering;
@@ -167,7 +167,7 @@ export default function KanbanBoardPage() {
                                                                     onClick={() => setSelectedTask(task)}
                                                                     onKeyDown={(e) => e.key === "Enter" && setSelectedTask(task)}
                                                                     className={`group mb-2 cursor-pointer rounded-md border bg-white p-3 transition-all hover:border-slate-300 hover:shadow-sm ${
-                                                                        snap.isDragging ? "border-indigo-400 shadow-lg ring-2 ring-indigo-500/10" : "border-slate-200"
+                                                                        snap.isDragging ? "border-blue-400 shadow-lg ring-2 ring-blue-500/10" : "border-slate-200"
                                                                     }`}
                                                                 >
                                                                     <div className="flex items-center justify-between gap-2">

@@ -19,7 +19,7 @@ export function PriorityIcon({ priority, className = "" }: { priority?: TaskData
     );
 }
 
-const AVATAR_COLORS = ["bg-indigo-500", "bg-emerald-500", "bg-amber-500", "bg-rose-500", "bg-sky-500", "bg-violet-500", "bg-teal-500"];
+const AVATAR_COLORS = ["bg-blue-500", "bg-emerald-500", "bg-amber-500", "bg-rose-500", "bg-sky-500", "bg-blue-500", "bg-teal-500"];
 
 /** Initials avatar with a stable colour per name. */
 export function Initials({ name, size = "h-5 w-5 text-[9px]" }: { name?: string; size?: string }) {

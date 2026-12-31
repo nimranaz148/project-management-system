@@ -58,8 +58,8 @@ export default function NewProjectPage() {
 
             <div className="max-w-2xl mx-auto">
                 <div className="mb-8">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold tracking-wide uppercase mb-4 shadow-sm">
-                        <Zap className="w-3.5 h-3.5 text-indigo-600" fill="currentColor" /> 
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold tracking-wide uppercase mb-4 shadow-sm">
+                        <Zap className="w-3.5 h-3.5 text-blue-600" fill="currentColor" /> 
                         AI Workspace Setup
                     </div>
                     <h1 className="text-2xl font-semibold tracking-tight text-slate-900 mb-2">Create New Project</h1>
@@ -68,7 +68,6 @@ export default function NewProjectPage() {
 
                 <form onSubmit={handleSubmit} className="bg-white border border-slate-200/80 rounded-xl p-8 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden">
                     {/* Decorative glow */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-50 to-white rounded-full blur-[40px] pointer-events-none translate-x-1/2 -translate-y-1/2" />
                     
                     <div className="relative z-10 space-y-6">
                         {/* Name */}

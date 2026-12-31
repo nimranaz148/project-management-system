@@ -150,7 +150,7 @@ export default function TaskListPage() {
                                     <tr key={t._id} className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50">
                                         <td className="px-4 py-2.5 text-xs font-medium text-slate-400">{t.issueKey || `${projectKey}-${t.number}`}</td>
                                         <td className="px-4 py-2.5">
-                                            <button onClick={() => setSelected(t)} className="text-left font-medium text-slate-900 hover:text-indigo-600">
+                                            <button onClick={() => setSelected(t)} className="text-left font-medium text-slate-900 hover:text-blue-600">
                                                 {t.title}
                                             </button>
                                             <div className="mt-0.5 flex gap-3 text-[11px] text-slate-400">

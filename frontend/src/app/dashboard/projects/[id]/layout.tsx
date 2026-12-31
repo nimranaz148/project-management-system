@@ -53,13 +53,13 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
 
     return (
         <div className="-mx-4 -mt-6 flex min-h-0 flex-col sm:-mx-6 lg:-mx-10 lg:-mt-8">
-            <div className="border-b border-slate-200/80 px-4 pt-5 sm:px-6 lg:px-10">
+            <div className="relative border-b border-slate-200/80 bg-white px-4 pt-6 sm:px-6 lg:px-10">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2.5">
-                            <span className={`h-3 w-3 shrink-0 rounded-[4px] ${projectColor(projectId)}`} />
+                            <span className={`h-3.5 w-3.5 shrink-0 rounded-[5px] ring-4 ring-slate-900/[0.04] ${projectColor(projectId)}`} />
                             {project ? (
-                                <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900">{project.name}</h1>
+                                <h1 className="truncate text-xl font-semibold tracking-[-0.02em] text-slate-900">{project.name}</h1>
                             ) : (
                                 <span className="h-6 w-48 animate-pulse rounded bg-slate-100" />
                             )}
@@ -77,10 +77,10 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
                     </Link>
                 </div>
 
-                <nav aria-label="Project views" className="-mb-px mt-4 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <nav aria-label="Project views" className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {TAB_GROUPS.map((group, gi) => (
                         <div key={gi} className="flex items-center gap-1">
-                            {gi > 0 && <span className="mx-2 h-4 w-px bg-slate-200" aria-hidden="true" />}
+                            {gi > 0 && <span className="mx-1.5 h-4 w-px bg-white/[0.08]" aria-hidden="true" />}
                             {group.map(({ href, label, icon: Icon }) => {
                                 const target = `${base}${href}`;
                                 const active = href === "" ? pathname === base : pathname.startsWith(target);
@@ -89,11 +89,11 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
                                         key={label}
                                         href={target}
                                         aria-current={active ? "page" : undefined}
-                                        className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2.5 pt-1 text-[13px] font-medium transition-colors ${
-                                            active ? "border-indigo-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"
+                                        className={`flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-[510] transition-colors ${
+                                            active ? "border-white/[0.06] bg-white/[0.1] text-[#f7f8f8]" : "border-white/[0.08] text-[#8a8f98] hover:border-white/[0.14] hover:text-[#e2e4e7]"
                                         }`}
                                     >
-                                        <Icon className={`h-3.5 w-3.5 ${active ? "text-indigo-600" : ""}`} />
+                                        <Icon className="h-3.5 w-3.5" />
                                         {label}
                                     </Link>
                                 );

@@ -81,7 +81,7 @@ export default function NotesPage() {
     return (
         <div className="mx-auto max-w-5xl">
             <div className="flex items-center gap-3 mb-8">
-                <BookOpen className="w-8 h-8 text-indigo-500" />
+                <BookOpen className="w-8 h-8 text-blue-500" />
                 <h1 className="text-xl font-semibold text-slate-900">Project Notes</h1>
             </div>
 
@@ -90,7 +90,7 @@ export default function NotesPage() {
                 <div className="lg:col-span-1">
                     <form onSubmit={handleCreateNote} className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-sm sticky top-24">
                         <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                            <Plus className="w-5 h-5 text-indigo-500" />
+                            <Plus className="w-5 h-5 text-blue-500" />
                             New Note
                         </h2>
                         <input
@@ -98,21 +98,21 @@ export default function NotesPage() {
                             placeholder="Note Title"
                             value={newNoteTitle}
                             onChange={(e) => setNewNoteTitle(e.target.value)}
-                            className="w-full mb-4 px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all font-medium"
+                            className="w-full mb-4 px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all font-medium"
                             required
                         />
                         <textarea
                             placeholder="Write your note here..."
                             value={newNoteContent}
                             onChange={(e) => setNewNoteContent(e.target.value)}
-                            className="w-full mb-4 px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all font-medium min-h-[140px] resize-y"
+                            className="w-full mb-4 px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all font-medium min-h-[140px] resize-y"
                             required
                         />
 
                         <div className="mb-4 space-y-2">
-                            <label className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition-colors">
+                            <label className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-blue-400 bg-slate-50 cursor-pointer text-xs font-semibold text-slate-600 transition-colors">
                                 <div className="flex items-center gap-2">
-                                    <Paperclip className="w-4 h-4 text-indigo-500" />
+                                    <Paperclip className="w-4 h-4 text-blue-500" />
                                     <span>{selectedFiles && selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : "Attach Files (Images, PDF, Docs)"}</span>
                                 </div>
                                 <span className="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-500 font-bold uppercase">Browse</span>
@@ -126,11 +126,11 @@ export default function NotesPage() {
                             </label>
 
                             {selectedFiles && selectedFiles.length > 0 && (
-                                <div className="p-2.5 bg-indigo-50/70 border border-indigo-100 rounded-xl space-y-1">
-                                    <p className="text-[11px] font-bold text-indigo-900 flex items-center gap-1">
-                                        <Check className="w-3.5 h-3.5 text-indigo-600" /> Ready to upload:
+                                <div className="p-2.5 bg-blue-50/70 border border-blue-100 rounded-xl space-y-1">
+                                    <p className="text-[11px] font-bold text-blue-900 flex items-center gap-1">
+                                        <Check className="w-3.5 h-3.5 text-blue-600" /> Ready to upload:
                                     </p>
-                                    <ul className="text-xs text-indigo-700 space-y-0.5 pl-4 list-disc">
+                                    <ul className="text-xs text-blue-700 space-y-0.5 pl-4 list-disc">
                                         {Array.from(selectedFiles).map((file, idx) => (
                                             <li key={idx} className="truncate">{file.name} ({(file.size / 1024).toFixed(1)} KB)</li>
                                         ))}
@@ -187,7 +187,7 @@ export default function NotesPage() {
                                                 href={att.url} 
                                                 target="_blank" 
                                                 rel="noreferrer" 
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors"
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition-colors"
                                             >
                                                 <Paperclip className="w-3.5 h-3.5" />
                                                 {att.filename || `Attachment ${idx + 1}`}

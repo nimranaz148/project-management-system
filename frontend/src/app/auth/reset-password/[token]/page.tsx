@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
                     ].map((f) => (
                         <label key={f.label} className="block">
                             <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{f.label}</span>
-                            <input type="password" required minLength={8} value={f.value} onChange={(e) => f.set(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 px-4 font-medium outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+                            <input type="password" required minLength={8} value={f.value} onChange={(e) => f.set(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 px-4 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
                         </label>
                     ))}
                     {error && <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-600">{error}</p>}
@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
                     </button>
                 </form>
             )}
-            <Link href="/auth" className="mt-6 block text-center text-sm font-bold text-indigo-600 hover:underline">Back to sign in</Link>
+            <Link href="/auth" className="mt-6 block text-center text-sm font-bold text-blue-600 hover:underline">Back to sign in</Link>
         </AuthCard>
     );
 }

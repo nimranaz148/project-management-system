@@ -11,7 +11,7 @@ import { ActivityLog, describeActivity, getProjectActivity, isAiActivity, timeAg
 import { Initials, PriorityIcon } from "@/components/tasks/TaskBits";
 
 const DAY = 864e5;
-const BAR_COLOR: Record<string, string> = { todo: "bg-slate-300", "in-progress": "bg-indigo-500", review: "bg-amber-400", done: "bg-emerald-500" };
+const BAR_COLOR: Record<string, string> = { todo: "bg-slate-300", "in-progress": "bg-blue-500", review: "bg-amber-400", done: "bg-emerald-500" };
 
 function Stat({ label, value, icon: Icon, tone = "text-slate-900" }: { label: string; value: number | string; icon: React.ElementType; tone?: string }) {
     return (
@@ -148,7 +148,7 @@ export default function ProjectOverviewPage() {
                                         return (
                                             <li key={log._id} className="flex items-start gap-3 py-2">
                                                 {isAiActivity(log) ? (
-                                                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50"><Bot className="h-3 w-3 text-indigo-600" /></span>
+                                                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50"><Bot className="h-3 w-3 text-blue-600" /></span>
                                                 ) : (
                                                     <span className="mt-0.5"><Initials name={who} /></span>
                                                 )}
@@ -189,9 +189,9 @@ export default function ProjectOverviewPage() {
                         </ul>
                     </section>
 
-                    <section className="rounded-lg border border-slate-200 bg-gradient-to-b from-indigo-50/70 to-white p-4">
+                    <section className="rounded-lg border border-slate-200 bg-neutral-50 p-4">
                         <div className="flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-indigo-600" />
+                            <Sparkles className="h-4 w-4 text-blue-600" />
                             <h2 className="text-sm font-semibold text-slate-900">AI for this project</h2>
                         </div>
                         <p className="mt-1.5 text-xs leading-relaxed text-slate-600">

@@ -72,6 +72,7 @@ export function Reveal({ children, className = "", delay = 0, as: Tag = "div" }:
     return (
         <Tag
             ref={ref as React.Ref<HTMLDivElement & HTMLLIElement>}
+            data-in={shown ? "true" : undefined}
             className={`transition-[opacity,transform,filter] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${shown ? "translate-y-0 opacity-100 blur-0" : "translate-y-10 opacity-0 blur-[6px]"} motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-0 motion-reduce:transition-none ${className}`}
             style={{ transitionDelay: `${delay}ms` }}
         >

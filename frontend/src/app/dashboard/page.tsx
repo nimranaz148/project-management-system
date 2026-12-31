@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, CircleDot, FolderPlus, Inbox, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, CircleDot, FolderPlus, Inbox, Plus, Sparkles } from "lucide-react";
 import { getCurrentUser } from "@/services/auth.service";
 import { listProjects } from "@/services/project.service";
 import { getMyTasks, TaskData } from "@/services/task.service";
@@ -25,7 +25,7 @@ const greeting = () => {
 
 const STATUS_DOT: Record<string, string> = {
     todo: "border-slate-400",
-    "in-progress": "border-indigo-500 bg-indigo-500/20",
+    "in-progress": "border-blue-500 bg-blue-500/20",
     review: "border-amber-500 bg-amber-500/20",
     done: "border-emerald-500 bg-emerald-500",
 };
@@ -40,15 +40,14 @@ function dueLabel(due?: string | null) {
     return { text: d.toLocaleDateString(undefined, { day: "numeric", month: "short" }), tone: "text-slate-500" };
 }
 
-function Stat({ label, value, icon: Icon, tone = "text-slate-900", hint }: { label: string; value: number; icon: React.ElementType; tone?: string; hint?: string }) {
+function Stat({ label, value, icon: Icon, tone = "text-neutral-900", hint }: { label: string; value: number; icon: React.ElementType; tone?: string; hint?: string }) {
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between text-[13px] text-slate-500">
-                {label}
-                <Icon className="h-4 w-4 text-slate-400" />
+        <div className="bg-white p-5">
+            <div className="flex items-center gap-2 text-[13px] text-neutral-500">
+                <Icon className="h-3.5 w-3.5" /> {label}
             </div>
-            <div className={`mt-2 text-2xl font-semibold tabular-nums ${tone}`}>{value}</div>
-            {hint && <div className="mt-0.5 text-xs text-slate-400">{hint}</div>}
+            <div className={`mt-3 text-3xl font-semibold tracking-tight tabular-nums ${tone}`}>{value}</div>
+            {hint && <div className="mt-1 text-xs text-neutral-400">{hint}</div>}
         </div>
     );
 }
@@ -89,6 +88,18 @@ export default function HomePage() {
         return { open, overdue, dueSoon, doneThisWeek, focus };
     }, [tasks, now]);
 
+    // Plain-language list of what needs attention, most urgent first
+    const briefing = useMemo(() => {
+        const out: { text: string; href: string; tone: string }[] = [];
+        const keyOf = (t: MyTask) => t.issueKey || (typeof t.project === "object" && t.project?.key && t.number ? `${t.project.key}-${t.number}` : "");
+        const linkOf = (t: MyTask) => (typeof t.project === "object" && t.project ? `/dashboard/projects/${t.project._id}/board` : "/dashboard/tasks");
+        for (const t of view.overdue.slice(0, 2)) out.push({ text: `${keyOf(t)} “${t.title}” is overdue. Move the date or hand it over?`, href: linkOf(t), tone: "bg-red-500" });
+        if (view.dueSoon.length) out.push({ text: `${view.dueSoon.length} ${view.dueSoon.length === 1 ? "task is" : "tasks are"} due in the next 7 days.`, href: "/dashboard/tasks", tone: "bg-amber-500" });
+        const behind = projects.filter((p) => p.stats.overdueTasks > 0).sort((a, b) => b.stats.overdueTasks - a.stats.overdueTasks)[0];
+        if (behind) out.push({ text: `${behind.project.name} is ${behind.stats.progress}% done with ${behind.stats.overdueTasks} late ${behind.stats.overdueTasks === 1 ? "task" : "tasks"}. Check the forecast.`, href: `/dashboard/projects/${behind.project._id}/reports`, tone: "bg-neutral-400" });
+        return out;
+    }, [view, projects]);
+
     const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
     if (!loaded) {
@@ -105,19 +116,38 @@ export default function HomePage() {
 
     return (
         <div className="mx-auto max-w-6xl">
-            <div className="mb-8">
-                <p className="text-[13px] text-slate-500">{today}</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900" suppressHydrationWarning>
-                    {greeting()}{name ? `, ${name}` : ""}
-                </h1>
-            </div>
+            <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="font-mono text-[12px] uppercase tracking-wider text-neutral-500" suppressHydrationWarning>{today}</p>
+                    <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.02em] text-neutral-900" suppressHydrationWarning>
+                        {greeting()}{name ? `, ${name}` : ""}
+                    </h1>
+                    <p className="mt-1 text-[15px] text-neutral-600">
+                        {projects.length === 0
+                            ? "Create your first project to get started."
+                            : view.overdue.length
+                              ? `${view.open.length} open ${view.open.length === 1 ? "task" : "tasks"}, ${view.overdue.length} overdue.`
+                              : view.open.length
+                                ? `${view.open.length} open ${view.open.length === 1 ? "task" : "tasks"}. Nothing overdue.`
+                                : "You're all caught up."}
+                    </p>
+                </div>
+                <div className="flex gap-2">
+                    <Link href="/dashboard/tasks" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-3 text-[13px] font-medium text-neutral-800 hover:bg-neutral-50">
+                        <CircleDot className="h-3.5 w-3.5" /> My tasks
+                    </Link>
+                    <Link href="/dashboard/projects/new" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-neutral-900 px-3 text-[13px] font-medium text-white hover:bg-neutral-700">
+                        <Plus className="h-3.5 w-3.5" /> New project
+                    </Link>
+                </div>
+            </header>
 
             {projects.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-16 text-center">
+                <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-14 text-center">
                     <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
-                        <FolderPlus className="h-5 w-5 text-indigo-600" />
+                        <FolderPlus className="h-5 w-5 text-blue-600" />
                     </span>
-                    <h2 className="mt-5 text-lg font-semibold text-slate-900">Create your first project</h2>
+                    <h2 className="mt-5 text-lg font-semibold text-neutral-900">Create your first project</h2>
                     <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500">
                         Projects hold your board, reports and AI teammate. You can invite your team any time.
                     </p>
@@ -127,21 +157,48 @@ export default function HomePage() {
                 </div>
             ) : (
                 <>
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-neutral-200 bg-neutral-200 lg:grid-cols-4">
                         <Stat label="Assigned to me" value={view.open.length} icon={CircleDot} hint="Open tasks" />
-                        <Stat label="Due this week" value={view.dueSoon.length} icon={CalendarClock} tone={view.dueSoon.length ? "text-amber-600" : "text-slate-900"} />
-                        <Stat label="Overdue" value={view.overdue.length} icon={AlertTriangle} tone={view.overdue.length ? "text-red-600" : "text-slate-900"} />
+                        <Stat label="Due this week" value={view.dueSoon.length} icon={CalendarClock} tone={view.dueSoon.length ? "text-amber-600" : "text-neutral-900"} hint="Next 7 days" />
+                        <Stat label="Overdue" value={view.overdue.length} icon={AlertTriangle} tone={view.overdue.length ? "text-red-600" : "text-neutral-900"} hint="Past due date" />
                         <Stat label="Completed" value={view.doneThisWeek.length} icon={CheckCircle2} hint="Last 7 days" />
                     </div>
+
+                    {/* AI briefing: what needs attention today, from the user's own data */}
+                    {briefing.length > 0 && (
+                        <section className="mt-4 rounded-xl border border-neutral-200 bg-white">
+                            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-3">
+                                <span className="flex items-center gap-2 text-[13px] font-semibold text-neutral-900">
+                                    <Sparkles className="h-3.5 w-3.5 text-amber-500" /> AI briefing
+                                </span>
+                                {projects[0] && (
+                                    <Link href={`/dashboard/projects/${projects[0].project._id}/ai-inbox`} className="text-[12.5px] text-neutral-500 hover:text-neutral-900">
+                                        Open AI Inbox
+                                    </Link>
+                                )}
+                            </div>
+                            <ul className="divide-y divide-neutral-100">
+                                {briefing.map((b) => (
+                                    <li key={b.text}>
+                                        <Link href={b.href} className="flex items-center gap-3 px-5 py-3 text-[13.5px] hover:bg-neutral-50">
+                                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.tone}`} />
+                                            <span className="flex-1 text-neutral-700">{b.text}</span>
+                                            <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
                     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
                         {/* My work */}
                         <section>
                             <div className="mb-3 flex items-center justify-between">
-                                <h2 className="text-sm font-semibold text-slate-900">My work</h2>
-                                <Link href="/dashboard/tasks" className="text-[13px] text-slate-500 hover:text-slate-900">View all</Link>
+                                <h2 className="text-sm font-semibold text-neutral-900">My work</h2>
+                                <Link href="/dashboard/tasks" className="text-[13px] text-slate-500 hover:text-neutral-900">View all</Link>
                             </div>
-                            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
                                 {view.focus.length === 0 ? (
                                     <div className="flex flex-col items-center px-6 py-12 text-center">
                                         <Inbox className="h-6 w-6 text-slate-300" />
@@ -182,23 +239,23 @@ export default function HomePage() {
                         {/* Projects */}
                         <section>
                             <div className="mb-3 flex items-center justify-between">
-                                <h2 className="text-sm font-semibold text-slate-900">Projects</h2>
-                                <Link href="/dashboard/projects" className="text-[13px] text-slate-500 hover:text-slate-900">All projects</Link>
+                                <h2 className="text-sm font-semibold text-neutral-900">Projects</h2>
+                                <Link href="/dashboard/projects" className="text-[13px] text-slate-500 hover:text-neutral-900">All projects</Link>
                             </div>
                             <div className="space-y-2">
                                 {projects.slice(0, 6).map(({ project, stats }) => (
                                     <Link
                                         key={project._id}
                                         href={`/dashboard/projects/${project._id}/board`}
-                                        className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm"
+                                        className="block rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-300"
                                     >
                                         <div className="flex items-center gap-2">
                                             <span className={`h-2.5 w-2.5 rounded-[3px] ${projectColor(project._id)}`} />
-                                            <span className="flex-1 truncate text-sm font-medium text-slate-900">{project.name}</span>
+                                            <span className="flex-1 truncate text-sm font-medium text-neutral-900">{project.name}</span>
                                             <span className="text-xs tabular-nums text-slate-500">{stats.progress}%</span>
                                         </div>
                                         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                            <div className="h-full rounded-full bg-indigo-500" style={{ width: `${stats.progress}%` }} />
+                                            <div className="h-full rounded-full bg-neutral-900" style={{ width: `${stats.progress}%` }} />
                                         </div>
                                         <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
                                             <span className="tabular-nums">{stats.completedTasks} of {stats.totalTasks} done</span>
@@ -211,9 +268,9 @@ export default function HomePage() {
                                     </Link>
                                 ))}
                             </div>
-                            <div className="mt-4 flex items-start gap-3 rounded-lg border border-indigo-100 bg-indigo-50/60 p-4">
-                                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
-                                <p className="text-xs leading-relaxed text-indigo-900">
+                            <div className="mt-4 flex items-start gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                                <p className="text-xs leading-relaxed text-blue-900">
                                     Open any task and press <strong>Break this down</strong>: the AI Teammate drafts subtasks you can edit before
                                     anything changes.
                                 </p>
