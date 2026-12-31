@@ -8,6 +8,7 @@ import { ApprovalVisual, AskVisual, DutiesVisual, Flow, Heading, TeammateVisual,
 import { Architecture } from "@/components/landing/Architecture";
 import { Reveal } from "@/components/landing/motion";
 import { StackMarquee } from "@/components/landing/StackMarquee";
+import { IsoBoard } from "@/components/landing/IsoBoard";
 import { TiltIn } from "@/components/landing/TiltIn";
 
 const GITHUB = "https://github.com/nimranaz148/project-management-system";
@@ -108,7 +109,10 @@ export default function LandingPage() {
                     <Reveal className="px-0 sm:px-2">
                         <Heading title="Plan on a shared foundation." sub="From an idea to shipped work, in one place." />
                     </Reveal>
-                    <Reveal delay={100} className="mt-16">
+                    <Reveal delay={100} className="mt-10">
+                        <IsoBoard />
+                    </Reveal>
+                    <Reveal delay={150} className="mt-6">
                         <Flow />
                     </Reveal>
                     <Reveal delay={150}>
