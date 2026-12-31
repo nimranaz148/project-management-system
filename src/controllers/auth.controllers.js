@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { ApiError } from "../utils/api-error.js";
@@ -11,6 +12,7 @@ import {
 } from "../utils/mail.js";
 import logger from "../utils/logger.js";
 import { confirmUploads } from "../utils/direct-upload.js";
+import { keyFromBucketUrl, signKey } from "../utils/s3-sign.js";
 
 const isProd = process.env.NODE_ENV === "production";
 const FRONTEND_URL = () => (process.env.FRONTEND_URL || process.env.CORS_ORIGIN?.split(",")[0] || "http://localhost:3000").replace(/\/$/, "");
@@ -262,17 +264,40 @@ export const cbfunction = async (req, res) => {
 //------------------------------- AVATAR ----------------------
 export const updateAvatar = asyncHandler(async (req, res) => {
     let avatarUrl = req.file?.location;
+    let avatarKey = req.file?.key || null;
     if (!avatarUrl && req.body?.key) {
         const [file] = await confirmUploads({ scope: "avatar", entityId: req.user._id, files: [{ key: req.body.key }], userId: req.user._id });
         avatarUrl = file.url;
+        avatarKey = file.key || req.body.key;
     }
     if (!avatarUrl) throw new ApiError(400, "Avatar image is required");
 
+    // The bucket is private, so a plain object URL can't be shown. Store a link to our own
+    // redirect, which signs a fresh URL on every request (the version busts browser caches).
+    const avatar = avatarKey ? `/api/v1/auth/avatar/${req.user._id}?v=${Date.now()}` : avatarUrl;
+
     const user = await userTable
-        .findByIdAndUpdate(req.user._id, { avatar: avatarUrl }, { new: true })
+        .findByIdAndUpdate(req.user._id, { avatar, avatarKey }, { new: true })
         .select(SAFE_USER_FIELDS);
 
     return res.status(200).json(new ApiResponse(200, { avatar: user.avatar }, "Avatar updated successfully"));
+});
+
+//------------------- avatar image (signed redirect) --------------------------
+export const avatarImage = asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.userId)) throw new ApiError(404, "Not found");
+    const user = await userTable.findById(req.params.userId).select("avatar avatarKey").lean();
+    if (!user?.avatar) throw new ApiError(404, "Not found");
+    const key = user.avatarKey || keyFromBucketUrl(user.avatar);
+    if (!key) {
+        // e.g. a Google profile picture
+        if (/^https:\/\//.test(user.avatar)) return res.redirect(302, user.avatar);
+        throw new ApiError(404, "Not found");
+    }
+    const url = await signKey(key, 3600);
+    if (!url) throw new ApiError(404, "Not found");
+    res.set("Cache-Control", "private, max-age=1800");
+    return res.redirect(302, url);
 });
 
 export {
